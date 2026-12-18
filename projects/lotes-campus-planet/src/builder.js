@@ -1900,55 +1900,76 @@ export class CampusBuilder {
           gateGroup.add(midPier);
         }
 
-        // 2. 水平橫跨的長排藍白弧形鋼構接送遮雨棚＋紅／黃色斜撐立柱（ExtrudeGeometry 確保拱頂朝上不立起，對齊實景圖 2/3）
-        const roofSpan = isRabbit ? 13.0 : 12.0;
-        const archHalfW = 2.6;
-        const archShape = new THREE.Shape();
-        archShape.moveTo(-archHalfW, 0);
-        archShape.quadraticCurveTo(0, 1.05, archHalfW, 0);
-        archShape.lineTo(archHalfW, -0.18);
-        archShape.quadraticCurveTo(0, 0.87, -archHalfW, -0.18);
-        archShape.closePath();
+        // 2. 乾淨對稱的藍白微拱雙坡接送遮雨棚（寬度精準收在圍牆開口內，立柱完美頂齊橫樑、不穿牆不破邊）
+        const roofSpan = isRabbit ? 8.4 : 8.2;
+        const halfDepth = 2.0;
+        const eaveY = 3.25;
+        const ridgeY = 3.75;
+        const slopeLen = Math.hypot(halfDepth, ridgeY - eaveY);
+        const slopeAng = Math.atan2(ridgeY - eaveY, halfDepth);
+        const canopyZ = 0.6; // 略偏接送步道側
 
-        const archGeo = new THREE.ExtrudeGeometry(archShape, { depth: roofSpan, bevelEnabled: false });
-        archGeo.rotateY(Math.PI / 2); // 讓長軸沿 X 軸橫向延伸、弧頂朝 +Y 蓋在頭頂
-        archGeo.translate(-roofSpan / 2, 0, 0);
-        const archRoof = new THREE.Mesh(archGeo, this.materials.playBlue);
-        archRoof.position.set(0, 3.45, 0.6);
-        archRoof.castShadow = true;
-        gateGroup.add(archRoof);
+        // 左右兩片厚實藍色遮雨坡頂
+        for (let side of [-1, 1]) {
+          const panel = new THREE.Mesh(
+            new THREE.BoxGeometry(roofSpan, 0.16, slopeLen + 0.12),
+            this.materials.playBlue
+          );
+          panel.position.set(0, (eaveY + ridgeY) / 2, canopyZ + side * (halfDepth / 2));
+          panel.rotation.x = side * slopeAng;
+          panel.castShadow = true;
+          gateGroup.add(panel);
 
-        // 棚下淺藍／白色骨架橫樑與紅黃交錯斜撐立柱（實景圖 2 孔雀門紅黃架、白兔門白架）
-        const postXs = [-roofSpan * 0.42, -roofSpan * 0.14, roofSpan * 0.14, roofSpan * 0.42];
+          // 兩側白色檐口壓條
+          const fascia = new THREE.Mesh(
+            new THREE.BoxGeometry(roofSpan + 0.08, 0.18, 0.14),
+            this.materials.wallWhite
+          );
+          fascia.position.set(0, eaveY - 0.02, canopyZ + side * halfDepth);
+          gateGroup.add(fascia);
+        }
+
+        // 中央白色屋脊樑
+        const ridgeBeam = new THREE.Mesh(
+          new THREE.BoxGeometry(roofSpan + 0.08, 0.16, 0.2),
+          this.materials.wallWhite
+        );
+        ridgeBeam.position.set(0, ridgeY + 0.04, canopyZ);
+        gateGroup.add(ridgeBeam);
+
+        // 精準對齊在檐口正下方的 3 組支撐立柱與橫樑（孔雀門紅黃配、白兔門白架）
+        const postXs = [-roofSpan * 0.44, 0, roofSpan * 0.44];
         postXs.forEach((px, idx) => {
           const colMat = isRabbit
             ? this.materials.wallWhite
             : (idx % 2 === 0 ? this.materials.playRed : this.materials.playYellow);
-          for (let pz of [-1.4, 2.4]) {
-            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 3.5, 8), colMat);
-            col.position.set(px, 1.75, pz);
+          // 僅在開口兩側或中央放柱子（避免擋在單門中間）
+          if (!isRabbit && idx === 1) return;
+          for (let side of [-1, 1]) {
+            const pz = canopyZ + side * (halfDepth - 0.18);
+            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, eaveY, 8), colMat);
+            col.position.set(px, eaveY / 2, pz);
             col.castShadow = true;
             gateGroup.add(col);
           }
-          // 橫向拱下支撐樑
-          const cross = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 4.0), colMat);
-          cross.position.set(px, 3.35, 0.5);
+          const cross = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, halfDepth * 1.9), colMat);
+          cross.position.set(px, eaveY - 0.08, canopyZ);
           gateGroup.add(cross);
         });
 
         // 3. 接送區動物標誌牌（白兔汽車接送區／孔雀機車接送區，雙面可讀）
         const signTex = this.createGateSignTexture(isRabbit ? 'rabbit_sign' : 'peacock_sign');
         const signMat = new THREE.MeshBasicMaterial({ map: signTex });
-        const signX = isRabbit ? 0 : 2.6;
+        const signX = isRabbit ? 0 : (roofSpan * 0.44);
         const signBoard = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.45, 0.1), signMat);
-        signBoard.position.set(signX, 2.35, 0.35);
+        signBoard.position.set(signX, 2.2, canopyZ + halfDepth - 0.15);
         gateGroup.add(signBoard);
 
-        // 棚頂保留精巧可愛的小比例立體動物吉祥物（點綴辨識、不遮擋後方校舍）
+        // 棚頂保留精巧可愛的小比例立體動物吉祥物（坐穩於屋脊中央）
         const miniAnimal = this.createAnimalSculpture(g.id);
         if (miniAnimal) {
-          miniAnimal.scale.set(0.38, 0.38, 0.38);
-          miniAnimal.position.set(0, 4.5, 0.6);
+          miniAnimal.scale.set(0.36, 0.36, 0.36);
+          miniAnimal.position.set(0, ridgeY + 0.12, canopyZ);
           gateGroup.add(miniAnimal);
         }
       } else {
