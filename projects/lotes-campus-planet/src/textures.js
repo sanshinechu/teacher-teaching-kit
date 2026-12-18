@@ -195,7 +195,7 @@ const ASSIGN = {
   grass: ['grass', 14], outerGrass: ['grass', 22], artificialTurf: ['turf', 6], artificialTurfLight: ['turf', 4],
   track: ['rubber', 4], courtInner: ['rubber', 4], courtPaintRed: ['rubber', 4], kindergartenRed: ['rubber', 4], fieldClay: ['rubber', 5],
   road: ['asphalt', 6], parkingPave: ['asphalt', 6],
-  pave: ['paver', 3], hallFloor: ['paver', 2], plazaPink: ['paver', 3], plazaCream: ['paver', 3],
+  pave: ['paver', 3], hallFloor: ['paver', 2], slate: ['paver', 3], plazaPink: ['paver', 3], plazaCream: ['paver', 3],
   solarPanel: ['solar', 3],
   roofGreen: ['corrugated', 2], roofRed: ['corrugated', 2], roofWaveGreen: ['corrugated', 2], roofWaveBeige: ['corrugated', 2],
   trunk: ['wood', 1], palmTrunk: ['wood', 1], woodLog: ['wood', 1]
