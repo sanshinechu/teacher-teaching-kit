@@ -1,6 +1,7 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
 import { BUILDINGS } from '../data/buildings.js';
+import { polishScene, createPalmFrond } from './polish.js?v=20261218p6';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -18,13 +19,14 @@ export class CampusBuilder {
     this.buildFencesAndGates(); // 專屬實景校門＋特色動物雕塑校門
     this.buildRealCampusLandmarks(); // 幼兒園遊戲場、孔雀門溜滑梯、原民竹木屋、公共藝術
     this.buildTrees();
+    polishScene(this.scene, this.materials, this.interactiveObjects); // 補細節並合併網格
     return this.interactiveObjects;
   }
 
   buildGround() {
     // 1. 周邊城市大地基座
-    const outerGeo = new THREE.PlaneGeometry(380, 360);
-    const outerGround = new THREE.Mesh(outerGeo, new THREE.MeshStandardMaterial({ color: '#1e3823', roughness: 0.9 }));
+    const outerGeo = new THREE.CircleGeometry(1100, 48);
+    const outerGround = new THREE.Mesh(outerGeo, this.materials.outerGrass);
     outerGround.rotation.x = -Math.PI / 2;
     outerGround.receiveShadow = true;
     this.scene.add(outerGround);
@@ -2759,13 +2761,13 @@ export class CampusBuilder {
     crownShaft.position.y = height + 0.6;
     palm.add(crownShaft);
 
-    for (let i = 0; i < 7; i++) {
-      const ang = (i * Math.PI * 2) / 7;
-      const frond = new THREE.Mesh(new THREE.ConeGeometry(0.75, 4.2, 5), this.materials.palmLeaf);
-      frond.scale.set(1, 1, 0.28);
-      frond.position.set(Math.sin(ang) * 1.7, height + 1.15, Math.cos(ang) * 1.7);
+    const frondGeo = createPalmFrond(4.8);
+    for (let i = 0; i < 11; i++) {
+      const ang = (i * Math.PI * 2) / 11;
+      const frond = new THREE.Mesh(frondGeo, this.materials.palmLeaf);
+      frond.position.set(0, height + 1.3, 0);
       frond.rotation.y = ang;
-      frond.rotation.x = 1.15;
+      frond.scale.setScalar(i % 2 ? 1 : 0.86);
       frond.castShadow = true;
       palm.add(frond);
     }

@@ -1,6 +1,6 @@
 // 羅東國小 3D 視角控制：支援 3D 鳥瞰、2D 俯視與第三人稱主角跟隨漫遊行走
 import * as THREE from '../vendor/three.module.js';
-import { MascotPlayer } from './mascot.js?v=20261218';
+import { MascotPlayer } from './mascot.js?v=20261218p6';
 
 export class ViewController {
   constructor(campusScene, buildings) {
@@ -36,6 +36,7 @@ export class ViewController {
 
   setMode(mode) {
     this.mode = mode;
+    this.campus.setLeafCut(mode === 'walk' ? this.camDistance : 0);
     this.mascot.group.visible = true; // 各視角皆保留主角
 
     if (mode === 'orbit') {
@@ -56,6 +57,7 @@ export class ViewController {
   toggleMascot() {
     const next = (this.mascot.type === 'luodong') ? 'rose' : 'luodong';
     this.mascot.switchCharacter(next);
+    this.campus.requestShadowUpdate();
     return next;
   }
 
@@ -143,6 +145,7 @@ export class ViewController {
         this.playerPos.copy(nextPos);
         this.mascot.setPosition(this.playerPos.x, this.playerPos.y, this.playerPos.z);
       }
+      this.campus.requestShadowUpdate();
 
       // 主角身體轉向：讓正面面向實際移動方向
       // 模型局部 +Z 為臉部正面，世界座標中面向 moveDir 時需要的 Y 旋轉角為 Math.atan2(moveDir.x, moveDir.z)

@@ -1,10 +1,10 @@
 // 羅東國小 3D 校園主應用程式：介面互動、搜尋、點選校舍、導覽巡航與彈窗綁定
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS, TOUR_STATIONS } from '../data/buildings.js?v=20261218z26';
-import { SCHOOL_INFO, DEPARTMENTS, GRADE_DISTRIBUTION } from '../data/offices.js?v=20261218z26';
-import { CampusScene } from './scene.js?v=20261218z26';
-import { CampusBuilder } from './builder.js?v=20261218z26';
-import { ViewController } from './controls.js?v=20261218z26';
+import { BUILDINGS, TOUR_STATIONS } from '../data/buildings.js?v=20261218p6';
+import { SCHOOL_INFO, DEPARTMENTS, GRADE_DISTRIBUTION } from '../data/offices.js?v=20261218p6';
+import { CampusScene } from './scene.js?v=20261218p6';
+import { CampusBuilder } from './builder.js?v=20261218p6';
+import { ViewController } from './controls.js?v=20261218p6';
 
 class App {
   constructor() {
@@ -128,14 +128,17 @@ class App {
           if (orig.visible === false || orig.opacity === 0) return;
 
           // 複製材質並施加明亮活潑的金黃暖陽高亮色
-          const hlMat = orig.clone();
-          if (hlMat.emissive) {
-            hlMat.emissive = new THREE.Color('#ffb703'); // 溫暖琥珀金黃光
-            hlMat.emissiveIntensity = 0.55;
-          } else if (hlMat.color) {
-            hlMat.color = new THREE.Color('#ffe066');
-          }
-          obj.material = hlMat;
+          const glow = (mat) => {
+            const hlMat = mat.clone();
+            if (hlMat.emissive) {
+              hlMat.emissive = new THREE.Color('#ffb703'); // 溫暖琥珀金黃光
+              hlMat.emissiveIntensity = 0.55;
+            } else if (hlMat.color) {
+              hlMat.color = new THREE.Color('#ffe066');
+            }
+            return hlMat;
+          };
+          obj.material = Array.isArray(orig) ? orig.map(glow) : glow(orig); // 校徽牌面為多材質
           this.highlightedMeshes.push({ mesh: obj, originalMaterial: orig });
         }
       }
