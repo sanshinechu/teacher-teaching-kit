@@ -851,9 +851,26 @@ export class CampusBuilder {
         }
         this.addFacadeWindows(group, b.w, b.h, b.d, 3, { frontBack: false, leftRight: true });
 
-        // 正面頂部金色「校友館」大字意象條（面向 -X 風雨操場）
-        const goldTitle = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.0, 9.5), this.materials.goldText);
-        goldTitle.position.set(-b.w / 2 - 0.12, b.h - 0.9, 0);
+        // 正面頂部金色透明去背「校  友  館」大字（面向 -X 風雨操場，對齊實景照片）
+        const xyCv = document.createElement('canvas');
+        xyCv.width = 768; xyCv.height = 160;
+        const xyCtx = xyCv.getContext('2d');
+        xyCtx.clearRect(0, 0, 768, 160);
+        xyCtx.font = '900 96px "LXGW WenKai TC", "Microsoft JhengHei", serif';
+        xyCtx.textAlign = 'center';
+        xyCtx.textBaseline = 'middle';
+        xyCtx.lineWidth = 7;
+        xyCtx.strokeStyle = '#5c4208';
+        xyCtx.fillStyle = '#f2c230';
+        ['校', '友', '館'].forEach((ch, idx) => {
+          const cx = 148 + idx * 236;
+          xyCtx.strokeText(ch, cx + 3, 84 + 3);
+          xyCtx.fillText(ch, cx, 84);
+        });
+        const xySignMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(xyCv), transparent: true, alphaTest: 0.15 });
+        const goldTitle = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 2.2), xySignMat);
+        goldTitle.position.set(-b.w / 2 - 0.16, b.h - 0.65, 0);
+        goldTitle.rotation.y = -Math.PI / 2;
         group.add(goldTitle);
 
         // 正面（-X）突出入口彩繪雨庇＋石階
