@@ -1002,6 +1002,27 @@ export class CampusBuilder {
         archCanopy.rotation.x = -0.1;
         group.add(archCanopy);
 
+        // 雨棚正下方與正前方同大小之「汽車接送區」鋪面（寬度與深度皆與雨棚完全一致）
+        const canopyFloor = new THREE.Mesh(new THREE.PlaneGeometry(canopyLen, 4.4), this.materials.pave);
+        canopyFloor.rotation.x = -Math.PI / 2;
+        canopyFloor.position.set(1.5, 0.085, -b.d / 2 - 2.4);
+        canopyFloor.receiveShadow = true;
+        group.add(canopyFloor);
+
+        const dropOffLane = new THREE.Mesh(new THREE.PlaneGeometry(canopyLen, 4.4), this.materials.parkingPave);
+        dropOffLane.rotation.x = -Math.PI / 2;
+        dropOffLane.position.set(1.5, 0.085, -b.d / 2 - 6.8);
+        dropOffLane.receiveShadow = true;
+        group.add(dropOffLane);
+
+        // 汽車接送區前後白色邊線
+        for (let oz of [-2.05, 2.05]) {
+          const line = new THREE.Mesh(new THREE.PlaneGeometry(canopyLen - 0.4, 0.16), this.materials.lineWhite);
+          line.rotation.x = -Math.PI / 2;
+          line.position.set(1.5, 0.095, -b.d / 2 - 6.8 + oz);
+          group.add(line);
+        }
+
         for (let cx = -canopyLen / 2; cx <= canopyLen / 2; cx += 4.5) {
           const cPost = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.2, 8), this.materials.metal);
           cPost.position.set(cx + 1.5, 1.6, -b.d / 2 - 4.2);
