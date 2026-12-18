@@ -1856,32 +1856,26 @@ export class CampusBuilder {
         pSign.position.set(-g.w / 2 - 0.6, 2.6, 1.0);
         gateGroup.add(pSign);
       } else if (g.id === 'gate_rabbit') {
-        // 🚗 白兔汽車接送區（完全開放無圍牆、無柵欄、無門，整片石磚廣場＋綠色安全帶＋交通錐＋白兔指示牌，對齊 IMG_3729）
-        const plazaPad = new THREE.Mesh(new THREE.PlaneGeometry(28.0, 12.0), this.materials.pave);
-        plazaPad.rotation.x = -Math.PI / 2;
-        plazaPad.position.set(-2.5, 0.082, -2.0);
-        plazaPad.receiveShadow = true;
-        gateGroup.add(plazaPad);
+        // 🚗 清潭路涵育樓前開放式汽車車道（無門、無柵欄、無額外立牌，僅乾淨汽車車道）
+        const carLane = new THREE.Mesh(new THREE.PlaneGeometry(34.0, 9.0), this.materials.parkingPave);
+        carLane.rotation.x = -Math.PI / 2;
+        carLane.position.set(-4.0, 0.082, -1.0);
+        carLane.receiveShadow = true;
+        gateGroup.add(carLane);
 
-        const greenStrip = new THREE.Mesh(new THREE.PlaneGeometry(14.0, 2.8), this.materials.roofWaveGreen);
-        greenStrip.rotation.x = -Math.PI / 2;
-        greenStrip.position.set(-1.0, 0.09, 1.4);
-        gateGroup.add(greenStrip);
-
-        for (let cx of [-4.5, -1.0, 2.5]) {
-          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.62, 8), this.materials.bailing_kindergarten);
-          cone.position.set(cx, 0.31, 0.2);
-          gateGroup.add(cone);
+        // 路面白色車道邊線與分隔虛線
+        for (let lz of [-3.6, 3.6]) {
+          const edgeLine = new THREE.Mesh(new THREE.PlaneGeometry(33.0, 0.18), this.materials.lineWhite);
+          edgeLine.rotation.x = -Math.PI / 2;
+          edgeLine.position.set(-4.0, 0.09, -1.0 + lz);
+          gateGroup.add(edgeLine);
         }
-
-        // 簡潔小白兔「汽車接送區」立牌
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.2, 8), this.materials.metal);
-        pole.position.set(5.2, 1.1, -1.2);
-        gateGroup.add(pole);
-        const rSignTex = this.createGateSignTexture('rabbit_sign');
-        const rSignBoard = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.3, 0.1), new THREE.MeshBasicMaterial({ map: rSignTex }));
-        rSignBoard.position.set(5.2, 2.2, -1.2);
-        gateGroup.add(rSignBoard);
+        for (let lx = -16; lx <= 8; lx += 5.5) {
+          const dash = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.16), this.materials.lineWhite);
+          dash.rotation.x = -Math.PI / 2;
+          dash.position.set(lx, 0.09, -1.0);
+          gateGroup.add(dash);
+        }
       } else if (g.id === 'gate_peacock') {
         // 🦚 孔雀門（實景圖 1：3 連拱藍頂＋紅黃鋼構架＋左右 2 座銀白雙開矮鐵門＋中央佈告欄＋前方綠底斑馬線與三角錐）
         const ironMat = this.materials.silverArt;
