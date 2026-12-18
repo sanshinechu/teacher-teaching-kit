@@ -1,8 +1,8 @@
 // 羅東國小 3D 場景管理器：翠綠草地基座、清晰日照陰影與卡通 Toon 質感
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
-import { ToonPost, LEAF_CUT_GLSL } from './toon_post.js?v=20261218p25';
-import { applyTextures, createToonRamp, createSkyTexture } from './textures.js?v=20261218p25';
+import { ToonPost, LEAF_CUT_GLSL } from './toon_post.js?v=20261218p31';
+import { applyTextures, createToonRamp, createSkyTexture } from './textures.js?v=20261218p31';
 
 export class CampusScene {
   constructor(containerElement) {
@@ -134,6 +134,8 @@ export class CampusScene {
       gateLime: createToon('#b5c639'),
       scooterBlack: createToon('#333a40'),
       scooterPink: createToon('#dba79c'),
+      canopySteel: createToon('#8d877b'),     // 雨棚鋼架
+      ventGlass: createToon('#86aaa0'),       // 涵育樓通風井綠玻璃
       carGlass: createToon('#3f5668'),
       concrete: createToon('#cbccca'),        // 淺色清水模欄板與壓條
       yingxi_north: createToon('#9da4aa'),
@@ -159,7 +161,7 @@ export class CampusScene {
       woodLog: createToon('#6e4c30'),         // 原民風竹木屋原木
       bamboo: createToon('#8ea858'),          // 竹牆植栽
       goldText: createToon('#f0c43c'),        // 金色校名／樓名牌意象
-      canopyGlass: createToon('#d8e8f2', { transparent: true, opacity: 0.6 }),
+      canopyGlass: createToon('#d8e8f2', { transparent: true, opacity: 0.45, side: THREE.DoubleSide }),
       silverArt: createToon('#dfe6ee'),       // 亮銀不鏽鋼（避免無 envMap 時高 metalness 發黑）
       palmTrunk: createToon('#8a7b69'),       // 大王椰子樹幹
       palmLeaf: createToon('#4d9a48', { side: THREE.DoubleSide }),        // 大王椰子葉
