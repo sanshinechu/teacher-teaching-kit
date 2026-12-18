@@ -1,10 +1,10 @@
 // 羅東國小 3D 校園主應用程式：介面互動、搜尋、點選校舍、導覽巡航與彈窗綁定
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS, TOUR_STATIONS } from '../data/buildings.js';
-import { SCHOOL_INFO, DEPARTMENTS, GRADE_DISTRIBUTION } from '../data/offices.js';
-import { CampusScene } from './scene.js';
-import { CampusBuilder } from './builder.js';
-import { ViewController } from './controls.js';
+import { BUILDINGS, TOUR_STATIONS } from '../data/buildings.js?v=20261218';
+import { SCHOOL_INFO, DEPARTMENTS, GRADE_DISTRIBUTION } from '../data/offices.js?v=20261218';
+import { CampusScene } from './scene.js?v=20261218';
+import { CampusBuilder } from './builder.js?v=20261218';
+import { ViewController } from './controls.js?v=20261218';
 
 class App {
   constructor() {
@@ -296,7 +296,7 @@ class App {
         if (walkHelp) {
           walkHelp.hidden = (mode !== 'walk');
           if (mode === 'walk') {
-            walkHelp.textContent = '按 WASD 行走 · 滑鼠拖曳環顧轉向 · 點擊右下切換「羅小東 / 蘿絲」 · Esc 返回鳥瞰';
+            walkHelp.textContent = '按 WASD 行走 · 滑鼠拖曳環顧轉向 · 點擊右上切換「羅小東 / 蘿絲」 · Esc 返回鳥瞰';
           }
         }
       });
@@ -306,6 +306,10 @@ class App {
     document.getElementById('switch-mascot-btn')?.addEventListener('click', () => {
       const nextType = this.viewController.toggleMascot();
       const nameSpan = document.getElementById('mascot-name');
+      const avatarImg = document.getElementById('mascot-avatar');
+      if (avatarImg) {
+        avatarImg.src = nextType === 'luodong' ? 'assets/mascot/羅小東.jpg' : 'assets/mascot/羅絲.jpg';
+      }
       if (nameSpan) {
         const isMobile = window.innerWidth <= 768;
         if (isMobile) {

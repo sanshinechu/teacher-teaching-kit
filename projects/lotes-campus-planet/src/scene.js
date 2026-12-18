@@ -98,25 +98,50 @@ export class CampusScene {
       parkingPave: createToon('#3b454f'),
       lineWhite: new THREE.LineBasicMaterial({ color: '#ffffff', linewidth: 2 }),
 
-      // 校舍立面（飽滿童趣插畫色階）
-      hanyu: createToon('#6ea385'),           // 涵育樓青翠磚
-      xiaoyou: createToon('#dbab58'),         // 校友館亮金麥
-      yingxi_north: createToon('#b5986e'),    // 迎曦樓厚實奶茶棕
-      yingxi_south: createToon('#b5986e'),
-      bailing_wave: createToon('#9aa4b0'),    // 百齡樓高雅灰
-      bailing_main: createToon('#9aa4b0'),
+      // 校舍立面（依 1151218 校園實景 24 張照片精準還原色票）
+      hanyu: createToon('#f0f2f5'),           // 涵育樓白色小磁磚主牆
+      xiaoyou: createToon('#eef1f4'),         // 校友館白色小磁磚主牆
+      yingxi: createToon('#9da4aa'),          // 迎曦樓灰白洗石子外牆
+      yingxi_north: createToon('#9da4aa'),
+      yingxi_south: createToon('#9da4aa'),
+      bailing_wave: createToon('#9aa1a8'),    // 百齡樓灰白洗石子
+      bailing_main: createToon('#9aa1a8'),
       bailing_kindergarten: createToon('#f2a833'), // 幼兒園活力橙
-      gymnasium: createToon('#5b9971'),       // 樹人館蒼翠鋼構
-      science: createToon('#4a7b9c'),         // 科學館海軍藍
+      gymnasium: createToon('#f2f4f7'),       // 樹人館白色方格磁磚
+      science: createToon('#eceff2'),         // 科學館灰白牆面
+
+      // 實景專屬建築細節材質
+      tileWhite: createToon('#f2f4f7'),       // 白色小磁磚
+      washStone: createToon('#889098'),       // 深灰洗石子（舊校門圓柱／矮牆）
+      washStoneLight: createToon('#c7cdd4'),  // 淺灰洗石子（舊校門門楣／欄杆）
+      stripeDark: createToon('#2b3138'),      // 涵育樓與樹人館深黑灰水平寬帶
+      redBrick: createToon('#b54b37'),        // 紅磚磁磚（涵育陽台／迎曦基座／校友館／科學館拱窗）
+      steelBrown: createToon('#6e3d32'),      // 風雨操場褐紅 H 型鋼構
+      padGreen: createToon('#1d7a46'),        // 風雨操場柱底綠色防撞軟墊
+      padBlue: createToon('#1b5ea8'),         // 風雨操場柱底藍色防撞軟墊
+      courtPaintRed: createToon('#b85d43'),   // 風雨球場磚橘紅色禁區
+      fieldClay: createToon('#c9a774'),       // 200M 操場中央大地色球場
+      kindergartenRed: createToon('#d63d36'), // 附設幼兒園紅色迷你跑道
+      woodLog: createToon('#6e4c30'),         // 原民風竹木屋原木
+      bamboo: createToon('#8ea858'),          // 竹牆植栽
+      goldText: createToon('#f0c43c'),        // 金色校名／樓名牌意象
+      canopyGlass: new THREE.MeshToonMaterial({ color: '#d8e8f2', transparent: true, opacity: 0.72 }),
+      silverArt: new THREE.MeshStandardMaterial({ color: '#dde4ec', roughness: 0.2, metalness: 0.85 }),
+      palmTrunk: createToon('#8a7b69'),       // 大王椰子樹幹
+      palmLeaf: createToon('#2b783c'),        // 大王椰子葉
+      fenceDark: createToon('#2a3036'),       // 深鐵灰鑄鐵欄杆
+      playYellow: createToon('#f5b82e'),      // 遊具亮黃
+      playRed: createToon('#e0483e'),         // 遊具亮紅
+      playBlue: createToon('#2c82d6'),        // 遊具亮藍
 
       wallGray: createToon('#9aa4b0'),
-      wallCream: createToon('#c4b08d'),
-      wallWhite: createToon('#eff1f5'),
+      wallCream: createToon('#d4cab8'),
+      wallWhite: createToon('#f2f4f7'),
       wallBrick: createToon('#a63524'),       // 磚紅大門柱
       roofRed: createToon('#8f2317'),         // 深紅瓦
-      roofGreen: createToon('#195230'),
-      roofWaveGreen: createToon('#30824e'),   // 翠綠波浪圓拱屋頂
-      roofWaveBeige: createToon('#ebe1cb'),   // 米黃波浪圓拱飾條
+      roofGreen: createToon('#1f5e39'),       // 風雨操場深綠浪板
+      roofWaveGreen: createToon('#2f7d4b'),   // 翠綠棚頂
+      roofWaveBeige: createToon('#ebe1cb'),   // 米黃飾條
       roofDark: createToon('#222a30'),
 
       // 窗格
@@ -172,8 +197,8 @@ export class CampusScene {
   }
 
   setTopView() {
-    this.controls.target.copy(this.defaultTarget);
-    this.camera.position.set(5, 210, 8);
+    this.controls.target.set(0, 0, 4);
+    this.camera.position.set(0, 260, 12);
   }
 
   onWindowResize() {

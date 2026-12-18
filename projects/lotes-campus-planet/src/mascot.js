@@ -1,7 +1,7 @@
-// 羅東國小吉祥物：Q版大頭娃娃（比照基隆小行星 Canvas UV 貼圖臉蛋 + 2.5頭身萌系比例）
+// 羅東國小吉祥物：羅小東與蘿絲 Q 版 3D 公仔（依最新羅東國小運動服公仔設定精準重製）
 import * as THREE from '../vendor/three.module.js';
 
-// Canvas 動態繪製 Q 版超萌大眼臉蛋
+// 1. Canvas 動態繪製 Q 版大眼臉蛋貼圖（咖啡棕大眼、粉紅腮紅、開心大笑／甜美微笑）
 function createCuteFaceTexture(type = 'luodong') {
   const isLuoDong = (type === 'luodong');
   const W = 512, H = 256;
@@ -10,79 +10,177 @@ function createCuteFaceTexture(type = 'luodong') {
   cv.height = H;
   const ctx = cv.getContext('2d');
 
-  // 底色：溫暖萌白膚色
-  const skin = '#ffe0b2';
-  ctx.fillStyle = skin;
+  // 底色：柔和溫暖白皙膚色
+  ctx.fillStyle = '#ffdfc4';
   ctx.fillRect(0, 0, W, H);
 
-  // 正面中心 U 座標為 0.25 (即 x = 128)
+  // 正面中心 U = 0.25 (x = 128)，對應球體 +Z 正面
   const cx = W * 0.25;
 
-  // 1. 水汪汪萌系大黑眼（放大尺寸，帶高光亮點）
-  const eyeColor = isLuoDong ? '#2a1a10' : '#331a00';
+  // 眼睛（大圓亮咖啡棕瞳孔＋雙高光＋黑描邊）
   for (const sx of [-1, 1]) {
     const ex = cx + sx * 36;
     const ey = H * 0.54;
 
-    // 眼白
+    // 眼白與深棕外框
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.ellipse(ex, ey, 20, 26, 0, 0, Math.PI * 2);
+    ctx.ellipse(ex, ey, 21, 27, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 大眼珠
-    ctx.fillStyle = eyeColor;
+    // 上眼線（粗圓弧）
+    ctx.strokeStyle = '#331c10';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.ellipse(ex, ey, 16, 22, 0, 0, Math.PI * 2);
+    ctx.ellipse(ex, ey, 21, 27, 0, Math.PI * 1.1, Math.PI * 1.9);
+    ctx.stroke();
+
+    // 咖啡棕大瞳孔
+    ctx.fillStyle = '#5a2e16';
+    ctx.beginPath();
+    ctx.ellipse(ex, ey + 2, 16, 21, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 漫畫大高光 (主亮點)
+    // 瞳孔下方暖棕漸層亮區
+    ctx.fillStyle = '#8b4c24';
+    ctx.beginPath();
+    ctx.ellipse(ex, ey + 11, 10, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 漫畫大高光
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(ex - 5, ey - 7, 7, 0, Math.PI * 2);
+    ctx.arc(ex - 5, ey - 7, 7.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // 漫畫小高光 (副亮點)
+    // 副高光
     ctx.beginPath();
-    ctx.arc(ex + 5, ey + 6, 3.5, 0, Math.PI * 2);
+    ctx.arc(ex + 6, ey + 6, 3.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // 蘿絲俏麗長睫毛
+    // 蘿絲俏皮上翹睫毛
     if (!isLuoDong) {
-      ctx.strokeStyle = '#221100';
-      ctx.lineWidth = 4;
-      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#331c10';
+      ctx.lineWidth = 4.5;
       ctx.beginPath();
-      ctx.moveTo(ex + sx * 12, ey - 18);
-      ctx.lineTo(ex + sx * 22, ey - 26);
+      ctx.moveTo(ex + sx * 16, ey - 16);
+      ctx.lineTo(ex + sx * 25, ey - 24);
       ctx.stroke();
     }
   }
 
-  // 2. 圓滾滾紅通通大腮紅
-  ctx.fillStyle = isLuoDong ? '#ff6b81' : '#ff477e';
-  ctx.globalAlpha = 0.85;
+  // 可愛小巧弧形鼻
+  ctx.strokeStyle = '#6b3e26';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(cx + 1, H * 0.65, 4, Math.PI * 0.65, Math.PI * 1.45);
+  ctx.stroke();
+
+  // 粉嫩橢圓腮紅
+  ctx.fillStyle = '#f28b8b';
+  ctx.globalAlpha = 0.78;
   for (const sx of [-1, 1]) {
     ctx.beginPath();
-    ctx.ellipse(cx + sx * 62, H * 0.68, 22, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + sx * 60, H * 0.69, 20, 10, 0, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1.0;
 
-  // 3. 彎彎親切微笑小嘴
-  ctx.strokeStyle = '#8a3324';
+  // 嘴巴：羅小東開心張口大笑；蘿絲甜美微笑
+  if (isLuoDong) {
+    ctx.fillStyle = '#b03c42';
+    ctx.beginPath();
+    ctx.arc(cx, H * 0.72, 16, 0.05 * Math.PI, 0.95 * Math.PI);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#e86f78';
+    ctx.beginPath();
+    ctx.ellipse(cx, H * 0.80, 10, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#5c241c';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, H * 0.72, 16, 0.05 * Math.PI, 0.95 * Math.PI);
+    ctx.closePath();
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = '#f28c8c';
+    ctx.beginPath();
+    ctx.arc(cx, H * 0.71, 14, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(cx - 10, H * 0.715, 20, 4.5);
+
+    ctx.strokeStyle = '#6b2c24';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, H * 0.71, 14, 0.1 * Math.PI, 0.9 * Math.PI);
+    ctx.closePath();
+    ctx.stroke();
+  }
+
+  // 咖啡棕自然彎眉
+  ctx.strokeStyle = '#542d14';
   ctx.lineWidth = 4.5;
   ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.arc(cx, H * 0.69, 10, 0.15 * Math.PI, 0.85 * Math.PI);
-  ctx.stroke();
-
-  // 4. 可愛小眉毛
-  ctx.strokeStyle = isLuoDong ? '#5c1d0f' : '#4a2500';
-  ctx.lineWidth = 4.5;
   for (const sx of [-1, 1]) {
     ctx.beginPath();
-    ctx.arc(cx + sx * 36, H * 0.38, 14, 1.2 * Math.PI, 1.8 * Math.PI);
+    ctx.arc(cx + sx * 36, H * 0.37, 15, 1.2 * Math.PI, 1.8 * Math.PI);
+    ctx.stroke();
+  }
+
+  const texture = new THREE.CanvasTexture(cv);
+  texture.needsUpdate = true;
+  return texture;
+}
+
+// 2. Canvas 繪製羅東國小運動服上衣貼圖（上白＋胸前寶藍白橫條紋＋下紅＋前襟鈕扣）
+function createUniformTexture() {
+  const W = 512, H = 256;
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const ctx = cv.getContext('2d');
+
+  // 上半白色區
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(0, 0, W, H * 0.38);
+
+  // 胸前招牌寶藍＋白細條紋橫帶
+  ctx.fillStyle = '#1b40bf';
+  ctx.fillRect(0, H * 0.38, W, H * 0.055);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, H * 0.435, W, H * 0.025);
+  ctx.fillStyle = '#1b40bf';
+  ctx.fillRect(0, H * 0.46, W, H * 0.025);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, H * 0.485, W, H * 0.025);
+  ctx.fillStyle = '#1b40bf';
+  ctx.fillRect(0, H * 0.51, W, H * 0.05);
+
+  // 下半大紅色區
+  ctx.fillStyle = '#db212c';
+  ctx.fillRect(0, H * 0.56, W, H * 0.44);
+
+  // 正面中心（CylinderGeometry 正面 +Z 對應 U = 0.5 -> x = 256）畫 Polo 衫前襟與兩顆白鈕扣
+  const fx = W * 0.5;
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(fx - 13, 0, 26, H * 0.36);
+
+  for (const by of [H * 0.14, H * 0.27]) {
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(fx, by, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 2;
     ctx.stroke();
   }
 
@@ -112,12 +210,16 @@ export class MascotPlayer {
 
     const isLuoDong = (this.type === 'luodong');
 
-    // 色彩常數
-    const cSkin = '#ffe0b2';
-    const cHair = isLuoDong ? '#7a1c14' : '#4d2600';
-    const cShirt = isLuoDong ? '#00b0ff' : '#ff6584';
-    const cPants = isLuoDong ? '#1544c7' : '#94294b';
-    const cShoes = '#ffffff';
+    // 依實圖配色表
+    const cSkin = '#ffdfc4';
+    const cHair = isLuoDong ? '#694025' : '#7a4422';
+    const cSleeve = '#1d45c8';      // 寶藍長袖
+    const cPants = '#1d2026';       // 黑色長運動褲
+    const cRed = '#db212c';         // 運動服／褲側紅條
+    const cBag = isLuoDong ? '#263859' : '#f28522';     // 羅小東深藍書包 / 蘿絲亮橘書包
+    const cBagDark = isLuoDong ? '#1c2a42' : '#d66c11';
+    const cShoe = isLuoDong ? '#284580' : '#f2741f';    // 羅小東深藍鞋 / 蘿絲亮橘鞋
+    const cBow = '#ef5682';         // 蘿絲桃粉紅蝴蝶結
 
     const toon = (color, opt = {}) => new THREE.MeshToonMaterial({ color, ...opt });
 
@@ -125,163 +227,222 @@ export class MascotPlayer {
     this.bob = new THREE.Group();
     this.group.add(this.bob);
 
-    // ───────── 1. 超萌大頭 (半徑 0.52，佔全身體積近半，Q版精髓) ─────────
+    // ───────── 1. Q 版大頭（半徑 0.52，二頭身萌比例） ─────────
     this.head = new THREE.Group();
-    this.head.position.y = 1.35;
+    this.head.position.y = 1.40;
 
-    // 臉龐球體（材質設為白色，貼圖才能 100% 呈現膚色、大眼與腮紅）
+    // 臉龐球體（Canvas 貼圖大眼、腮紅、微笑）
     const faceTex = createCuteFaceTexture(this.type);
-    const faceGeo = new THREE.SphereGeometry(0.52, 32, 24);
-    const faceMesh = new THREE.Mesh(faceGeo, toon('#ffffff', { map: faceTex }));
+    const faceMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.52, 32, 24),
+      toon('#ffffff', { map: faceTex })
+    );
     faceMesh.castShadow = true;
     this.head.add(faceMesh);
 
-    // 可愛立體髮型與超萌帽子
+    // 兩側立體可愛小耳朵
+    for (const sx of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), toon(cSkin));
+      ear.scale.set(0.75, 1.0, 0.7);
+      ear.position.set(sx * 0.51, -0.05, 0.02);
+      this.head.add(ear);
+    }
+
+    // 圓潤包覆後腦勺與頭頂的咖啡棕髮帽
+    const hairCap = new THREE.Mesh(
+      new THREE.SphereGeometry(0.555, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.58),
+      toon(cHair, { side: THREE.DoubleSide })
+    );
+    hairCap.rotation.x = -0.45;
+    hairCap.position.set(0, 0.04, -0.04);
+    hairCap.castShadow = true;
+    this.head.add(hairCap);
+
+    // 兩側鬢角圓弧髮束
+    for (const sx of [-1, 1]) {
+      const sideHair = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 12), toon(cHair));
+      sideHair.scale.set(0.65, 1.35, 0.9);
+      sideHair.position.set(sx * 0.47, 0.08, 0.08);
+      this.head.add(sideHair);
+    }
+
     if (isLuoDong) {
-      // 羅小東後腦勺圓潤短髮
-      const hairGeo = new THREE.SphereGeometry(0.54, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.45);
-      hairGeo.rotateX(-0.65);
-      const hairMesh = new THREE.Mesh(hairGeo, toon(cHair, { side: THREE.DoubleSide }));
-      hairMesh.position.set(0, 0.05, -0.06);
-      hairMesh.castShadow = true;
-      this.head.add(hairMesh);
+      // 羅小東：頭頂左側招牌翹翹捲呆毛
+      const curlBase = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), toon(cHair));
+      curlBase.scale.set(1.2, 0.9, 1.0);
+      curlBase.position.set(-0.20, 0.56, 0.04);
+      curlBase.castShadow = true;
+      this.head.add(curlBase);
 
-      // 帥氣校園活力棒球帽 (微往後戴，露出水汪汪動漫大眼)
-      const capColor = '#0055ff'; // 亮藍色棒球帽
-      const capBrimColor = '#ffb300'; // 活潑黃色帽沿
+      const curlTip = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.28, 10), toon(cHair));
+      curlTip.position.set(-0.24, 0.68, 0.06);
+      curlTip.rotation.z = 0.45;
+      curlTip.castShadow = true;
+      this.head.add(curlTip);
 
-      // 1. 帽子圓頂帽身 (反戴半球)
-      const capGeo = new THREE.SphereGeometry(0.56, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.46);
-      capGeo.rotateX(-0.55);
-      const capMesh = new THREE.Mesh(capGeo, toon(capColor, { side: THREE.DoubleSide }));
-      capMesh.position.set(0, 0.08, -0.04);
-      capMesh.castShadow = true;
-      this.head.add(capMesh);
-
-      // 2. 俏皮鴨舌帽沿 (往斜前方伸出，不會擋到眼睛)
-      const brimMesh = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.035, 0.28), toon(capBrimColor));
-      brimMesh.position.set(0, 0.38, 0.42);
-      brimMesh.rotation.x = -0.32;
-      brimMesh.castShadow = true;
-      this.head.add(brimMesh);
-
-      // 3. 帽頂小圓球扣
-      const capButton = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), toon(capBrimColor));
-      capButton.position.set(0, 0.62, -0.02);
-      this.head.add(capButton);
-
-      // 帽簷下方露出的可愛小瀏海
-      const bang1 = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.22, 8), toon(cHair));
-      bang1.position.set(0.06, 0.30, 0.42);
-      bang1.rotation.set(0.7, 0, -0.2);
-      const bang2 = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.18, 8), toon(cHair));
-      bang2.position.set(-0.12, 0.28, 0.40);
-      bang2.rotation.set(0.65, 0, 0.25);
-      this.head.add(bang1, bang2);
+      // 前額立體斜瀏海（三片層次）
+      const bangs = [
+        { x: -0.14, y: 0.36, z: 0.40, rz: 0.32, s: 1.0 },
+        { x: 0.04, y: 0.35, z: 0.42, rz: 0.12, s: 1.1 },
+        { x: 0.22, y: 0.34, z: 0.38, rz: -0.25, s: 0.9 }
+      ];
+      bangs.forEach(b => {
+        const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.12 * b.s, 0.28 * b.s, 10), toon(cHair));
+        tuft.position.set(b.x, b.y, b.z);
+        tuft.rotation.set(0.65, 0, b.rz);
+        this.head.add(tuft);
+      });
     } else {
-      // 蘿絲甜美氣質遮陽草帽（帶草莓粉飾帶與玫瑰花）
-      const strawColor = '#ffe082'; // 暖黃草編遮陽帽
-      const ribbonColor = '#ff2a55'; // 桃紅緞帶
+      // 蘿絲：頭頂偏左高丸子馬尾＋大桃粉紅蝴蝶結
+      const ponytail = new THREE.Mesh(new THREE.SphereGeometry(0.26, 18, 14), toon(cHair));
+      ponytail.scale.set(1.15, 0.95, 0.95);
+      ponytail.position.set(-0.24, 0.66, -0.06);
+      ponytail.rotation.z = 0.35;
+      ponytail.castShadow = true;
+      this.head.add(ponytail);
 
-      // 1. 帽子平頂圓冠
-      const hatCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.46, 0.28, 24), toon(strawColor));
-      hatCrown.position.set(0, 0.52, -0.05);
-      hatCrown.rotation.x = -0.15;
-      hatCrown.castShadow = true;
-      this.head.add(hatCrown);
+      const tailTip = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.28, 10), toon(cHair));
+      tailTip.position.set(-0.46, 0.68, -0.06);
+      tailTip.rotation.z = 1.25;
+      this.head.add(tailTip);
 
-      // 2. 寬帽沿 (微波浪遮陽圓盤)
-      const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.03, 32), toon(strawColor));
-      hatBrim.position.set(0, 0.40, -0.03);
-      hatBrim.rotation.x = -0.15;
-      hatBrim.castShadow = true;
-      this.head.add(hatBrim);
+      // 超醒目桃粉紅立體大蝴蝶結
+      const bowGroup = new THREE.Group();
+      bowGroup.position.set(-0.14, 0.54, 0.14);
+      bowGroup.rotation.set(-0.2, 0.15, 0.32);
 
-      // 3. 甜美緞帶環飾
-      const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.45, 0.08, 24), toon(ribbonColor));
-      ribbon.position.set(0, 0.43, -0.04);
-      ribbon.rotation.x = -0.15;
-      this.head.add(ribbon);
+      const bowKnot = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), toon(cBow));
+      bowGroup.add(bowKnot);
 
-      // 4. 帽側立體玫瑰花
-      const flower = new THREE.Mesh(new THREE.DodecahedronGeometry(0.14), toon('#ff1744'));
-      flower.position.set(-0.48, 0.44, 0.06);
-      this.head.add(flower);
-
-      // 帽子兩側自然露出的深褐小雙馬尾
       for (const sx of [-1, 1]) {
-        const bun = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), toon(cHair));
-        bun.position.set(sx * 0.54, 0.16, -0.05);
-        this.head.add(bun);
+        const wing = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), toon(cBow));
+        wing.scale.set(1.25, 0.78, 0.55);
+        wing.position.set(sx * 0.18, 0.02, 0);
+        wing.rotation.z = sx * -0.18;
+        wing.castShadow = true;
+        bowGroup.add(wing);
+      }
+      this.head.add(bowGroup);
+
+      // 蘿絲可愛稀疏齊瀏海
+      for (const bx of [-0.14, 0.0, 0.14]) {
+        const bTuft = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.22, 8), toon(cHair));
+        bTuft.position.set(bx, 0.38, 0.43);
+        bTuft.rotation.set(0.62, 0, -bx * 0.6);
+        this.head.add(bTuft);
       }
     }
 
     this.bob.add(this.head);
 
-    // ───────── 2. 圓滾滾小身軀 (圓柱上衣) ─────────
+    // ───────── 2. 羅東國小運動服上身＋寶藍白邊 Polo 領＋後背書包 ─────────
     this.torso = new THREE.Group();
-    this.torso.position.y = 0.78;
+    this.torso.position.y = 0.72;
 
-    const bodyGeo = new THREE.CylinderGeometry(0.24, 0.34, 0.52, 20);
-    const bodyMesh = new THREE.Mesh(bodyGeo, toon(cShirt));
+    const uniformTex = createUniformTexture();
+    const bodyMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.31, 0.52, 24),
+      toon('#ffffff', { map: uniformTex })
+    );
     bodyMesh.castShadow = true;
     this.torso.add(bodyMesh);
 
-    // 胸前立體小白鈕扣/校徽小太陽
-    const badge = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.04, 16), toon('#ffffff'));
-    badge.rotation.x = Math.PI / 2;
-    badge.position.set(0, 0.04, 0.3);
-    this.torso.add(badge);
-
-    // 下擺短褲/百褶小短裙
-    if (isLuoDong) {
-      const pants = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.35, 0.22, 20), toon(cPants));
-      pants.position.y = -0.32;
-      pants.castShadow = true;
-      this.torso.add(pants);
-    } else {
-      const skirt = new THREE.Mesh(new THREE.ConeGeometry(0.44, 0.32, 20), toon(cPants));
-      skirt.position.y = -0.34;
-      skirt.castShadow = true;
-      this.torso.add(skirt);
+    // 寶藍白邊 Polo 領片（左右兩片微開）
+    for (const sx of [-1, 1]) {
+      const collar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.12), toon(cSleeve));
+      collar.position.set(sx * 0.09, 0.24, 0.19);
+      collar.rotation.set(0.3, sx * -0.35, sx * 0.38);
+      this.torso.add(collar);
     }
 
-    // 萌系小手臂 (短小微彎，帶小圓手)
+    // 立體後背書包（羅小東深藏青／蘿絲亮橘）＋胸前雙肩帶
+    const bagGroup = new THREE.Group();
+    bagGroup.position.set(0, 0.02, -0.34);
+
+    const bagMain = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.22), toon(cBag));
+    bagMain.castShadow = true;
+    bagGroup.add(bagMain);
+
+    const bagTop = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.46, 12), toon(cBag));
+    bagTop.rotation.z = Math.PI / 2;
+    bagTop.position.y = 0.22;
+    bagGroup.add(bagTop);
+
+    const bagPocket = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.22, 0.08), toon(cBagDark));
+    bagPocket.position.set(0, -0.09, -0.12);
+    bagGroup.add(bagPocket);
+    this.torso.add(bagGroup);
+
+    // 胸前左右書包肩帶
+    for (const sx of [-1, 1]) {
+      const strap = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.46, 0.08), toon(cBag));
+      strap.position.set(sx * 0.21, 0.04, 0.22);
+      strap.rotation.x = -0.14;
+      this.torso.add(strap);
+    }
+
+    // 寶藍色長袖手臂＋小圓手
     this.arms = [];
     for (const sx of [-1, 1]) {
       const armGroup = new THREE.Group();
-      armGroup.position.set(sx * 0.33, 0.15, 0);
-      armGroup.rotation.z = sx * 0.18;
+      armGroup.position.set(sx * 0.30, 0.17, 0.02);
+      armGroup.rotation.z = sx * 0.22;
 
-      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.2, 12), toon(cShirt));
-      sleeve.position.y = -0.08;
+      const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 10), toon(cSleeve));
+      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.08, 0.28, 12), toon(cSleeve));
+      sleeve.position.y = -0.13;
+      sleeve.castShadow = true;
+
       const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), toon(cSkin));
-      hand.position.y = -0.22;
+      hand.position.y = -0.30;
 
-      armGroup.add(sleeve, hand);
+      armGroup.add(shoulder, sleeve, hand);
       this.torso.add(armGroup);
       this.arms.push(armGroup);
     }
 
     this.bob.add(this.torso);
 
-    // ───────── 3. 萌萌小短腿與白球鞋 ─────────
+    // ───────── 3. 黑色紅白邊長運動褲＋專屬配色白底運動鞋 ─────────
+    const hip = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.28, 0.14, 20), toon(cPants));
+    hip.position.y = 0.44;
+    this.bob.add(hip);
+
     this.legs = [];
     for (const sx of [-1, 1]) {
       const legGroup = new THREE.Group();
       legGroup.position.set(sx * 0.15, 0.42, 0);
 
-      // 小短腿
-      const legMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.07, 0.32, 12), toon(cSkin));
-      legMesh.position.y = -0.16;
-      legMesh.castShadow = true;
+      // 黑色長運動褲管
+      const pantLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.105, 0.34, 14), toon(cPants));
+      pantLeg.position.y = -0.17;
+      pantLeg.castShadow = true;
+      legGroup.add(pantLeg);
 
-      // 圓滾滾白布鞋
-      const shoeMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.13, 0.26), toon(cShoes));
-      shoeMesh.position.set(0, -0.34, 0.05);
-      shoeMesh.castShadow = true;
+      // 褲管外側招牌紅白細條紋
+      const redStripe = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.33, 0.065), toon(cRed));
+      redStripe.position.set(sx * 0.10, -0.17, 0);
+      legGroup.add(redStripe);
 
-      legGroup.add(legMesh, shoeMesh);
+      const whitePiping = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.33, 0.08), toon('#ffffff'));
+      whitePiping.position.set(sx * 0.085, -0.17, 0);
+      legGroup.add(whitePiping);
+
+      // 專屬配色運動鞋（羅小東深藍／蘿絲亮橘）＋厚實白鞋底＋白鞋帶條
+      const shoeSole = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.055, 0.28), toon('#ffffff'));
+      shoeSole.position.set(0, -0.39, 0.05);
+      shoeSole.castShadow = true;
+      legGroup.add(shoeSole);
+
+      const shoeUpper = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.095, 0.25), toon(cShoe));
+      shoeUpper.position.set(0, -0.33, 0.045);
+      shoeUpper.castShadow = true;
+      legGroup.add(shoeUpper);
+
+      const shoeLace = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.025, 0.09), toon('#ffffff'));
+      shoeLace.position.set(0, -0.28, 0.10);
+      legGroup.add(shoeLace);
+
       this.bob.add(legGroup);
       this.legs.push(legGroup);
     }
@@ -291,7 +452,7 @@ export class MascotPlayer {
     tagCanvas.width = 256;
     tagCanvas.height = 96;
     const ctx = tagCanvas.getContext('2d');
-    ctx.fillStyle = isLuoDong ? '#00b0ff' : '#ff477e';
+    ctx.fillStyle = isLuoDong ? '#1d45c8' : '#ef5682';
     ctx.beginPath();
     ctx.roundRect(14, 14, 228, 68, 26);
     ctx.fill();
@@ -309,7 +470,7 @@ export class MascotPlayer {
     tagTex.needsUpdate = true;
     const tagSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tagTex }));
     tagSprite.scale.set(1.5, 0.58, 1);
-    tagSprite.position.set(0, 2.2, 0);
+    tagSprite.position.set(0, 2.38, 0);
     this.bob.add(tagSprite);
 
     // 整體比例適配校園地面
