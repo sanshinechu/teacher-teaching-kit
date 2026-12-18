@@ -1,8 +1,8 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261218p12';
-import { NO_OUTLINE } from './toon_post.js?v=20261218p12';
-import { polishScene, createPalmFrond } from './polish.js?v=20261218p12';
+import { BUILDINGS } from '../data/buildings.js?v=20261218p14';
+import { NO_OUTLINE } from './toon_post.js?v=20261218p14';
+import { polishScene, createPalmFrond } from './polish.js?v=20261218p14';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -867,10 +867,11 @@ export class CampusBuilder {
           group.add(yxSign);
         }
       } else {
-        const bodyGeo = new THREE.BoxGeometry(b.w, b.h, b.d);
+        const lift = b.id === 'hanyu' ? b.h / 4 : 0; // 涵育樓一樓另外處理（川堂）
+        const bodyGeo = new THREE.BoxGeometry(b.w, b.h - lift, b.d);
         const bodyMat = this.materials[b.id] || this.materials.wallCream;
         const body = new THREE.Mesh(bodyGeo, bodyMat);
-        body.position.y = b.h / 2;
+        body.position.y = (b.h + lift) / 2;
         body.castShadow = true;
         body.receiveShadow = true;
         body.userData = { ...b };
@@ -1147,9 +1148,31 @@ export class CampusBuilder {
         group.add(solarGroup);
       } else if (b.id === "hanyu") {
         // 🏛️ 涵育樓（IMG_3729 / 3730）：白磁磚主體＋3 道深灰水平層間腰帶＋1F 紅磚基座＋側面 3 層突出紅磚陽台＋入口長拱遮雨棚＋羅東船仔頭石碑
-        const baseBrick = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.24, 1.6, b.d + 0.24), this.materials.redBrick);
-        baseBrick.position.y = 0.8;
-        group.add(baseBrick);
+        // 一樓川堂（IMG_3728 / 3729）：雨棚後方整排挑空、前後貫通，只有兩端是實牆
+        const gf = b.h / 4;
+        const block = (w, d, x, z) => { // 白磁磚牆（柱）＋紅磚底
+          const wall = new THREE.Mesh(new THREE.BoxGeometry(w, gf, d), this.materials.hanyu);
+          wall.position.set(x, gf / 2, z);
+          wall.castShadow = true;
+          wall.userData = { ...b };
+          group.add(wall);
+          this.interactiveObjects.push(wall);
+          const base = new THREE.Mesh(new THREE.BoxGeometry(w + 0.16, 1.5, d + 0.16), this.materials.redBrick);
+          base.position.set(x, 0.75, z);
+          group.add(base);
+        };
+        block(4.5, b.d, -8.75, 0);  // 石碑側房間
+        block(2.0, b.d, 10, 0);     // 樓梯塔側端牆
+        for (const px of [-2.8, 2.0, 5.6]) for (const pz of [-5.5, 5.5]) block(0.8, 0.8, px, pz);
+        for (const side of [-1, 1]) {
+          const win = new THREE.Mesh(new THREE.BoxGeometry(2.1, gf * 0.42, 0.12), this.materials.window);
+          win.position.set(-8.75, gf * 0.64, side * (b.d / 2 + 0.07));
+          group.add(win);
+        }
+        const hallFloor = new THREE.Mesh(new THREE.BoxGeometry(15.5, 0.1, b.d + 0.6), this.materials.slate);
+        hallFloor.position.set(1.25, 0.07, 0);
+        hallFloor.receiveShadow = true;
+        group.add(hallFloor);
 
         // 3 道醒目的深灰水平層間腰帶
         for (let f = 1; f <= 3; f++) {
@@ -1201,7 +1224,7 @@ export class CampusBuilder {
         group.add(hyFrontSign);
 
         // 前後立面規則窗格
-        this.addFacadeWindows(group, b.w, b.h, b.d, 4, { frontBack: true, leftRight: false });
+        this.addFacadeWindows(group, b.w, b.h, b.d, 4, { frontBack: true, leftRight: false, startFloor: 1 });
 
         // 涵育樓官方導覽圖特色輪廓：東側緊連 2 層紅磚附屬側棟 ＋ 轉角圓柱形格柵樓梯塔
         const annex = new THREE.Mesh(new THREE.BoxGeometry(6.8, 6.8, 8.4), this.materials.redBrick);

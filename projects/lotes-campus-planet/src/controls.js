@@ -1,6 +1,6 @@
 // 羅東國小 3D 視角控制：支援 3D 鳥瞰、2D 俯視與第三人稱主角跟隨漫遊行走
 import * as THREE from '../vendor/three.module.js';
-import { MascotPlayer } from './mascot.js?v=20261218p12';
+import { MascotPlayer } from './mascot.js?v=20261218p14';
 
 export class ViewController {
   constructor(campusScene, buildings) {
@@ -167,11 +167,13 @@ export class ViewController {
 
   updateCameraFollow(instant = false) {
     // 鏡頭在主角後上方
-    const indoor = this.nearPassage(this.playerPos);
+    const indoor = this.findPassage(this.playerPos);
     const distance = indoor ? 8 : this.camDistance;
+    // 川堂天花板較低，名牌改為不被遮擋
+    this.mascot.group.traverse(o => { if (o.isSprite) o.material.depthTest = !indoor; });
     const offset = new THREE.Vector3(
       Math.sin(this.playerAngle) * distance,
-      indoor ? 3.3 : this.camHeight,
+      indoor ? indoor.camHeight : this.camHeight,
       Math.cos(this.playerAngle) * distance
     );
     const targetCamPos = this.playerPos.clone().add(offset);
@@ -189,24 +191,29 @@ export class ViewController {
   // 世界座標 → 建築物自身座標（考慮旋轉）
   toLocal(b, pos) {
     const dx = pos.x - b.x, dz = pos.z - b.z, c = Math.cos(b.rotationY || 0), s = Math.sin(b.rotationY || 0);
-    return { x: Math.abs(dx * c - dz * s), z: Math.abs(dx * s + dz * c) };
+    return { x: dx * c - dz * s, z: dx * s + dz * c };
   }
 
-  // 有川堂的建築：通道與中央大廳可走，其餘照常阻擋
+  inRects(rects, p, margin = 0) {
+    return (rects || []).some(([x1, x2, z1, z2]) => p.x > x1 - margin && p.x < x2 + margin && p.z > z1 - margin && p.z < z2 + margin);
+  }
+
+  // 有川堂的建築：川堂範圍可走，柱子與其餘部分照常阻擋
   hitsPassageBuilding(b, pos) {
-    const p = this.toLocal(b, pos);
-    if (p.x > b.w / 2 + 1 || p.z > b.d / 2 + 1) return false;
-    if (Math.hypot(p.x - 3.1, p.z - 2.2) < 0.8 || Math.hypot(p.x - 5.1, p.z - 3) < 0.9) return true; // 柱子
-    return !(p.z < b.passage.half || (p.x < b.passage.hallX && p.z < b.passage.hallZ));
+    const p = this.toLocal(b, pos), { open, pillars, solids } = b.passage;
+    if (this.inRects(solids, p, 0.8)) return true;
+    if (Math.abs(p.x) > b.w / 2 + 1 || Math.abs(p.z) > b.d / 2 + 1) return false;
+    return pillars.some(([x, z, r]) => Math.hypot(p.x - x, p.z - z) < r) || !this.inRects(open, p);
   }
 
-  // 主角是否在川堂內或正要進入（鏡頭要拉近壓低，才不會被樓板擋住）
-  nearPassage(pos) {
-    return this.buildings.some(b => {
+  // 主角所在（或正要進入）的川堂：鏡頭要拉近壓低，才不會被樓板擋住
+  findPassage(pos) {
+    const hit = this.buildings.find(b => {
       if (!b.passage) return false;
       const p = this.toLocal(b, pos);
-      return p.x < b.w / 2 + 3 && p.z < b.passage.hallZ;
+      return Math.abs(p.x) < b.w / 2 + 3 && Math.abs(p.z) < b.d / 2 + 3 && this.inRects(b.passage.open, p);
     });
+    return hit?.passage;
   }
 
   checkBuildingCollision(pos) {
