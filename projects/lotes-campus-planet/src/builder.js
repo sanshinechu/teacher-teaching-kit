@@ -1,8 +1,8 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261218p24';
-import { NO_OUTLINE } from './toon_post.js?v=20261218p24';
-import { polishScene, createPalmFrond } from './polish.js?v=20261218p24';
+import { BUILDINGS } from '../data/buildings.js?v=20261218p25';
+import { NO_OUTLINE } from './toon_post.js?v=20261218p25';
+import { polishScene, createPalmFrond } from './polish.js?v=20261218p25';
 
 export class CampusBuilder {
   constructor(scene, materials) {
