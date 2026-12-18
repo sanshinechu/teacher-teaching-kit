@@ -25,9 +25,9 @@ export const BUILDINGS = [
     x: -30.5,
     z: -67.5,
     y: 0,
-    w: 28,
-    d: 15,
-    h: 16,
+    w: 22,
+    d: 12,
+    h: 13.5,
     floors: 4,
     rotationY: -0.56, // 向右轉90度，長軸平行清潭路北側圍牆與汽車接送區
     color: "#f2f4f7",

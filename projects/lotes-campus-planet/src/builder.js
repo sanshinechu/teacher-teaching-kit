@@ -958,7 +958,7 @@ export class CampusBuilder {
         const hyVertMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(hyVertCv), transparent: true, alphaTest: 0.15 });
 
         // 朝清潭路／白兔門（+X 側面大白牆，由上到下直書跨越 2~4F）
-        const hyEastSign = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 11.0), hyVertMat);
+        const hyEastSign = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 9.2), hyVertMat);
         hyEastSign.position.set(b.w / 2 + 0.22, b.h * 0.58, 0);
         hyEastSign.rotation.y = Math.PI / 2;
         group.add(hyEastSign);
@@ -1405,10 +1405,10 @@ export class CampusBuilder {
 
     // 精確多邊形圍籬段（依 1151218 GPS 校正校門開口）
     const fenceSegments = [
-      // 北界清潭路斜向段：孔雀門東端 (-42,-81.8) 緊貼石碑後方直連涵育樓西側最前角 (-38.4,-81.3)；警衛室連至涵育樓東側端角 (-18.6,-60.1)
-      { x1: -42, z1: -81.8, x2: -38.4, z2: -81.3 },
-      // [警衛室 (-3.2,-70.2) 連接至涵育樓東側端角 (-18.6,-60.1) 的圍牆]
-      { x1: -3.2, z1: -70.2, x2: -18.6, z2: -60.1 },
+      // 北界清潭路斜向段：孔雀門東端 (-42,-81.8) 緊貼石碑後方直連涵育樓西側最前角 (-36.6,-78.4)；警衛室連至涵育樓東側端角 (-21.2,-61.7)
+      { x1: -42, z1: -81.8, x2: -36.6, z2: -78.4 },
+      // [警衛室 (-3.2,-70.2) 連接至涵育樓東側端角 (-21.2,-61.7) 的圍牆]
+      { x1: -3.2, z1: -70.2, x2: -21.2, z2: -61.7 },
       // [留設清潭路新大門開口: 1,-74 至 15,-66]
       { x1: 15, z1: -66, x2: 61, z2: -20 },
       { x1: 61, z1: -20, x2: 81, z2: -14 },
