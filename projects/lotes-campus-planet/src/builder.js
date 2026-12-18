@@ -1469,6 +1469,49 @@ export class CampusBuilder {
         ctx.fillStyle = '#fdf3d0';
         ctx.fillText(ch, 80, cy);
       });
+    } else if (mode === 'rabbit_sign' || mode === 'peacock_sign') {
+      // 白兔門「汽車接送區」／孔雀門「機車接送區」實景標誌牌（IMG_3728 / 圖 2）
+      cv.width = 256;
+      cv.height = 320;
+      const isRabbit = (mode === 'rabbit_sign');
+      ctx.fillStyle = isRabbit ? '#8ad6f5' : '#f7e459';
+      ctx.fillRect(0, 0, 256, 320);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, 246, 310);
+
+      // 標題字
+      ctx.fillStyle = isRabbit ? '#15803d' : '#dc2626';
+      ctx.font = '900 44px "LXGW WenKai TC", "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(isRabbit ? '汽車' : '機車', 128, 54);
+      ctx.fillText('接送區', 128, 108);
+
+      // 動物簡易可愛圖示
+      if (isRabbit) {
+        // 小白兔頭像
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.ellipse(106, 175, 13, 34, -0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(150, 175, 13, 34, 0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(128, 232, 42, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath(); ctx.arc(114, 228, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(142, 228, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(92, 272, 72, 22);
+      } else {
+        // 開屏孔雀圖示
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath(); ctx.arc(128, 228, 62, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#06b6d4';
+        for (let a = -1.1; a <= 1.1; a += 0.44) {
+          ctx.beginPath(); ctx.arc(128 + Math.sin(a) * 44, 226 - Math.cos(a) * 44, 9, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#2563eb';
+        ctx.beginPath(); ctx.ellipse(128, 242, 18, 26, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(128, 210, 13, 0, Math.PI * 2); ctx.fill();
+      }
     } else {
       ctx.fillStyle = '#f4f7fa';
       ctx.fillRect(0, 0, W, H);
@@ -1686,6 +1729,84 @@ export class CampusBuilder {
         const pSign = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 0.12), new THREE.MeshBasicMaterial({ map: pTex }));
         pSign.position.set(-g.w / 2 + 0.5, 2.6, 0.4);
         gateGroup.add(pSign);
+      } else if (g.id === 'gate_rabbit' || g.id === 'gate_peacock') {
+        // 🐰 白兔門（2 個銀白雙開矮鐵門＋長排弧形接送遮雨棚＋「汽車接送區」牌）
+        // 🦚 孔雀門（銀白雙開矮鐵門＋紅黃鋼架藍白弧形遮雨棚＋「機車接送區」牌）
+        const isRabbit = (g.id === 'gate_rabbit');
+        const doorCount = isRabbit ? 2 : 1;
+        const doorCenters = isRabbit ? [-2.2, 2.2] : [0];
+        const ironMat = this.materials.silverArt;
+
+        // 1. 銀白色雙開矮鐵柵門（高度 1.45m，對齊實景圖 2/3）
+        doorCenters.forEach(dcx => {
+          for (let leaf of [-0.82, 0.82]) {
+            const lx = dcx + leaf;
+            // 上下橫桿
+            for (let hy of [0.22, 1.42]) {
+              const bar = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.08, 0.08), ironMat);
+              bar.position.set(lx, hy, 0);
+              gateGroup.add(bar);
+            }
+            // 直條柵欄
+            for (let vx = -0.68; vx <= 0.68; vx += 0.34) {
+              const picket = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.24, 6), ironMat);
+              picket.position.set(lx + vx, 0.82, 0);
+              gateGroup.add(picket);
+            }
+          }
+          // 門柱
+          for (let ps of [-1.65, 1.65]) {
+            const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.65, 8), ironMat);
+            p.position.set(dcx + ps, 0.82, 0);
+            gateGroup.add(p);
+          }
+        });
+
+        // 若有 2 個門，中間放一塊低矮洗石子間隔墩
+        if (doorCount === 2) {
+          const midPier = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.9), this.materials.washStone);
+          midPier.position.set(0, 0.6, 0);
+          gateGroup.add(midPier);
+        }
+
+        // 2. 輕盈藍白弧形鋼構接送遮雨棚＋紅／黃色立柱桁架（實景圖 2/3）
+        const roofSpan = isRabbit ? 10.6 : 7.6;
+        const archRoof = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.5, 2.5, roofSpan, 16, 1, false, 0, Math.PI),
+          this.materials.playBlue
+        );
+        archRoof.rotation.z = Math.PI / 2;
+        archRoof.scale.set(1, 0.32, 1);
+        archRoof.position.set(0, 3.35, 0.8);
+        archRoof.castShadow = true;
+        gateGroup.add(archRoof);
+
+        const trussMat = isRabbit ? this.materials.wallWhite : this.materials.playRed;
+        const postXs = isRabbit ? [-4.6, 0, 4.6] : [-3.2, 3.2];
+        postXs.forEach(px => {
+          for (let pz of [-0.9, 2.2]) {
+            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.4, 8), trussMat);
+            col.position.set(px, 1.7, pz);
+            col.castShadow = true;
+            gateGroup.add(col);
+          }
+        });
+
+        // 3. 接送區動物標誌牌（白兔汽車接送區／孔雀機車接送區，雙面可讀）
+        const signTex = this.createGateSignTexture(isRabbit ? 'rabbit_sign' : 'peacock_sign');
+        const signMat = new THREE.MeshBasicMaterial({ map: signTex });
+        const signX = isRabbit ? 0 : 2.6;
+        const signBoard = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.45, 0.1), signMat);
+        signBoard.position.set(signX, 2.35, 0.35);
+        gateGroup.add(signBoard);
+
+        // 棚頂保留精巧可愛的小比例立體動物吉祥物（點綴辨識、不遮擋後方校舍）
+        const miniAnimal = this.createAnimalSculpture(g.id);
+        if (miniAnimal) {
+          miniAnimal.scale.set(0.38, 0.38, 0.38);
+          miniAnimal.position.set(0, 4.1, 0.8);
+          gateGroup.add(miniAnimal);
+        }
       } else {
         // 兩側柱體與橫樑＋可愛 3D 動物雕塑
         for (let s of [-g.w / 2, g.w / 2]) {
