@@ -1,6 +1,6 @@
 // 羅東國小 3D 視角控制：支援 3D 鳥瞰、2D 俯視與第三人稱主角跟隨漫遊行走
 import * as THREE from '../vendor/three.module.js';
-import { MascotPlayer } from './mascot.js';
+import { MascotPlayer } from './mascot.js?v=20261218';
 
 export class ViewController {
   constructor(campusScene, buildings) {
@@ -15,12 +15,12 @@ export class ViewController {
 
     // 實體主角公仔：羅小東 / 蘿絲
     this.mascot = new MascotPlayer(this.campus.scene, 'luodong');
-    // 出生點：民族路歷史校門口（門牌1號）迎賓處 (x: -60, z: -46)
-    this.playerPos = new THREE.Vector3(-60, 0, -46);
-    // 開場攝影機方位角 (從校門後方向校內東北核心方向望去)
-    this.playerAngle = -0.78; 
-    // 主角身體朝向角（面向校園內部前進）
-    this.mascotHeading = Math.PI * 0.22; 
+    // 出生點：清潭路迎賓中庭開闊處 (x: -4, z: -42)，面向南方風雨操場與校友館
+    this.playerPos = new THREE.Vector3(-4, 0, -42);
+    // 開場攝影機方位角 (從主角身後朝南望向整個校園核心)
+    this.playerAngle = Math.PI;
+    // 主角身體朝向角（面向南方校園核心）
+    this.mascotHeading = 0; 
     this.mascot.setPosition(this.playerPos.x, this.playerPos.y, this.playerPos.z);
     this.mascot.setRotationY(this.mascotHeading);
     this.mascot.group.visible = true; // 各視角皆常駐顯示主角
