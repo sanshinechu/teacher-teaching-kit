@@ -1624,54 +1624,70 @@ export class CampusBuilder {
       // [留設孔雀門機車接送區開口: -50,-76.5 至 -42,-81.8，孔雀門東端已直接往內連至涵育樓]
     ];
 
+    // 建立高效率透明格柵鐵網 Canvas 貼圖（與海豚／恐龍／企鵝小側門視覺一致，通透不卡頓）
+    const meshCv = document.createElement('canvas');
+    meshCv.width = 64; meshCv.height = 64;
+    const mCtx = meshCv.getContext('2d');
+    mCtx.clearRect(0, 0, 64, 64);
+    mCtx.strokeStyle = '#3b2c26';
+    mCtx.lineWidth = 4;
+    for (let g = 0; g <= 64; g += 16) {
+      mCtx.beginPath(); mCtx.moveTo(g, 0); mCtx.lineTo(g, 64); mCtx.stroke();
+      mCtx.beginPath(); mCtx.moveTo(0, g); mCtx.lineTo(64, g); mCtx.stroke();
+    }
+    const baseMeshTex = new THREE.CanvasTexture(meshCv);
+    baseMeshTex.wrapS = THREE.RepeatWrapping;
+    baseMeshTex.wrapT = THREE.RepeatWrapping;
+
+    const postMat = this.materials.steelBrown;
+
     fenceSegments.forEach(seg => {
       const len = Math.hypot(seg.x2 - seg.x1, seg.z2 - seg.z1);
       if (len < 0.5) return;
       const angle = Math.atan2(seg.x2 - seg.x1, seg.z2 - seg.z1);
       const mx = (seg.x1 + seg.x2) / 2;
       const mz = (seg.z1 + seg.z2) / 2;
+      const fenceH = 2.05;
 
-      // 磚牆基座
-      const baseGeo = new THREE.BoxGeometry(0.8, 1.0, len);
-      const base = new THREE.Mesh(baseGeo, wallBaseMat);
-      base.position.set(mx, 0.5, mz);
-      base.rotation.y = angle;
-      base.castShadow = true;
-      base.receiveShadow = true;
-      this.scene.add(base);
+      // 低矮路緣石基座（僅 0.22m 高，輕盈貼地）
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, len), this.materials.washStone);
+      curb.position.set(mx, 0.11, mz);
+      curb.rotation.y = angle;
+      curb.receiveShadow = true;
+      this.scene.add(curb);
 
-      // 壓頂白石
-      const capGeo = new THREE.BoxGeometry(0.95, 0.2, len);
-      const cap = new THREE.Mesh(capGeo, this.materials.wallWhite);
-      cap.position.set(mx, 1.05, mz);
-      cap.rotation.y = angle;
-      cap.castShadow = true;
-      this.scene.add(cap);
+      // 通透格柵鐵網面（依長度自動等比重複網格，雙面可見）
+      const segTex = baseMeshTex.clone();
+      segTex.needsUpdate = true;
+      segTex.repeat.set(Math.max(1, Math.round(len * 1.4)), 3);
+      const wireMat = new THREE.MeshBasicMaterial({
+        map: segTex,
+        transparent: true,
+        alphaTest: 0.25,
+        side: THREE.DoubleSide
+      });
+      const wirePlane = new THREE.Mesh(new THREE.PlaneGeometry(len, fenceH - 0.22), wireMat);
+      wirePlane.position.set(mx, 0.22 + (fenceH - 0.22) / 2, mz);
+      wirePlane.rotation.y = angle + Math.PI / 2;
+      this.scene.add(wirePlane);
 
-      // 圍籬雙層欄杆
-      const topRailGeo = new THREE.BoxGeometry(0.15, 0.15, len);
-      const topRail = new THREE.Mesh(topRailGeo, fenceRailMat);
-      topRail.position.set(mx, 2.5, mz);
-      topRail.rotation.y = angle;
-      topRail.castShadow = true;
-      this.scene.add(topRail);
+      // 頂部與中段細鋼管橫條
+      for (let ry of [fenceH, fenceH * 0.55]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, len), postMat);
+        rail.position.set(mx, ry, mz);
+        rail.rotation.y = angle;
+        this.scene.add(rail);
+      }
 
-      const midRail = new THREE.Mesh(topRailGeo, fenceRailMat);
-      midRail.position.set(mx, 1.8, mz);
-      midRail.rotation.y = angle;
-      midRail.castShadow = true;
-      this.scene.add(midRail);
-
-      // 格柵立柱
-      const postCount = Math.max(2, Math.floor(len / 2.2));
+      // 細長深棕鋼管立柱（每 3.0m 一根）
+      const postCount = Math.max(2, Math.floor(len / 3.0));
       for (let i = 0; i <= postCount; i++) {
         const t = i / postCount;
         const px = seg.x1 + (seg.x2 - seg.x1) * t;
         const pz = seg.z1 + (seg.z2 - seg.z1) * t;
 
-        const postGeo = new THREE.BoxGeometry(0.3, 1.6, 0.3);
-        const post = new THREE.Mesh(postGeo, fenceRailMat);
-        post.position.set(px, 1.8, pz);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, fenceH + 0.12, 6), postMat);
+        post.position.set(px, (fenceH + 0.12) / 2, pz);
         post.castShadow = true;
         this.scene.add(post);
       }
