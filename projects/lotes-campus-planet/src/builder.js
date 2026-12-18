@@ -2075,36 +2075,48 @@ export class CampusBuilder {
         // 🦚 孔雀門（實景圖 1：3 連拱藍頂＋紅黃鋼構架＋左右 2 座銀白雙開矮鐵門＋中央佈告欄＋前方綠底斑馬線與三角錐）
         const ironMat = this.materials.silverArt;
 
-        // 1. 左右 2 座銀白色雙開矮鐵柵門（左通涵育樓走廊、右通兒童遊戲場）
-        [-2.7, 2.7].forEach(dcx => {
-          for (let leaf of [-0.68, 0.68]) {
+        // 1. 左右 2 座銀白色雙開矮鐵柵門（緊密銜接中央公佈欄與兩側圍牆，不留門縫）
+        [-2.85, 2.85].forEach(dcx => {
+          for (let leaf of [-0.78, 0.78]) {
             const lx = dcx + leaf;
             for (let hy of [0.22, 1.42]) {
-              const bar = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.08, 0.08), ironMat);
+              const bar = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.08, 0.08), ironMat);
               bar.position.set(lx, hy, 0);
               gateGroup.add(bar);
             }
-            for (let vx = -0.52; vx <= 0.52; vx += 0.26) {
+            for (let vx = -0.64; vx <= 0.64; vx += 0.256) {
               const picket = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.24, 6), ironMat);
               picket.position.set(lx + vx, 0.82, 0);
               gateGroup.add(picket);
             }
           }
-          for (let ps of [-1.38, 1.38]) {
+          for (let ps of [-1.58, 1.58]) {
             const p = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 1.6, 8), ironMat);
             p.position.set(dcx + ps, 0.8, 0);
             gateGroup.add(p);
           }
         });
 
-        // 2. 中央學校公佈欄（介於左右兩座矮鐵門之間）
-        const boardBase = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.95, 0.45), this.materials.washStone);
+        // 兩側端頭延伸小段矮牆與鐵欄，緊密接齊外部圍牆（消除門縫）
+        for (let s of [-1, 1]) {
+          const fillerCurb = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.22, 0.28), this.materials.washStone);
+          fillerCurb.position.set(s * 4.95, 0.11, 0);
+          gateGroup.add(fillerCurb);
+          for (let ry of [0.85, 1.55]) {
+            const fRail = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.06, 0.06), this.materials.steelBrown);
+            fRail.position.set(s * 4.95, ry, 0);
+            gateGroup.add(fRail);
+          }
+        }
+
+        // 2. 中央學校公佈欄（加寬緊貼左右門柱，零縫隙）
+        const boardBase = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.95, 0.45), this.materials.washStone);
         boardBase.position.set(0, 0.48, 0);
         gateGroup.add(boardBase);
-        const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.35, 0.16), this.materials.wallWhite);
+        const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(2.55, 1.35, 0.16), this.materials.wallWhite);
         boardFrame.position.set(0, 1.65, 0);
         gateGroup.add(boardFrame);
-        const boardTop = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.22, 0.2), this.materials.playYellow);
+        const boardTop = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.22, 0.2), this.materials.playYellow);
         boardTop.position.set(0, 2.35, 0);
         gateGroup.add(boardTop);
 
