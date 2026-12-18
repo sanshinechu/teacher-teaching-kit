@@ -1914,114 +1914,102 @@ export class CampusBuilder {
         rSignBoard.position.set(0, 2.15, halfDepth - 0.15);
         gateGroup.add(rSignBoard);
       } else if (g.id === 'gate_peacock') {
-        // 🦚 孔雀門（銀白雙開矮鐵門＋紅黃鋼架藍白雙坡遮雨棚＋「機車接送區」牌）
-        const isRabbit = false;
-        const doorCount = 1;
-        const doorCenters = [0];
+        // 🦚 孔雀門（實景圖 1：3 連拱藍頂＋紅黃鋼構架＋左右 2 座銀白雙開矮鐵門＋中央佈告欄＋前方綠底斑馬線與三角錐）
         const ironMat = this.materials.silverArt;
 
-        // 1. 銀白色雙開矮鐵柵門（高度 1.45m，對齊實景圖 2/3）
-        doorCenters.forEach(dcx => {
-          for (let leaf of [-0.82, 0.82]) {
+        // 1. 左右 2 座銀白色雙開矮鐵柵門（左通涵育樓走廊、右通兒童遊戲場）
+        [-2.7, 2.7].forEach(dcx => {
+          for (let leaf of [-0.68, 0.68]) {
             const lx = dcx + leaf;
-            // 上下橫桿
             for (let hy of [0.22, 1.42]) {
-              const bar = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.08, 0.08), ironMat);
+              const bar = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.08, 0.08), ironMat);
               bar.position.set(lx, hy, 0);
               gateGroup.add(bar);
             }
-            // 直條柵欄
-            for (let vx = -0.68; vx <= 0.68; vx += 0.34) {
-              const picket = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.24, 6), ironMat);
+            for (let vx = -0.52; vx <= 0.52; vx += 0.26) {
+              const picket = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.24, 6), ironMat);
               picket.position.set(lx + vx, 0.82, 0);
               gateGroup.add(picket);
             }
           }
-          // 門柱
-          for (let ps of [-1.65, 1.65]) {
-            const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.65, 8), ironMat);
-            p.position.set(dcx + ps, 0.82, 0);
+          for (let ps of [-1.38, 1.38]) {
+            const p = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 1.6, 8), ironMat);
+            p.position.set(dcx + ps, 0.8, 0);
             gateGroup.add(p);
           }
         });
 
-        // 若有 2 個門，中間放一塊低矮洗石子間隔墩
-        if (doorCount === 2) {
-          const midPier = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.2, 0.9), this.materials.washStone);
-          midPier.position.set(0, 0.6, 0);
-          gateGroup.add(midPier);
-        }
+        // 2. 中央學校公佈欄（介於左右兩座矮鐵門之間）
+        const boardBase = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.95, 0.45), this.materials.washStone);
+        boardBase.position.set(0, 0.48, 0);
+        gateGroup.add(boardBase);
+        const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.35, 0.16), this.materials.wallWhite);
+        boardFrame.position.set(0, 1.65, 0);
+        gateGroup.add(boardFrame);
+        const boardTop = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.22, 0.2), this.materials.playYellow);
+        boardTop.position.set(0, 2.35, 0);
+        gateGroup.add(boardTop);
 
-        // 2. 乾淨對稱的藍白微拱雙坡接送遮雨棚（寬度精準收在圍牆開口內，立柱完美頂齊橫樑、不穿牆不破邊）
-        const roofSpan = isRabbit ? 8.4 : 8.2;
-        const halfDepth = 2.0;
+        // 3. 3 連拱波浪藍頂雨棚 ＋ 紅黃交錯鋼架立柱（對齊實景圖 1）
+        const bayW = 3.1;
+        const bayDepth = 3.4;
         const eaveY = 3.25;
-        const ridgeY = 3.75;
-        const slopeLen = Math.hypot(halfDepth, ridgeY - eaveY);
-        const slopeAng = Math.atan2(ridgeY - eaveY, halfDepth);
-        const canopyZ = 0.6; // 略偏接送步道側
+        const canopyZ = 0.65;
 
-        // 左右兩片厚實藍色遮雨坡頂
-        for (let side of [-1, 1]) {
-          const panel = new THREE.Mesh(
-            new THREE.BoxGeometry(roofSpan, 0.16, slopeLen + 0.12),
-            this.materials.playBlue
-          );
-          panel.position.set(0, (eaveY + ridgeY) / 2, canopyZ + side * (halfDepth / 2));
-          panel.rotation.x = side * slopeAng;
-          panel.castShadow = true;
-          gateGroup.add(panel);
-
-          // 兩側白色檐口壓條
-          const fascia = new THREE.Mesh(
-            new THREE.BoxGeometry(roofSpan + 0.08, 0.18, 0.14),
-            this.materials.wallWhite
-          );
-          fascia.position.set(0, eaveY - 0.02, canopyZ + side * halfDepth);
-          gateGroup.add(fascia);
+        for (let bIdx = -1; bIdx <= 1; bIdx++) {
+          const bx = bIdx * bayW;
+          // 每座連拱用兩片微傾藍坡組合成波浪拱頂
+          for (let side of [-1, 1]) {
+            const halfW = bayW * 0.52;
+            const pMesh = new THREE.Mesh(new THREE.BoxGeometry(halfW, 0.15, bayDepth), this.materials.playBlue);
+            pMesh.position.set(bx + side * (halfW * 0.46), eaveY + 0.35, canopyZ);
+            pMesh.rotation.z = side * -0.26;
+            pMesh.castShadow = true;
+            gateGroup.add(pMesh);
+          }
         }
 
-        // 中央白色屋脊樑
-        const ridgeBeam = new THREE.Mesh(
-          new THREE.BoxGeometry(roofSpan + 0.08, 0.16, 0.2),
-          this.materials.wallWhite
-        );
-        ridgeBeam.position.set(0, ridgeY + 0.04, canopyZ);
-        gateGroup.add(ridgeBeam);
-
-        // 精準對齊在檐口正下方的 3 組支撐立柱與橫樑（孔雀門紅黃配、白兔門白架）
-        const postXs = [-roofSpan * 0.44, 0, roofSpan * 0.44];
-        postXs.forEach((px, idx) => {
-          const colMat = isRabbit
-            ? this.materials.wallWhite
-            : (idx % 2 === 0 ? this.materials.playRed : this.materials.playYellow);
-          // 僅在開口兩側或中央放柱子（避免擋在單門中間）
-          if (!isRabbit && idx === 1) return;
-          for (let side of [-1, 1]) {
-            const pz = canopyZ + side * (halfDepth - 0.18);
-            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, eaveY, 8), colMat);
-            col.position.set(px, eaveY / 2, pz);
+        // 4 組紅黃交錯立柱框架
+        [-4.65, -1.55, 1.55, 4.65].forEach((px, idx) => {
+          const colMat = (idx % 2 === 0) ? this.materials.playYellow : this.materials.playRed;
+          for (let pz of [canopyZ - 1.35, canopyZ + 1.35]) {
+            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, eaveY + 0.1, 8), colMat);
+            col.position.set(px, (eaveY + 0.1) / 2, pz);
             col.castShadow = true;
             gateGroup.add(col);
           }
-          const cross = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, halfDepth * 1.9), colMat);
-          cross.position.set(px, eaveY - 0.08, canopyZ);
-          gateGroup.add(cross);
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, bayDepth * 0.9), colMat);
+          beam.position.set(px, eaveY, canopyZ);
+          gateGroup.add(beam);
         });
 
-        // 3. 接送區動物標誌牌（白兔汽車接送區／孔雀機車接送區，雙面可讀）
-        const signTex = this.createGateSignTexture(isRabbit ? 'rabbit_sign' : 'peacock_sign');
-        const signMat = new THREE.MeshBasicMaterial({ map: signTex });
-        const signX = isRabbit ? 0 : (roofSpan * 0.44);
-        const signBoard = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.45, 0.1), signMat);
-        signBoard.position.set(signX, 2.2, canopyZ + halfDepth - 0.15);
+        // 4. 門前綠底白色斑馬線＋3 顆橘色交通錐（實景圖 1 前景）
+        const crossGreen = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 3.2), this.materials.roofWaveGreen);
+        crossGreen.rotation.x = -Math.PI / 2;
+        crossGreen.position.set(0, 0.088, 3.6);
+        gateGroup.add(crossGreen);
+        for (let sz = 2.4; sz <= 4.8; sz += 0.75) {
+          const stripe = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.32), this.materials.lineWhite);
+          stripe.rotation.x = -Math.PI / 2;
+          stripe.position.set(0, 0.095, sz);
+          gateGroup.add(stripe);
+        }
+        for (let cx of [-1.4, 1.4, 3.2]) {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.62, 8), this.materials.bailing_kindergarten);
+          cone.position.set(cx, 0.31, 2.2);
+          gateGroup.add(cone);
+        }
+
+        // 5. 「機車接送區（開屏孔雀）」黃底立牌＋屋頂精巧小孔雀
+        const signTex = this.createGateSignTexture('peacock_sign');
+        const signBoard = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.45, 0.1), new THREE.MeshBasicMaterial({ map: signTex }));
+        signBoard.position.set(1.55, 2.25, canopyZ + 1.38);
         gateGroup.add(signBoard);
 
-        // 棚頂保留精巧可愛的小比例立體動物吉祥物（坐穩於屋脊中央）
         const miniAnimal = this.createAnimalSculpture(g.id);
         if (miniAnimal) {
           miniAnimal.scale.set(0.36, 0.36, 0.36);
-          miniAnimal.position.set(0, ridgeY + 0.12, canopyZ);
+          miniAnimal.position.set(0, eaveY + 0.68, canopyZ);
           gateGroup.add(miniAnimal);
         }
       } else {
