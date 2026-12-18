@@ -789,7 +789,7 @@ export class CampusBuilder {
         const yxMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(yxCv), transparent: true, alphaTest: 0.15 });
         for (let sx of [-1, 1]) {
           const yxSign = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.2), yxMat);
-          yxSign.position.set(sx * (b.w / 2 + 0.2), 10.0, 8.2);
+          yxSign.position.set(sx * (b.w / 2 + 0.2), 14.2, 8.2);
           yxSign.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
           group.add(yxSign);
         }
