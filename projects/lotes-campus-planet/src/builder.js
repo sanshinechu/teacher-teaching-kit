@@ -1882,37 +1882,12 @@ export class CampusBuilder {
           gateGroup.add(diag);
         }
 
-        // 涵育樓前開放石磚廣場（無圍牆無柵欄，以一整排低矮洗石子圓柱車阻石墩分隔車道）
+        // 涵育樓前開放石磚廣場（無圍牆、無柵欄、無車阻）
         const plazaPad = new THREE.Mesh(new THREE.PlaneGeometry(30.0, 8.0), this.materials.pave);
         plazaPad.rotation.x = -Math.PI / 2;
         plazaPad.position.set(-4.0, 0.085, -6.5);
         plazaPad.receiveShadow = true;
         gateGroup.add(plazaPad);
-
-        // 整排低矮圓柱形車阻石墩（右半段至轉角，對齊實景前景一排圓石墩）
-        for (let bx = -17.5; bx <= -3.5; bx += 2.0) {
-          const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.62, 12), this.materials.washStone);
-          bollard.position.set(bx, 0.31, -2.8);
-          bollard.castShadow = true;
-          gateGroup.add(bollard);
-
-          const groove = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.08, 12), this.materials.stripeDark);
-          groove.position.set(bx, 0.44, -2.8);
-          gateGroup.add(groove);
-        }
-
-        // 左側入口車道口：深灰色低矮橫桿車阻（對齊最新廣角實景照）
-        const barFrame = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.1, 0.1), this.materials.stripeDark);
-        barFrame.position.set(2.2, 0.85, -2.8);
-        gateGroup.add(barFrame);
-        const barMid = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.08, 0.08), this.materials.stripeDark);
-        barMid.position.set(2.2, 0.45, -2.8);
-        gateGroup.add(barMid);
-        for (let px of [-1.4, 2.2, 5.8]) {
-          const bp = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.92, 0.12), this.materials.stripeDark);
-          bp.position.set(px, 0.46, -2.8);
-          gateGroup.add(bp);
-        }
 
         // 廣場邊兩盞復古黑色高路燈
         for (let lx of [-13.0, 7.2]) {
