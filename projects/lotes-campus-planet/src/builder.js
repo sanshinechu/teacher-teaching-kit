@@ -1887,8 +1887,8 @@ export class CampusBuilder {
         plazaPad.receiveShadow = true;
         gateGroup.add(plazaPad);
 
-        // 整排低矮圓柱形車阻石墩（14 顆，對齊實景前景一排圓石墩）
-        for (let bx = -17.5; bx <= 8.5; bx += 2.0) {
+        // 整排低矮圓柱形車阻石墩（右半段至轉角，對齊實景前景一排圓石墩）
+        for (let bx = -17.5; bx <= -3.5; bx += 2.0) {
           const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.62, 12), this.materials.washStone);
           bollard.position.set(bx, 0.31, -2.8);
           bollard.castShadow = true;
@@ -1899,8 +1899,21 @@ export class CampusBuilder {
           gateGroup.add(groove);
         }
 
+        // 左側入口車道口：深灰色低矮橫桿車阻（對齊最新廣角實景照）
+        const barFrame = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.1, 0.1), this.materials.stripeDark);
+        barFrame.position.set(2.2, 0.85, -2.8);
+        gateGroup.add(barFrame);
+        const barMid = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.08, 0.08), this.materials.stripeDark);
+        barMid.position.set(2.2, 0.45, -2.8);
+        gateGroup.add(barMid);
+        for (let px of [-1.4, 2.2, 5.8]) {
+          const bp = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.92, 0.12), this.materials.stripeDark);
+          bp.position.set(px, 0.46, -2.8);
+          gateGroup.add(bp);
+        }
+
         // 廣場邊兩盞復古黑色高路燈
-        for (let lx of [-13.0, 2.5]) {
+        for (let lx of [-13.0, 7.2]) {
           const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 4.8, 8), this.materials.stripeDark);
           lampPole.position.set(lx, 2.4, -3.4);
           gateGroup.add(lampPole);
