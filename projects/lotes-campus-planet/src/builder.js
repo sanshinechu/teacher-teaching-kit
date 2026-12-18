@@ -716,6 +716,83 @@ export class CampusBuilder {
           }
         }
         group.add(towerGroup);
+      } else if (b.id === "yingxi") {
+        // 🏛️ 迎曦樓（依官方導覽圖：雙棟並列＋中間窄中庭＋1F 紅磚基座＋深灰橫帶＋側面「迎曦樓」大字）
+        const wingDefs = [
+          { wz: -8.2, wh: 15.5, hasGable: true },
+          { wz: 8.2, wh: 16.2, hasGable: false }
+        ];
+        wingDefs.forEach(wd => {
+          const wBody = new THREE.Mesh(new THREE.BoxGeometry(b.w, wd.wh, 11.2), this.materials.tileWhite);
+          wBody.position.set(0, wd.wh / 2, wd.wz);
+          wBody.castShadow = true;
+          wBody.receiveShadow = true;
+          wBody.userData = { ...b };
+          group.add(wBody);
+          this.interactiveObjects.push(wBody);
+
+          const wBase = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.24, 3.4, 11.44), this.materials.redBrick);
+          wBase.position.set(0, 1.7, wd.wz);
+          group.add(wBase);
+
+          for (let f = 1; f <= 3; f++) {
+            const band = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.26, 0.7, 11.46), this.materials.stripeDark);
+            band.position.set(0, (wd.wh / 4) * f, wd.wz);
+            group.add(band);
+          }
+
+          this.addFacadeWindows(group, b.w, wd.wh, 11.2, 4, { offsetZ: wd.wz, frontBack: true, leftRight: false, corridorRail: true });
+
+          const wRoofEdge = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.6, 0.5, 11.8), this.materials.roofDark);
+          wRoofEdge.position.set(0, wd.wh + 0.25, wd.wz);
+          group.add(wRoofEdge);
+
+          const wTopTrim = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.92, 0.9, 10.2), this.materials.plazaBlue);
+          wTopTrim.position.set(0, wd.wh + 0.75, wd.wz);
+          group.add(wTopTrim);
+        });
+
+        // 雙棟之間 2~3F 連通小天橋
+        for (let by of [5.5, 9.5]) {
+          const bridge = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.4, 5.4), this.materials.washStoneLight);
+          bridge.position.set(0, by, 0);
+          group.add(bridge);
+        }
+
+        // 屋頂三角形山牆＋光電板
+        const gShape = new THREE.Shape();
+        gShape.moveTo(-4.2, 0); gShape.lineTo(0, 3.0); gShape.lineTo(4.2, 0); gShape.closePath();
+        const gGeo = new THREE.ExtrudeGeometry(gShape, { depth: 7.2, bevelEnabled: false });
+        gGeo.translate(0, 0, -3.6);
+        const yGable = new THREE.Mesh(gGeo, this.materials.washStone);
+        yGable.position.set(0, 16.5, -8.2);
+        group.add(yGable);
+
+        const solarPanel = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.68, 0.18, 8.2), this.materials.solarPanel);
+        solarPanel.position.set(0, 17.5, 8.2);
+        solarPanel.rotation.x = 0.08;
+        group.add(solarPanel);
+
+        // 南棟側面透明去背「迎 曦 樓」大字（對齊官方導覽圖）
+        const yxCv = document.createElement('canvas');
+        yxCv.width = 512; yxCv.height = 160;
+        const yxCtx = yxCv.getContext('2d');
+        yxCtx.clearRect(0, 0, 512, 160);
+        yxCtx.font = '900 96px "LXGW WenKai TC", "Microsoft JhengHei", serif';
+        yxCtx.textAlign = 'center';
+        yxCtx.textBaseline = 'middle';
+        yxCtx.lineWidth = 8;
+        yxCtx.strokeStyle = '#ffffff';
+        yxCtx.strokeText('迎 曦 樓', 256, 84);
+        yxCtx.fillStyle = '#1e293b';
+        yxCtx.fillText('迎 曦 樓', 256, 84);
+        const yxMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(yxCv), transparent: true, alphaTest: 0.15 });
+        for (let sx of [-1, 1]) {
+          const yxSign = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.2), yxMat);
+          yxSign.position.set(sx * (b.w / 2 + 0.2), 10.0, 8.2);
+          yxSign.rotation.y = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
+          group.add(yxSign);
+        }
       } else {
         const bodyGeo = new THREE.BoxGeometry(b.w, b.h, b.d);
         const bodyMat = this.materials[b.id] || this.materials.wallCream;
@@ -842,8 +919,47 @@ export class CampusBuilder {
         const obsSign = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.55, 0.16), this.materials.goldText);
         obsSign.position.set(0, b.h + 1.7, b.d * 0.37);
         group.add(obsSign);
+
+        // 科學館正面寬大 5 階入口石梯＋屋頂「科學館」字樣（對齊官方導覽圖）
+        for (let si = 0; si < 4; si++) {
+          const st = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.72, 0.32, 0.75), this.materials.washStoneLight);
+          st.position.set(0, 0.16 + si * 0.28, -b.d / 2 - 2.6 + si * 0.65);
+          group.add(st);
+        }
+        const scCv = document.createElement('canvas');
+        scCv.width = 512; scCv.height = 160;
+        const scCtx = scCv.getContext('2d');
+        scCtx.clearRect(0, 0, 512, 160);
+        scCtx.font = '900 92px "LXGW WenKai TC", "Microsoft JhengHei", serif';
+        scCtx.textAlign = 'center'; scCtx.textBaseline = 'middle';
+        scCtx.lineWidth = 7; scCtx.strokeStyle = '#ffffff';
+        scCtx.strokeText('科 學 館', 256, 84);
+        scCtx.fillStyle = '#1e293b';
+        scCtx.fillText('科 學 館', 256, 84);
+        const scSign = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 2.1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(scCv), transparent: true, alphaTest: 0.15 }));
+        scSign.position.set(0, b.h * 0.85, -b.d / 2 - 0.18);
+        scSign.rotation.y = Math.PI;
+        group.add(scSign);
       } else if (b.id === "xiaoyou") {
-        // 🏛️ 校友館（IMG_3749）：3 層白磁磚＋1~2F 磚紅立面色塊＋白格窗＋頂部金色「校友館」大字＋正面（-X 朝風雨操場）彩繪雨庇、階梯、三支旗桿與鐘塔石碑
+        // 🏛️ 校友館（依官方導覽圖：南段 3 層白紅主樓 ＋ 北側緊連 4 層高圓弧頂白樓塔！）
+        const northTower = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.96, 15.2, 8.8), this.materials.tileWhite);
+        northTower.position.set(0, 7.6, -b.d / 2 + 4.4);
+        northTower.castShadow = true;
+        northTower.userData = { ...b };
+        group.add(northTower);
+        this.interactiveObjects.push(northTower);
+
+        // 北塔微弧圓頂帽
+        const towerArc = new THREE.Mesh(
+          new THREE.CylinderGeometry(4.4, 4.4, b.w * 0.98, 16, 1, false, 0, Math.PI),
+          this.materials.washStoneLight
+        );
+        towerArc.rotation.z = Math.PI / 2;
+        towerArc.scale.set(1, 0.25, 1);
+        towerArc.position.set(0, 15.2, -b.d / 2 + 4.4);
+        group.add(towerArc);
+        this.addFacadeWindows(group, b.w * 0.96, 15.0, 8.8, 4, { offsetZ: -b.d / 2 + 4.4, frontBack: false, leftRight: true });
+
         for (let fy of [b.h * 0.20, b.h * 0.50]) {
           const brickBand = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.22, b.h * 0.20, b.d * 0.86), this.materials.redBrick);
           brickBand.position.y = fy;
@@ -1001,6 +1117,30 @@ export class CampusBuilder {
         // 前後立面規則窗格
         this.addFacadeWindows(group, b.w, b.h, b.d, 4, { frontBack: true, leftRight: false });
 
+        // 涵育樓官方導覽圖特色輪廓：東側緊連 2 層紅磚附屬側棟 ＋ 轉角圓柱形格柵樓梯塔
+        const annex = new THREE.Mesh(new THREE.BoxGeometry(6.8, 6.8, 8.4), this.materials.redBrick);
+        annex.position.set(b.w / 2 + 3.4, 3.4, 1.2);
+        annex.castShadow = true;
+        annex.userData = { ...b };
+        group.add(annex);
+        this.interactiveObjects.push(annex);
+
+        const annexRoof = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.45, 8.8), this.materials.roofRed);
+        annexRoof.position.set(b.w / 2 + 3.4, 7.0, 1.2);
+        group.add(annexRoof);
+        this.addFacadeWindows(group, 6.8, 6.8, 8.4, 2, { offsetX: b.w / 2 + 3.4, offsetZ: 1.2, frontBack: true, leftRight: false });
+
+        // 主樓與附屬棟交界轉角：招牌圓柱形樓梯塔（帶水平環紋）
+        const stairTower = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 11.4, 16), this.materials.washStoneLight);
+        stairTower.position.set(b.w / 2 + 0.2, 5.7, -b.d / 2 + 1.2);
+        stairTower.castShadow = true;
+        group.add(stairTower);
+        for (let ry = 2.0; ry <= 10.0; ry += 2.0) {
+          const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.82, 1.82, 0.28, 16), this.materials.stripeDark);
+          ring.position.set(b.w / 2 + 0.2, ry, -b.d / 2 + 1.2);
+          group.add(ring);
+        }
+
         // 側面 3 層突出紅磚陽台（朝西側端角，對齊 IMG_3729 右側）
         for (let f = 1; f <= 3; f++) {
           const balc = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.35, 2.4), this.materials.redBrick);
@@ -1115,34 +1255,7 @@ export class CampusBuilder {
         }
         group.add(roofCenterGroup);
       } else if (b.id === "yingxi") {
-        // 🏛️ 迎曦樓（IMG_3736 / 3737 / 3747）：灰白洗石子＋1F 紅磚基座＋白欄杆走廊＋屋頂三角形山牆尖塔
-        const yBase = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.24, 3.6, b.d + 0.24), this.materials.redBrick);
-        yBase.position.y = 1.8;
-        group.add(yBase);
-
-        this.addFacadeWindows(group, b.w, b.h, b.d, 4, { frontBack: true, leftRight: true, corridorRail: true });
-
-        // 屋頂「迎曦樓」三角形山牆尖塔（IMG_3736 / 3747 招牌地標）
-        const gShape = new THREE.Shape();
-        gShape.moveTo(-4.8, 0);
-        gShape.lineTo(0, 3.4);
-        gShape.lineTo(4.8, 0);
-        gShape.closePath();
-        const gGeo = new THREE.ExtrudeGeometry(gShape, { depth: 8.5, bevelEnabled: false });
-        gGeo.translate(0, 0, -4.25);
-        const yGable = new THREE.Mesh(gGeo, this.materials.washStone);
-        yGable.position.set(0, b.h + 0.5, -b.d * 0.16);
-        yGable.castShadow = true;
-        group.add(yGable);
-
-        const ySign = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.65, 0.18), this.materials.goldText);
-        ySign.position.set(0, b.h + 1.9, -b.d * 0.16 + 4.32);
-        group.add(ySign);
-
-        const solarPanel = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.65, 0.18, b.d * 0.45), this.materials.solarPanel);
-        solarPanel.position.set(0, b.h + 0.9, b.d * 0.2);
-        solarPanel.rotation.x = 0.08;
-        group.add(solarPanel);
+        // 迎曦樓已於上方雙棟並列邏輯完成建置
       } else {
         // 警衛室等其他小型建築
         const hut = new THREE.Mesh(new THREE.BoxGeometry(Math.min(7, b.w * 0.4), 1.0, Math.min(6, b.d * 0.4)), this.materials.wallWhite);
