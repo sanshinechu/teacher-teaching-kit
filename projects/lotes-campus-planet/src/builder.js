@@ -1737,26 +1737,30 @@ export class CampusBuilder {
     const ctx = cv.getContext('2d');
 
     if (mode === 'minzu') {
-      // 民族路舊校門：透明去背＋金色「羅 東 國 民 小 學」與右側英文
+      // 民族路舊校門：透明去背＋金色「羅 東 國 民 小 學」與右側英文（字距不重疊）
       ctx.clearRect(0, 0, W, H);
 
-      // 金色立體字樣（帶深棕投影）
-      ctx.font = 'bold 74px "LXGW WenKai TC", "Microsoft JhengHei", serif';
+      // 金色立體字樣（微調偏左與字距，與右側英文留出充裕間距）
+      ctx.font = 'bold 68px "LXGW WenKai TC", "Microsoft JhengHei", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#5c4208';
-      ctx.fillText('羅  東  國  民  小  學', W * 0.42 + 3, H * 0.52 + 3);
-      ctx.fillStyle = '#f2c230';
-      ctx.fillText('羅  東  國  民  小  學', W * 0.42, H * 0.52);
+      const titleChars = ['羅', '東', '國', '民', '小', '學'];
+      titleChars.forEach((ch, idx) => {
+        const cx = W * (0.14 + idx * 0.108);
+        ctx.fillStyle = '#5c4208';
+        ctx.fillText(ch, cx + 3, H * 0.52 + 3);
+        ctx.fillStyle = '#f2c230';
+        ctx.fillText(ch, cx, H * 0.52);
+      });
 
       // 右側英文校名
-      ctx.font = 'bold 26px "Segoe UI", Arial, sans-serif';
+      ctx.font = 'bold 24px "Segoe UI", Arial, sans-serif';
       ctx.fillStyle = '#5c4208';
-      ctx.fillText('Lo-Tung', W * 0.86 + 2, H * 0.38 + 2);
-      ctx.fillText('Elementary School', W * 0.86 + 2, H * 0.68 + 2);
+      ctx.fillText('Lo-Tung', W * 0.87 + 2, H * 0.37 + 2);
+      ctx.fillText('Elementary School', W * 0.87 + 2, H * 0.67 + 2);
       ctx.fillStyle = '#f2c230';
-      ctx.fillText('Lo-Tung', W * 0.86, H * 0.38);
-      ctx.fillText('Elementary School', W * 0.86, H * 0.68);
+      ctx.fillText('Lo-Tung', W * 0.87, H * 0.37);
+      ctx.fillText('Elementary School', W * 0.87, H * 0.67);
     } else if (mode === 'new_beam') {
       // 清潭路新大門橫樑：完全透明去背＋繽紛童趣「羅東囝仔的學習樂園」＋英文校名
       ctx.clearRect(0, 0, W, H);
@@ -1876,40 +1880,78 @@ export class CampusBuilder {
       }
 
       if (g.id === 'gate_minzu') {
-        // 🏛️ 民族路歷史舊校門（實景 IMG_3735：深灰洗石子雙圓柱＋淺灰寬門楣＋金色校名文字＋兩側小拱門）
+        // 🏛️ 民族路歷史舊校門（實景 IMG_3735 精修版：深灰洗石子圓柱貼齊門楣底、不穿出擋字＋兩側鏤空半圓小拱門＋通透不鏽鋼直柵鐵門）
         for (let s of [-4.2, 4.2]) {
-          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 4.8, 18), this.materials.washStone);
-          col.position.set(s, 2.4, 0);
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.86, 4.35, 18), this.materials.washStone);
+          col.position.set(s, 2.18, 0);
           col.castShadow = true;
           gateGroup.add(col);
         }
-        // 淺灰微弧形寬門楣
-        const lintel = new THREE.Mesh(new THREE.BoxGeometry(15.2, 1.85, 1.3), this.materials.washStoneLight);
-        lintel.position.set(0, 5.25, 0);
+        // 淺灰微弧形寬門楣（完整覆蓋在圓柱上方，平滑不穿模）
+        const lintel = new THREE.Mesh(new THREE.BoxGeometry(15.6, 1.9, 1.55), this.materials.washStoneLight);
+        lintel.position.set(0, 5.28, 0);
         lintel.castShadow = true;
         gateGroup.add(lintel);
 
-        // 正反兩面貼上「羅東國民小學 Lo-Tung Elementary School」透明去背文字招牌
+        // 正反兩面貼上「羅東國民小學 Lo-Tung Elementary School」透明去背文字招牌（字距清晰不重疊）
         const minzuSignMat = new THREE.MeshBasicMaterial({ map: this.createGateSignTexture('minzu'), transparent: true, alphaTest: 0.15 });
-        const frontPlate = new THREE.Mesh(new THREE.PlaneGeometry(14.6, 1.7), minzuSignMat);
-        frontPlate.position.set(0, 5.25, 0.68);
+        const frontPlate = new THREE.Mesh(new THREE.PlaneGeometry(14.8, 1.7), minzuSignMat);
+        frontPlate.position.set(0, 5.28, 0.8);
         gateGroup.add(frontPlate);
 
-        const backPlate = new THREE.Mesh(new THREE.PlaneGeometry(14.6, 1.7), minzuSignMat);
-        backPlate.position.set(0, 5.25, -0.68);
+        const backPlate = new THREE.Mesh(new THREE.PlaneGeometry(14.8, 1.7), minzuSignMat);
+        backPlate.position.set(0, 5.28, -0.8);
         backPlate.rotation.y = Math.PI;
         gateGroup.add(backPlate);
 
-        // 兩側洗石子小側牆與半圓拱門框
-        for (let s of [-6.4, 6.4]) {
-          const sideWall = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.2, 0.9), this.materials.washStone);
-          sideWall.position.set(s, 1.6, 0);
-          gateGroup.add(sideWall);
+        // 兩側鏤空半圓小拱門洗石子牆（ExtrudeGeometry 挖出真實半圓拱洞！）
+        const sideArchShape = new THREE.Shape();
+        sideArchShape.moveTo(-1.45, 0);
+        sideArchShape.lineTo(-1.45, 3.1);
+        sideArchShape.lineTo(1.45, 3.1);
+        sideArchShape.lineTo(1.45, 0);
+        sideArchShape.lineTo(0.95, 0);
+        sideArchShape.lineTo(0.95, 1.75);
+        sideArchShape.absarc(0, 1.75, 0.95, 0, Math.PI, false);
+        sideArchShape.lineTo(-0.95, 0);
+        sideArchShape.closePath();
+        const sideArchGeo = new THREE.ExtrudeGeometry(sideArchShape, { depth: 0.72, bevelEnabled: false });
+        sideArchGeo.translate(0, 0, -0.36);
+
+        for (let s of [-6.35, 6.35]) {
+          const sideArch = new THREE.Mesh(sideArchGeo, this.materials.washStone);
+          sideArch.position.set(s, 0, 0);
+          sideArch.castShadow = true;
+          gateGroup.add(sideArch);
+
+          // 小拱門內的通透直柵小鐵門
+          for (let hy of [0.22, 1.65]) {
+            const sb = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.06, 0.06), this.materials.silverArt);
+            sb.position.set(s, hy, 0);
+            gateGroup.add(sb);
+          }
+          for (let vx = -0.72; vx <= 0.72; vx += 0.28) {
+            const vp = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.48, 6), this.materials.silverArt);
+            vp.position.set(s + vx, 0.94, 0);
+            gateGroup.add(vp);
+          }
         }
-        // 不鏽鋼伸縮鐵門意象
-        const ironGate = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.8, 0.18), this.materials.silverArt);
-        ironGate.position.set(0, 0.95, 0);
-        gateGroup.add(ironGate);
+
+        // 中央通透不鏽鋼直柵伸縮鐵門（含上下橫桿、細密直桿與中央校徽飾方框）
+        for (let hy of [0.22, 1.55, 1.82]) {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(6.9, 0.07, 0.07), this.materials.silverArt);
+          rail.position.set(0, hy, 0);
+          gateGroup.add(rail);
+        }
+        for (let vx = -3.2; vx <= 3.2; vx += 0.32) {
+          const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.62, 6), this.materials.silverArt);
+          bar.position.set(vx, 1.02, 0);
+          gateGroup.add(bar);
+        }
+        // 中央校徽金屬方框
+        const centerCrest = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.14), this.materials.redBrick);
+        centerCrest.position.set(0, 1.0, 0);
+        gateGroup.add(centerCrest);
       } else if (g.id === 'gate_new') {
         // 🏛️ 清潭路新大門（依實景插畫 100% 還原：左高右低斜頂清水模大門＋「羅東囝仔的學習樂園」彩色大字＋左柱八角校徽與直書木牌＋雙電動紅白柵欄與三角錐）
         const warmGateMat = new THREE.MeshToonMaterial({ color: '#dfd8d0' });
