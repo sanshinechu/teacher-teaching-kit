@@ -56,47 +56,44 @@ export class CampusBuilder {
     campusGround.receiveShadow = true;
     this.scene.add(campusGround);
 
-    // 3. 北側清潭路新大門迎賓太陽能光電停車棚廣場（依實景：雙排暖黃柱太陽能光電停車棚＋中央車道）
+    // 3. 北側清潭路新大門迎賓太陽能光電停車棚廣場（橫向平行圍牆、100% 收納於校內）
     const northCarportGroup = new THREE.Group();
-    northCarportGroup.position.set(23, 0, -45);
-    northCarportGroup.rotation.y = Math.PI / 4;
+    northCarportGroup.position.set(27, 0, -37);
+    northCarportGroup.rotation.y = -Math.PI / 4; // 平行北側清潭路圍牆 (15,-66)->(61,-20)
 
-    const northPlaza = new THREE.Mesh(new THREE.PlaneGeometry(34, 18), this.materials.parkingPave);
+    const northPlaza = new THREE.Mesh(new THREE.PlaneGeometry(28, 15), this.materials.parkingPave);
     northPlaza.rotation.x = -Math.PI / 2;
     northPlaza.position.y = 0.08;
     northPlaza.receiveShadow = true;
     northCarportGroup.add(northPlaza);
 
-    // 停車格白線（南北兩排對向停放）
-    for (let i = -5; i <= 5; i++) {
+    // 停車格白線（南北兩排橫向對向停放）
+    for (let i = -4; i <= 4; i++) {
       const lx = i * 2.8;
       for (let side of [-1, 1]) {
-        const lineMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 4.8), this.materials.lineWhite);
+        const lineMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 4.2), this.materials.lineWhite);
         lineMesh.rotation.x = -Math.PI / 2;
-        lineMesh.position.set(lx, 0.095, side * 5.8);
+        lineMesh.position.set(lx, 0.095, side * 4.8);
         northCarportGroup.add(lineMesh);
       }
     }
 
-    // 雙排太陽能光電停車棚（暖黃色立柱＋微傾太陽能板棚頂，對齊實景圖 5）
+    // 雙排橫向太陽能光電停車棚（暖黃色立柱＋微傾太陽能板棚頂，完全在圍牆內側）
     for (let side of [-1, 1]) {
-      const rowZ = side * 5.8;
-      // 棚頂太陽能板
-      const pvRoof = new THREE.Mesh(new THREE.BoxGeometry(30.5, 0.16, 5.4), this.materials.solarPanel);
-      pvRoof.position.set(0, 3.15, rowZ);
+      const rowZ = side * 4.8;
+      const pvRoof = new THREE.Mesh(new THREE.BoxGeometry(25.5, 0.16, 4.6), this.materials.solarPanel);
+      pvRoof.position.set(0, 3.1, rowZ);
       pvRoof.rotation.x = side * -0.14;
       pvRoof.castShadow = true;
       northCarportGroup.add(pvRoof);
 
-      // 鋁合金橫樑框架
-      const frameBeam = new THREE.Mesh(new THREE.BoxGeometry(30.6, 0.18, 0.24), this.materials.metal);
-      frameBeam.position.set(0, 2.85, rowZ - side * 1.4);
+      const frameBeam = new THREE.Mesh(new THREE.BoxGeometry(25.6, 0.18, 0.24), this.materials.metal);
+      frameBeam.position.set(0, 2.82, rowZ - side * 1.2);
       northCarportGroup.add(frameBeam);
 
-      // 暖黃色方柱列
-      for (let px = -14; px <= 14; px += 4.65) {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.95, 0.28), this.materials.carportPost);
-        post.position.set(px, 1.48, rowZ - side * 1.4);
+      for (let px = -11.5; px <= 11.5; px += 4.6) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.9, 0.28), this.materials.carportPost);
+        post.position.set(px, 1.45, rowZ - side * 1.2);
         post.castShadow = true;
         northCarportGroup.add(post);
       }
