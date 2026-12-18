@@ -1,6 +1,6 @@
 // 羅東國小 3D 視角控制：支援 3D 鳥瞰、2D 俯視與第三人稱主角跟隨漫遊行走
 import * as THREE from '../vendor/three.module.js';
-import { MascotPlayer } from './mascot.js?v=20261218p14';
+import { MascotPlayer } from './mascot.js?v=20261218p23';
 
 export class ViewController {
   constructor(campusScene, buildings) {
@@ -36,6 +36,7 @@ export class ViewController {
 
   setMode(mode) {
     this.mode = mode;
+    this.flightId = (this.flightId || 0) + 1; // 取消進行中的飛行
     this.campus.setLeafCut(mode === 'walk' ? this.camDistance : 0);
     this.mascot.group.visible = true; // 各視角皆保留主角
 
@@ -256,11 +257,13 @@ export class ViewController {
 
     const duration = 1200;
     const startTime = performance.now();
+    const flightId = this.flightId = (this.flightId || 0) + 1;
 
     // 巡航飛行期間暫時鎖定 OrbitControls 使用者手動操作，避免與 lerp 衝突
     this.controls.enabled = false;
 
     const animateFlight = (currentTime) => {
+      if (flightId !== this.flightId) return; // 已切換視角或改飛別處
       const elapsed = currentTime - startTime;
       const t = Math.min(1, elapsed / duration);
       const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
