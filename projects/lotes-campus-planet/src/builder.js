@@ -1405,11 +1405,7 @@ export class CampusBuilder {
 
     // 精確多邊形圍籬段（依 1151218 GPS 校正校門開口）
     const fenceSegments = [
-      // 北界清潭路斜向段
-      { x1: -39, z1: -84, x2: -25, z2: -88 },
-      { x1: -25, z1: -88, x2: -15, z2: -82.6 },
-      // [留設白兔門汽車接送區開口: -15,-82.6 至 -7,-78.4]
-      { x1: -7, z1: -78.4, x2: 1, z2: -74 },
+      // 北界清潭路斜向段（涵育樓前 -39,-84 至 1,-74 完全開放無圍牆無柵欄，為汽車接送廣場）
       // [留設清潭路新大門開口: 1,-74 至 15,-66]
       { x1: 15, z1: -66, x2: 61, z2: -20 },
       { x1: 61, z1: -20, x2: 81, z2: -14 },
@@ -1860,58 +1856,31 @@ export class CampusBuilder {
         pSign.position.set(-g.w / 2 - 0.6, 2.6, 1.0);
         gateGroup.add(pSign);
       } else if (g.id === 'gate_rabbit') {
-        // 🚗 白兔汽車接送區（移除原本圍門，改為開放式汽車接送避車彎＋綠色安全鋪面＋長排接送雨棚＋白兔立牌，對齊 IMG_3728 / 3729）
-        const dropZone = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 5.2), this.materials.pave);
-        dropZone.rotation.x = -Math.PI / 2;
-        dropZone.position.set(0, 0.085, 0.4);
-        dropZone.receiveShadow = true;
-        gateGroup.add(dropZone);
+        // 🚗 白兔汽車接送區（完全開放無圍牆、無柵欄、無門，整片石磚廣場＋綠色安全帶＋交通錐＋白兔指示牌，對齊 IMG_3729）
+        const plazaPad = new THREE.Mesh(new THREE.PlaneGeometry(28.0, 12.0), this.materials.pave);
+        plazaPad.rotation.x = -Math.PI / 2;
+        plazaPad.position.set(-2.5, 0.082, -2.0);
+        plazaPad.receiveShadow = true;
+        gateGroup.add(plazaPad);
 
-        // 綠色安全接送鋪面帶（對齊 IMG_3729 前景綠鋪面）
-        const greenStrip = new THREE.Mesh(new THREE.PlaneGeometry(10.6, 2.2), this.materials.roofWaveGreen);
+        const greenStrip = new THREE.Mesh(new THREE.PlaneGeometry(14.0, 2.8), this.materials.roofWaveGreen);
         greenStrip.rotation.x = -Math.PI / 2;
-        greenStrip.position.set(0, 0.095, 1.2);
+        greenStrip.position.set(-1.0, 0.09, 1.4);
         gateGroup.add(greenStrip);
 
-        // 橘色安全分隔交通錐（標示臨停接送動線）
-        for (let cx of [-4.2, -1.4, 1.4, 4.2]) {
-          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.65, 8), this.materials.bailing_kindergarten);
-          cone.position.set(cx, 0.32, 2.4);
+        for (let cx of [-4.5, -1.0, 2.5]) {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.62, 8), this.materials.bailing_kindergarten);
+          cone.position.set(cx, 0.31, 0.2);
           gateGroup.add(cone);
         }
 
-        // 開放式白藍雙坡接送遮雨棚（下方完全開闊無門）
-        const roofSpan = 9.6;
-        const halfDepth = 1.9;
-        const eaveY = 3.2;
-        const ridgeY = 3.65;
-        const slopeLen = Math.hypot(halfDepth, ridgeY - eaveY);
-        const slopeAng = Math.atan2(ridgeY - eaveY, halfDepth);
-
-        for (let side of [-1, 1]) {
-          const panel = new THREE.Mesh(new THREE.BoxGeometry(roofSpan, 0.15, slopeLen + 0.1), this.materials.playBlue);
-          panel.position.set(0, (eaveY + ridgeY) / 2, side * (halfDepth / 2));
-          panel.rotation.x = side * slopeAng;
-          panel.castShadow = true;
-          gateGroup.add(panel);
-        }
-        const ridgeBeam = new THREE.Mesh(new THREE.BoxGeometry(roofSpan + 0.08, 0.15, 0.18), this.materials.wallWhite);
-        ridgeBeam.position.set(0, ridgeY + 0.04, 0);
-        gateGroup.add(ridgeBeam);
-
-        for (let px of [-4.2, 0, 4.2]) {
-          for (let side of [-1, 1]) {
-            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, eaveY, 8), this.materials.wallWhite);
-            col.position.set(px, eaveY / 2, side * (halfDepth - 0.2));
-            col.castShadow = true;
-            gateGroup.add(col);
-          }
-        }
-
-        // 小白兔「汽車接送區」標誌立牌
+        // 簡潔小白兔「汽車接送區」立牌
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 2.2, 8), this.materials.metal);
+        pole.position.set(5.2, 1.1, -1.2);
+        gateGroup.add(pole);
         const rSignTex = this.createGateSignTexture('rabbit_sign');
-        const rSignBoard = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.45, 0.1), new THREE.MeshBasicMaterial({ map: rSignTex }));
-        rSignBoard.position.set(0, 2.15, halfDepth - 0.15);
+        const rSignBoard = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.3, 0.1), new THREE.MeshBasicMaterial({ map: rSignTex }));
+        rSignBoard.position.set(5.2, 2.2, -1.2);
         gateGroup.add(rSignBoard);
       } else if (g.id === 'gate_peacock') {
         // 🦚 孔雀門（實景圖 1：3 連拱藍頂＋紅黃鋼構架＋左右 2 座銀白雙開矮鐵門＋中央佈告欄＋前方綠底斑馬線與三角錐）
