@@ -27,7 +27,7 @@ export const BUILDINGS = [
     y: 0,
     w: 22,
     d: 12,
-    h: 13.5,
+    h: 16.2, // 與迎曦樓同高
     floors: 4,
     rotationY: -0.56, // 向右轉90度，長軸平行清潭路北側圍牆與汽車接送區
     passage: { // 一樓川堂：中段挑空，可由接送區直接走進中庭
@@ -99,7 +99,7 @@ export const BUILDINGS = [
     y: 0,
     w: 12,
     d: 30,
-    h: 11.5,
+    h: 16.2, // 與迎曦樓同高
     floors: 3,
     rotationY: -0.12,
     color: "#f2f4f7",
