@@ -3,6 +3,15 @@ import * as THREE from '../vendor/three.module.js';
 
 const VERT = `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
+// 看板類 Sprite 用：顏色照常混合，alpha 清為 0，讓描邊略過看板範圍
+export const NO_OUTLINE = {
+  blending: THREE.CustomBlending,
+  blendSrc: THREE.SrcAlphaFactor,
+  blendDst: THREE.OneMinusSrcAlphaFactor,
+  blendSrcAlpha: THREE.ZeroFactor,
+  blendDstAlpha: THREE.OneMinusSrcAlphaFactor
+};
+
 // 樹葉讓位：清掉鏡頭到主角之間、靠近視線中央的樹葉（顏色與法線兩道共用）
 export const LEAF_CUT_GLSL = `
           if (vViewPosition.z < uLeafCut) {
@@ -35,7 +44,8 @@ const OUTLINE_FRAG = `
   }
 
   void main() {
-    vec3 color = softClip(texture2D(tColor, vUv).rgb);
+    vec4 src = texture2D(tColor, vUv);   // alpha = 0 的範圍（名牌、路名牌）不描邊
+    vec3 color = softClip(src.rgb);
     float l = dot(color, vec3(0.299, 0.587, 0.114));
     color = mix(vec3(l), color, 1.04);
 
@@ -52,6 +62,7 @@ const OUTLINE_FRAG = `
       float dEdge = smoothstep(0.02, 0.07, lap / c);
       edge = max(dEdge, nEdge * 0.75) * mix(0.72, 0.3, smoothstep(50.0, 300.0, uNear / c));
     }
+    edge *= src.a;
     // 描邊用物體自身顏色加深，不用純黑
     vec3 ink = color * 0.3 + vec3(0.02, 0.035, 0.06);
     gl_FragColor = vec4(mix(color, ink, edge), 1.0);

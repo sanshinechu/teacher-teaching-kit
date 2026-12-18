@@ -1,5 +1,6 @@
 // 羅東國小吉祥物：羅小東與蘿絲 Q 版 3D 公仔（依最新羅東國小運動服公仔設定精準重製）
 import * as THREE from '../vendor/three.module.js';
+import { NO_OUTLINE } from './toon_post.js?v=20261218p12';
 
 // 1. Canvas 動態繪製 Q 版大眼臉蛋貼圖（咖啡棕大眼、粉紅腮紅、開心大笑／甜美微笑）
 function createCuteFaceTexture(type = 'luodong') {
@@ -468,7 +469,11 @@ export class MascotPlayer {
 
     const tagTex = new THREE.CanvasTexture(tagCanvas);
     tagTex.needsUpdate = true;
-    const tagSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tagTex, depthWrite: false }));
+    const tagSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: tagTex,
+      depthWrite: false,
+      ...NO_OUTLINE
+    }));
     tagSprite.scale.set(1.5, 0.58, 1);
     tagSprite.layers.set(1); // 不參與描邊
     tagSprite.position.set(0, 2.38, 0);

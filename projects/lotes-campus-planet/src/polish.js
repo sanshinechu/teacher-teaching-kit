@@ -145,7 +145,7 @@ export function polishScene(scene, M, interactiveObjects) {
   scene.updateMatrixWorld(true);
   const interactive = new Set(interactiveObjects);
   const walls = new Set([M.hanyu, M.gymnasium, M.tileWhite, M.xiaoyou, M.science, M.washStone, M.washStoneLight,
-    M.bailing_main, M.yingxi, M.stripeDark, M.redBrick, M.roofDark, M.wallWhite]);
+    M.bailing_main, M.yingxi, M.yingxiBrick, M.concrete, M.stripeDark, M.redBrick, M.roofDark, M.wallWhite]);
   const leaves = new Map([[M.treeFoliage, M.leafDark], [M.treeLight, M.leafMid], [M.treeAccent, M.leafLight]]);
   const ONE = new THREE.Vector3(1, 1, 1);
   const buckets = new Map(), replaced = [], meshes = [], lines = [];
