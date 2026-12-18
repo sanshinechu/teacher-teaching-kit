@@ -1948,8 +1948,14 @@ export class CampusBuilder {
           bar.position.set(vx, 1.02, 0);
           gateGroup.add(bar);
         }
-        // 中央校徽金屬方框
-        const centerCrest = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.14), this.materials.redBrick);
+        // 中央真實羅東國小百年鑄銅浮雕校徽方框（使用實景高清圖 assets/crest_minzu.png）
+        const crestTex = new THREE.TextureLoader().load('assets/crest_minzu.png');
+        const crestFaceMat = new THREE.MeshBasicMaterial({ map: crestTex });
+        const crestSideMat = this.materials.silverArt;
+        const centerCrest = new THREE.Mesh(
+          new THREE.BoxGeometry(1.05, 1.05, 0.14),
+          [crestSideMat, crestSideMat, crestSideMat, crestSideMat, crestFaceMat, crestFaceMat]
+        );
         centerCrest.position.set(0, 1.0, 0);
         gateGroup.add(centerCrest);
       } else if (g.id === 'gate_new') {
@@ -2002,15 +2008,17 @@ export class CampusBuilder {
         const plaqueMat = new THREE.MeshBasicMaterial({ map: plaqueTex });
 
         for (let zDir of [1, -1]) {
-          // 八角星校徽（兩個交錯方塊＋中心點）
+          // 羅東國小實景彩色立體八角星芒校徽（黃綠外角＋白菱底＋藍紋圓心，對齊實景特寫圖 3）
           const badgeGroup = new THREE.Group();
           badgeGroup.position.set(-7.3, 6.2, zDir * 1.05);
-          const sq1 = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 0.12), this.materials.silverArt);
-          const sq2 = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 0.12), this.materials.silverArt);
-          sq2.rotation.z = Math.PI / 4;
-          const core = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.18, 12), this.materials.washStone);
-          core.rotation.x = Math.PI / 2;
-          badgeGroup.add(sq1, sq2, core);
+          const sqYellow = new THREE.Mesh(new THREE.BoxGeometry(1.06, 1.06, 0.10), this.materials.playYellow);
+          sqYellow.rotation.z = Math.PI / 4;
+          const sqWhite = new THREE.Mesh(new THREE.BoxGeometry(1.02, 1.02, 0.14), this.materials.wallWhite);
+          const blueRing = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.18, 16), this.materials.playBlue);
+          blueRing.rotation.x = Math.PI / 2;
+          const whiteCore = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.21, 16), this.materials.wallWhite);
+          whiteCore.rotation.x = Math.PI / 2;
+          badgeGroup.add(sqYellow, sqWhite, blueRing, whiteCore);
           gateGroup.add(badgeGroup);
 
           // 直書木質校牌「羅東國民小學」
