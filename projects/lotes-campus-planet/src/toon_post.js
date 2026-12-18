@@ -1,159 +1,167 @@
-// 羅東國小卡通渲染後製器：色階調色 + 法線/深度雙重邊緣檢測（描出黑邊）
+// 羅東國小卡通渲染後製器：柔和描邊（深度＋法線）→ 高光壓縮 → FXAA 抗鋸齒
 import * as THREE from '../vendor/three.module.js';
 
+const VERT = `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+
+// 樹葉讓位：清掉鏡頭到主角之間、靠近視線中央的樹葉（顏色與法線兩道共用）
+export const LEAF_CUT_GLSL = `
+          if (vViewPosition.z < uLeafCut) {
+            float rim = length(vViewPosition.xy) + (vViewPosition.z < 4.0 ? -3.0 : 0.0);
+            float dither = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453);
+            if (rim < 3.6 + dither * 1.2) discard;
+          }
+`;
+
+const LEAF_NORMAL = {
+  vertexShader: `varying vec3 vN, vViewPosition;
+    void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vViewPosition = -mv.xyz; vN = normalMatrix * normal; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform float uLeafCut; varying vec3 vN, vViewPosition;
+    void main() { ${LEAF_CUT_GLSL} gl_FragColor = vec4(normalize(vN) * 0.5 + 0.5, 1.0); }`
+};
+
+const OUTLINE_FRAG = `
+  uniform sampler2D tColor, tDepth, tNormal;
+  uniform vec2 uTexel;
+  uniform float uNear, uThickness;
+  varying vec2 vUv;
+
+  // 1 - 深度值 ≒ near / 距離；平面上它對螢幕座標呈線性，
+  // 所以取二階差分就能讓「斜看的大片地面」得到 0，不會整片被誤判成邊線。
+  float inv(vec2 o) { return 1.0 - texture2D(tDepth, vUv + o).x; }
+
+  vec3 softClip(vec3 c) { // 超過 0.8 的亮部慢慢收斂，白牆保留層次
+    vec3 over = max(c - 0.8, 0.0);
+    return min(c, 0.8) + 0.2 * (1.0 - exp(-over / 0.2));
+  }
+
+  void main() {
+    vec3 color = softClip(texture2D(tColor, vUv).rgb);
+    float l = dot(color, vec3(0.299, 0.587, 0.114));
+    color = mix(vec3(l), color, 1.04);
+
+    vec2 t = uTexel * uThickness;
+    float c = inv(vec2(0.0));
+    vec3 n0 = texture2D(tNormal, vUv - vec2(t.x, 0.0)).xyz, n1 = texture2D(tNormal, vUv + vec2(t.x, 0.0)).xyz;
+    vec3 n2 = texture2D(tNormal, vUv - vec2(0.0, t.y)).xyz, n3 = texture2D(tNormal, vUv + vec2(0.0, t.y)).xyz;
+    float nEdge = smoothstep(0.45, 1.1, length(n1 - n0) + length(n3 - n2));
+
+    float edge = 0.0;
+    if (c > 1e-4) {
+      float lap = abs(inv(vec2(t.x, 0.0)) + inv(vec2(-t.x, 0.0)) - 2.0 * c)
+                + abs(inv(vec2(0.0, t.y)) + inv(vec2(0.0, -t.y)) - 2.0 * c);
+      float dEdge = smoothstep(0.02, 0.07, lap / c);
+      edge = max(dEdge, nEdge * 0.75) * mix(0.72, 0.3, smoothstep(50.0, 300.0, uNear / c));
+    }
+    // 描邊用物體自身顏色加深，不用純黑
+    vec3 ink = color * 0.3 + vec3(0.02, 0.035, 0.06);
+    gl_FragColor = vec4(mix(color, ink, edge), 1.0);
+  }
+`;
+
+const FXAA_FRAG = `
+  uniform sampler2D tColor;
+  uniform vec2 uTexel;
+  varying vec2 vUv;
+  vec3 at(vec2 o) { return texture2D(tColor, vUv + o).rgb; }
+  float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+  void main() {
+    vec3 m = at(vec2(0.0));
+    float lM = lum(m);
+    float lNW = lum(at(vec2(-1.0, -1.0) * uTexel)), lNE = lum(at(vec2(1.0, -1.0) * uTexel));
+    float lSW = lum(at(vec2(-1.0, 1.0) * uTexel)), lSE = lum(at(vec2(1.0, 1.0) * uTexel));
+    float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE)));
+    float lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
+    if (lMax - lMin < max(0.04, lMax * 0.1)) { gl_FragColor = vec4(m, 1.0); return; }
+    vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)), (lNW + lSW) - (lNE + lSE));
+    float red = max((lNW + lNE + lSW + lSE) * 0.03125, 0.0078125);
+    dir = clamp(dir / (min(abs(dir.x), abs(dir.y)) + red), -8.0, 8.0) * uTexel;
+    vec3 a = 0.5 * (at(-dir / 6.0) + at(dir / 6.0));
+    vec3 b = a * 0.5 + 0.25 * (at(-dir * 0.5) + at(dir * 0.5));
+    float lB = lum(b);
+    gl_FragColor = vec4((lB < lMin || lB > lMax) ? a : b, 1.0);
+  }
+`;
+
 export class ToonPost {
-  constructor(renderer, scene, camera) {
+  constructor(renderer, scene, camera, leafCut) {
     this.renderer = renderer;
     this.scene = scene;
     this.camera = camera;
 
-    const size = new THREE.Vector2();
-    renderer.getSize(size);
-    const pr = renderer.getPixelRatio();
-    const w = Math.round(size.x * pr);
-    const h = Math.round(size.y * pr);
-
-    // 1. 顏色與深度 Target
-    this.colorRT = new THREE.WebGLRenderTarget(w, h, {
-      minFilter: THREE.LinearFilter,
-      magFilter: THREE.LinearFilter,
-      format: THREE.RGBAFormat,
-      depthBuffer: true,
-      depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType)
+    // 半精度浮點可保留過亮處的層次；不支援的裝置退回 8 位元
+    const canHalf = renderer.capabilities.isWebGL2 && renderer.extensions.has('EXT_color_buffer_float');
+    this.colorRT = new THREE.WebGLRenderTarget(4, 4, {
+      type: canHalf ? THREE.HalfFloatType : THREE.UnsignedByteType,
+      depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType)
     });
-
-    // 2. 法線 Target
-    this.normalRT = new THREE.WebGLRenderTarget(w, h, {
-      minFilter: THREE.NearestFilter,
-      magFilter: THREE.NearestFilter,
-      format: THREE.RGBAFormat
-    });
+    this.normalRT = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+    this.inkRT = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
     this.normalMaterial = new THREE.MeshNormalMaterial();
+    this.leafNormalMaterial = new THREE.ShaderMaterial({ ...LEAF_NORMAL, side: THREE.DoubleSide, uniforms: { uLeafCut: leafCut } });
 
-    // 3. 後製全螢幕材質 Shader
-    this.postMaterial = new THREE.ShaderMaterial({
-      uniforms: {
-        tColor: { value: this.colorRT.texture },
-        tDepth: { value: this.colorRT.depthTexture },
-        tNormal: { value: this.normalRT.texture },
-        uResolution: { value: new THREE.Vector2(w, h) },
-        cameraNear: { value: camera.near },
-        cameraFar: { value: camera.far },
-        uOutlineColor: { value: new THREE.Color('#242b29') },
-        uOutlineThickness: { value: 1.25 * pr },
-        uDepthMultiplier: { value: 25.0 },
-        uNormalThreshold: { value: 0.32 },
-        uEnabled: { value: 1.0 }
-      },
-      vertexShader: `
-        varying vec2 vUv;
-        void main() {
-          vUv = uv;
-          gl_Position = vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: `
-        #include <packing>
-        uniform sampler2D tColor;
-        uniform sampler2D tDepth;
-        uniform sampler2D tNormal;
-        uniform vec2 uResolution;
-        uniform float cameraNear;
-        uniform float cameraFar;
-        uniform vec3 uOutlineColor;
-        uniform float uOutlineThickness;
-        uniform float uDepthMultiplier;
-        uniform float uNormalThreshold;
-        uniform float uEnabled;
-
-        varying vec2 vUv;
-
-        float readDepth(vec2 coord) {
-          float fragCoordZ = texture2D(tDepth, coord).x;
-          float viewZ = perspectiveDepthToViewZ(fragCoordZ, cameraNear, cameraFar);
-          return viewZToOrthographicDepth(viewZ, cameraNear, cameraFar);
-        }
-
-        void main() {
-          vec4 baseColor = texture2D(tColor, vUv);
-          if (uEnabled < 0.5) {
-            gl_FragColor = baseColor;
-            return;
-          }
-
-          vec2 texel = vec2(uOutlineThickness) / uResolution;
-
-          // 八鄰域深度採樣 (Sobel 核心邊緣檢測)
-          float d0 = readDepth(vUv + vec2(-texel.x, -texel.y));
-          float d1 = readDepth(vUv + vec2(0.0, -texel.y));
-          float d2 = readDepth(vUv + vec2(texel.x, -texel.y));
-          float d3 = readDepth(vUv + vec2(-texel.x, 0.0));
-          float d5 = readDepth(vUv + vec2(texel.x, 0.0));
-          float d6 = readDepth(vUv + vec2(-texel.x, texel.y));
-          float d7 = readDepth(vUv + vec2(0.0, texel.y));
-          float d8 = readDepth(vUv + vec2(texel.x, texel.y));
-
-          float dX = (d2 + 2.0 * d5 + d8) - (d0 + 2.0 * d3 + d6);
-          float dY = (d6 + 2.0 * d7 + d8) - (d0 + 2.0 * d1 + d2);
-          float depthEdge = length(vec2(dX, dY)) * uDepthMultiplier;
-
-          // 法線邊緣檢測
-          vec3 n0 = texture2D(tNormal, vUv + vec2(-texel.x, 0.0)).xyz;
-          vec3 n1 = texture2D(tNormal, vUv + vec2(texel.x, 0.0)).xyz;
-          vec3 n2 = texture2D(tNormal, vUv + vec2(0.0, -texel.y)).xyz;
-          vec3 n3 = texture2D(tNormal, vUv + vec2(0.0, texel.y)).xyz;
-
-          vec3 diffN1 = n1 - n0;
-          vec3 diffN2 = n3 - n2;
-          float normalEdge = length(diffN1) + length(diffN2);
-
-          // 綜合邊界判斷
-          float edge = 0.0;
-          if (depthEdge > 0.08 || normalEdge > uNormalThreshold) {
-            edge = 1.0;
-          }
-
-          // 顏色輕微增艷提亮，更具童趣插畫感
-          vec3 cartoonColor = pow(baseColor.rgb, vec3(0.92));
-          vec3 finalColor = mix(cartoonColor, uOutlineColor, edge * 0.88);
-
-          gl_FragColor = vec4(finalColor, baseColor.a);
-        }
-      `,
-      depthTest: false,
-      depthWrite: false
+    this.texel = { value: new THREE.Vector2() };
+    const make = (fragmentShader, uniforms) => new THREE.ShaderMaterial({
+      vertexShader: VERT, fragmentShader, uniforms: { uTexel: this.texel, ...uniforms }, depthTest: false, depthWrite: false
     });
+    this.outline = make(OUTLINE_FRAG, {
+      tColor: { value: this.colorRT.texture },
+      tDepth: { value: this.colorRT.depthTexture },
+      tNormal: { value: this.normalRT.texture },
+      uNear: { value: camera.near },
+      uThickness: { value: 1 }
+    });
+    this.fxaa = make(FXAA_FRAG, { tColor: { value: this.inkRT.texture } });
 
-    // 建立全螢幕 Quad
-    this.fsQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.postMaterial);
+    this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.outline);
+    this.quad.frustumCulled = false;
     this.postScene = new THREE.Scene();
-    this.postCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    this.postScene.add(this.fsQuad);
+    this.postScene.add(this.quad);
+    this.postCamera = new THREE.Camera();
+
+    const size = renderer.getSize(new THREE.Vector2());
+    this.setSize(size.x, size.y);
   }
 
   setSize(width, height) {
     const pr = this.renderer.getPixelRatio();
-    const w = Math.round(width * pr);
-    const h = Math.round(height * pr);
-    this.colorRT.setSize(w, h);
-    this.normalRT.setSize(w, h);
-    this.postMaterial.uniforms.uResolution.value.set(w, h);
-    this.postMaterial.uniforms.uOutlineThickness.value = 1.25 * pr;
+    const w = Math.max(1, Math.round(width * pr)), h = Math.max(1, Math.round(height * pr));
+    [this.colorRT, this.normalRT, this.inkRT].forEach(rt => rt.setSize(w, h));
+    this.texel.value.set(1 / w, 1 / h);
+    this.outline.uniforms.uThickness.value = Math.max(1, pr * 0.85);
+  }
+
+  pass(material, target) {
+    this.quad.material = material;
+    this.renderer.setRenderTarget(target);
+    this.renderer.render(this.postScene, this.postCamera);
   }
 
   render() {
-    // Pass 1: 渲染常規顏色與深度
-    this.renderer.setRenderTarget(this.colorRT);
-    this.renderer.render(this.scene, this.camera);
+    const { renderer, scene, camera } = this;
+    // 1. 顏色與深度（layer 1 = 天空、文字、鐵網，只畫顏色、不描邊；layer 2 = 樹葉）
+    camera.layers.enable(1);
+    camera.layers.enable(2);
+    renderer.setRenderTarget(this.colorRT);
+    renderer.render(scene, camera);
 
-    // Pass 2: 將整場景替換為法線材質渲染法線圖
-    this.scene.overrideMaterial = this.normalMaterial;
-    this.renderer.setRenderTarget(this.normalRT);
-    this.renderer.render(this.scene, this.camera);
-    this.scene.overrideMaterial = null;
+    // 2. 法線：先畫一般物件，再補樹葉
+    camera.layers.set(0);
+    const bg = scene.background;
+    scene.background = null;
+    scene.overrideMaterial = this.normalMaterial;
+    renderer.setRenderTarget(this.normalRT);
+    renderer.render(scene, camera);
+    camera.layers.set(2);
+    renderer.autoClear = false;
+    scene.overrideMaterial = this.leafNormalMaterial;
+    renderer.render(scene, camera);
+    renderer.autoClear = true;
+    scene.overrideMaterial = null;
+    scene.background = bg;
+    camera.layers.set(0);
 
-    // Pass 3: 邊緣檢測描邊並輸出到 Canvas
-    this.renderer.setRenderTarget(null);
-    this.renderer.render(this.postScene, this.postCamera);
+    // 3. 描邊調色 → 4. 抗鋸齒輸出
+    this.pass(this.outline, this.inkRT);
+    this.pass(this.fxaa, null);
   }
 }

@@ -468,8 +468,9 @@ export class MascotPlayer {
 
     const tagTex = new THREE.CanvasTexture(tagCanvas);
     tagTex.needsUpdate = true;
-    const tagSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tagTex }));
+    const tagSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tagTex, depthWrite: false }));
     tagSprite.scale.set(1.5, 0.58, 1);
+    tagSprite.layers.set(1); // 不參與描邊
     tagSprite.position.set(0, 2.38, 0);
     this.bob.add(tagSprite);
 
