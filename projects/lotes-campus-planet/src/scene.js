@@ -1,8 +1,8 @@
 // 羅東國小 3D 場景管理器：翠綠草地基座、清晰日照陰影與卡通 Toon 質感
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
-import { ToonPost, LEAF_CUT_GLSL } from './toon_post.js?v=20261218p31';
-import { applyTextures, createToonRamp, createSkyTexture } from './textures.js?v=20261218p31';
+import { ToonPost, LEAF_CUT_GLSL } from './toon_post.js?v=20261218p36';
+import { applyTextures, createToonRamp, createSkyTexture } from './textures.js?v=20261218p36';
 
 export class CampusScene {
   constructor(containerElement) {
@@ -136,6 +136,7 @@ export class CampusScene {
       scooterPink: createToon('#dba79c'),
       canopySteel: createToon('#8d877b'),     // 雨棚鋼架
       ventGlass: createToon('#86aaa0'),       // 涵育樓通風井綠玻璃
+      disabledBay: createToon('#5f8f86'),     // 專用機車格藍綠底色
       carGlass: createToon('#3f5668'),
       concrete: createToon('#cbccca'),        // 淺色清水模欄板與壓條
       yingxi_north: createToon('#9da4aa'),
