@@ -1410,9 +1410,9 @@ export class CampusBuilder {
     group.add(courtOuter);
     this.interactiveObjects.push(courtOuter);
 
-    // 內圈湛藍球場面 + 東西兩端磚橘紅色籃球禁區（IMG_3748 實景雙色地坪）
-    const cw = b.w * 0.88;
-    const cd = b.d * 0.84;
+    // 內圈湛藍球場面 + 並排 2 座南北向全場籃球場（每座南北兩端皆設磚橘紅色禁區與對齊籃球架，共 4 座籃球架，對齊 IMG_3748 實景）
+    const cw = b.w * 0.90;
+    const cd = b.d * 0.86;
     const courtInnerGeo = new THREE.PlaneGeometry(cw, cd);
     const courtInner = new THREE.Mesh(courtInnerGeo, this.materials.track);
     courtInner.rotation.x = -Math.PI / 2;
@@ -1420,82 +1420,102 @@ export class CampusBuilder {
     courtInner.receiveShadow = true;
     group.add(courtInner);
 
-    for (let sx of [-1, 1]) {
-      const paintKey = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 5.4), this.materials.courtPaintRed);
-      paintKey.rotation.x = -Math.PI / 2;
-      paintKey.position.set(sx * (cw / 2 - 2.8), 0.088, 0);
-      paintKey.receiveShadow = true;
-      group.add(paintKey);
-    }
+    // 2 座並排南北向籃球場（左場 cx = -cw*0.25、右場 cx = +cw*0.25）
+    const courtW = cw * 0.44;
+    const courtD = cd * 0.92;
+    const halfW = courtW / 2;
+    const halfD = courtD / 2;
 
-    // 2. 白色多功能球場標線（籃球場/排球場）
-    const hx = cw / 2;
-    const hz = cd / 2;
-    const borderPts = [
-      new THREE.Vector3(-hx, 0.09, -hz),
-      new THREE.Vector3(hx, 0.09, -hz),
-      new THREE.Vector3(hx, 0.09, hz),
-      new THREE.Vector3(-hx, 0.09, hz),
-      new THREE.Vector3(-hx, 0.09, -hz)
-    ];
-    group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(borderPts), this.materials.lineWhite));
-
-    // 中線
-    const midPts = [new THREE.Vector3(0, 0.09, -hz), new THREE.Vector3(0, 0.09, hz)];
-    group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(midPts), this.materials.lineWhite));
-
-    // 中央跳球圈
-    const centerCirclePts = [];
-    for (let a = 0; a <= Math.PI * 2; a += Math.PI / 16) {
-      centerCirclePts.push(new THREE.Vector3(Math.cos(a) * 2.2, 0.09, Math.sin(a) * 2.2));
-    }
-    group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(centerCirclePts), this.materials.lineWhite));
-
-    // 東西兩端籃球禁區、罰球圈與立體籃球架
-    for (let sx of [-1, 1]) {
-      const keyPts = [
-        new THREE.Vector3(sx * hx, 0.09, -3.0),
-        new THREE.Vector3(sx * (hx - 5.5), 0.09, -2.4),
-        new THREE.Vector3(sx * (hx - 5.5), 0.09, 2.4),
-        new THREE.Vector3(sx * hx, 0.09, 3.0)
+    [-cw * 0.25, cw * 0.25].forEach(cx => {
+      // 單座球場外圍白線
+      const borderPts = [
+        new THREE.Vector3(cx - halfW, 0.095, -halfD),
+        new THREE.Vector3(cx + halfW, 0.095, -halfD),
+        new THREE.Vector3(cx + halfW, 0.095, halfD),
+        new THREE.Vector3(cx - halfW, 0.095, halfD),
+        new THREE.Vector3(cx - halfW, 0.095, -halfD)
       ];
-      group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(keyPts), this.materials.lineWhite));
+      group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(borderPts), this.materials.lineWhite));
 
-      const ftCirclePts = [];
-      for (let a = -Math.PI / 2; a <= Math.PI / 2; a += Math.PI / 12) {
-        ftCirclePts.push(new THREE.Vector3(sx * (hx - 5.5) - sx * Math.cos(a) * 2.2, 0.09, Math.sin(a) * 2.2));
+      // 半場中線與跳球圓圈
+      group.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(cx - halfW, 0.095, 0),
+          new THREE.Vector3(cx + halfW, 0.095, 0)
+        ]),
+        this.materials.lineWhite
+      ));
+      const midCircle = [];
+      for (let a = 0; a <= Math.PI * 2; a += Math.PI / 16) {
+        midCircle.push(new THREE.Vector3(cx + Math.cos(a) * 1.5, 0.095, Math.sin(a) * 1.5));
       }
-      group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ftCirclePts), this.materials.lineWhite));
+      group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(midCircle), this.materials.lineWhite));
 
-      // 🏀 3D 立體籃球架（立體基座、伸展臂、紅白籃板、橘色籃框）
-      const hoopGroup = new THREE.Group();
-      hoopGroup.position.set(sx * (hx - 0.6), 0, 0);
-      hoopGroup.rotation.y = sx === 1 ? -Math.PI / 2 : Math.PI / 2;
+      // 南北兩端（sz = -1 北端、+1 南端）：磚橘紅禁區、罰球圈與精準面向場內的立體籃球架
+      for (let sz of [-1, 1]) {
+        const keyDepth = 4.2;
+        const keyWidth = 3.6;
 
-      const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.7, 0.9), this.materials.metal);
-      baseMesh.position.set(0, 0.35, -1.2);
-      hoopGroup.add(baseMesh);
+        // 磚橘紅色油漆禁區
+        const paintKey = new THREE.Mesh(new THREE.PlaneGeometry(keyWidth, keyDepth), this.materials.courtPaintRed);
+        paintKey.rotation.x = -Math.PI / 2;
+        paintKey.position.set(cx, 0.09, sz * (halfD - keyDepth / 2));
+        paintKey.receiveShadow = true;
+        group.add(paintKey);
 
-      const postArm = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 4.2, 8), this.materials.metal);
-      postArm.position.set(0, 1.9, -0.6);
-      postArm.rotation.x = -0.32;
-      hoopGroup.add(postArm);
+        // 禁區白框線
+        const keyPts = [
+          new THREE.Vector3(cx - keyWidth / 2, 0.096, sz * halfD),
+          new THREE.Vector3(cx - keyWidth / 2, 0.096, sz * (halfD - keyDepth)),
+          new THREE.Vector3(cx + keyWidth / 2, 0.096, sz * (halfD - keyDepth)),
+          new THREE.Vector3(cx + keyWidth / 2, 0.096, sz * halfD)
+        ];
+        group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(keyPts), this.materials.lineWhite));
 
-      const board = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.2, 0.08), this.materials.wallWhite);
-      board.position.set(0, 3.1, 0);
-      hoopGroup.add(board);
+        // 罰球半圓
+        const ftPts = [];
+        for (let a = 0; a <= Math.PI; a += Math.PI / 12) {
+          ftPts.push(new THREE.Vector3(
+            cx + Math.cos(a) * 1.4,
+            0.096,
+            sz * (halfD - keyDepth) - sz * Math.sin(a) * 1.4
+          ));
+        }
+        group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ftPts), this.materials.lineWhite));
 
-      const innerBox = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.09), this.materials.roofRed);
-      innerBox.position.set(0, 3.0, 0.01);
-      hoopGroup.add(innerBox);
+        // 🏀 3D 立體籃球架（緊貼底線外側、筆直立柱＋前伸懸臂＋籃板與橘框精準連貫面向場中央）
+        const hoopGroup = new THREE.Group();
+        hoopGroup.position.set(cx, 0, sz * (halfD + 0.65));
+        hoopGroup.rotation.y = sz === 1 ? Math.PI : 0; // +Z 永遠指向球場中央
 
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.04, 8, 16), this.materials.bailing_kindergarten);
-      rim.rotation.x = Math.PI / 2;
-      rim.position.set(0, 2.75, 0.4);
-      hoopGroup.add(rim);
+        const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.6, 0.9), this.materials.metal);
+        baseMesh.position.set(0, 0.3, -0.35);
+        hoopGroup.add(baseMesh);
 
-      group.add(hoopGroup);
-    }
+        const vPost = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.25, 0.16), this.materials.metal);
+        vPost.position.set(0, 1.65, -0.25);
+        hoopGroup.add(vPost);
+
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.95), this.materials.metal);
+        arm.position.set(0, 3.1, 0.22);
+        hoopGroup.add(arm);
+
+        const board = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.1, 0.08), this.materials.wallWhite);
+        board.position.set(0, 3.1, 0.72);
+        hoopGroup.add(board);
+
+        const innerBox = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.45, 0.09), this.materials.roofRed);
+        innerBox.position.set(0, 2.98, 0.73);
+        hoopGroup.add(innerBox);
+
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.04, 8, 16), this.materials.bailing_kindergarten);
+        rim.rotation.x = Math.PI / 2;
+        rim.position.set(0, 2.78, 1.02);
+        hoopGroup.add(rim);
+
+        group.add(hoopGroup);
+      }
+    });
 
     // 3. 開放式褐紅 H 型鋼構斜柱列（柱底包覆綠／藍防撞軟墊，IMG_3748 實景）
     const pillarH = 7.6;
