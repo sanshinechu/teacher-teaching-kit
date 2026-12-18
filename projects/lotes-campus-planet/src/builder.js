@@ -1421,20 +1421,64 @@ export class CampusBuilder {
       ctx.fillStyle = '#f2c230';
       ctx.fillText('Lo-Tung', W * 0.86, H * 0.38);
       ctx.fillText('Elementary School', W * 0.86, H * 0.68);
-    } else {
-      // 清潭路新大門：現代純白門楣＋深綠校名與英文
-      ctx.fillStyle = '#f4f7fa';
+    } else if (mode === 'new_beam') {
+      // 清潭路新大門橫樑：溫潤淺暖灰底＋繽紛童趣「羅東囝仔的學習樂園」＋英文校名
+      ctx.fillStyle = '#dfd8d0';
       ctx.fillRect(0, 0, W, H);
 
-      ctx.font = 'bold 66px "LXGW WenKai TC", "Microsoft JhengHei", sans-serif';
+      const chars = ['羅', '東', '囝', '仔', '的', '學', '習', '樂', '園'];
+      const colors = ['#78b7e6', '#f28b9c', '#f5c74c', '#7bc47f', '#c993d6', '#f29cb8', '#f5b358', '#8cc96b', '#73c2a8'];
+      ctx.font = '900 78px "LXGW WenKai TC", "Microsoft JhengHei", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#1f4e3d';
-      ctx.fillText('宜 蘭 縣 羅 東 國 民 小 學', W * 0.5, H * 0.42);
+      ctx.lineJoin = 'round';
 
-      ctx.font = 'bold 24px "Segoe UI", Arial, sans-serif';
-      ctx.fillStyle = '#475569';
-      ctx.fillText('LUODONG ELEMENTARY SCHOOL', W * 0.5, H * 0.78);
+      const startX = W * 0.14;
+      const stepX = (W * 0.72) / (chars.length - 1);
+      chars.forEach((ch, idx) => {
+        const cx = startX + idx * stepX;
+        const cy = H * 0.40;
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = '#5a3a28';
+        ctx.strokeText(ch, cx, cy);
+        ctx.fillStyle = colors[idx % colors.length];
+        ctx.fillText(ch, cx, cy);
+      });
+
+      // 第二行暖橘棕英文校名
+      ctx.font = 'bold 30px "Segoe UI", Arial, sans-serif';
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#5a3a28';
+      ctx.strokeText('Yilan County Luodong Elementary School', W * 0.5, H * 0.80);
+      ctx.fillStyle = '#f2a452';
+      ctx.fillText('Yilan County Luodong Elementary School', W * 0.5, H * 0.80);
+    } else if (mode === 'new_plaque') {
+      // 左柱直書深木棕校牌「羅東國民小學」
+      cv.width = 160;
+      cv.height = 512;
+      ctx.fillStyle = '#9c6848';
+      ctx.fillRect(0, 0, 160, 512);
+      ctx.strokeStyle = '#5a3a28';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(7, 7, 146, 498);
+      ctx.strokeStyle = '#e8c49a';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(18, 18, 124, 476);
+
+      const vChars = ['羅', '東', '國', '民', '小', '學'];
+      ctx.font = 'bold 58px "LXGW WenKai TC", "Microsoft JhengHei", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      vChars.forEach((ch, i) => {
+        const cy = 62 + i * 76;
+        ctx.fillStyle = '#4a2c1a';
+        ctx.fillText(ch, 82, cy + 2);
+        ctx.fillStyle = '#fdf3d0';
+        ctx.fillText(ch, 80, cy);
+      });
+    } else {
+      ctx.fillStyle = '#f4f7fa';
+      ctx.fillRect(0, 0, W, H);
     }
 
     const tex = new THREE.CanvasTexture(cv);
@@ -1489,41 +1533,104 @@ export class CampusBuilder {
         ironGate.position.set(0, 0.95, 0);
         gateGroup.add(ironGate);
       } else if (g.id === 'gate_new') {
-        // 🏛️ 清潭路新大門（實景：現代感白色斜切造型拱門＋清晰校名文字）
-        const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(2.2, 5.8, 2.0), this.materials.tileWhite);
-        leftPillar.position.set(-g.w / 2, 2.9, 0);
-        leftPillar.castShadow = true;
-        gateGroup.add(leftPillar);
+        // 🏛️ 清潭路新大門（依實景插畫 100% 還原：左高右低斜頂清水模大門＋「羅東囝仔的學習樂園」彩色大字＋左柱八角校徽與直書木牌＋雙電動紅白柵欄與三角錐）
+        const warmGateMat = new THREE.MeshToonMaterial({ color: '#dfd8d0' });
+        const warmTrimMat = new THREE.MeshToonMaterial({ color: '#c9bfb5' });
 
-        const rightPillar = new THREE.Mesh(new THREE.BoxGeometry(2.4, 6.6, 2.0), this.materials.tileWhite);
-        rightPillar.position.set(g.w / 2, 3.3, 0);
-        rightPillar.rotation.z = -0.14;
-        rightPillar.castShadow = true;
-        gateGroup.add(rightPillar);
+        // 1. 不對稱左高右低大拱門一體造型（ExtrudeGeometry 精準還原斜頂與斜邊左柱）
+        const gateShape = new THREE.Shape();
+        gateShape.moveTo(-9.2, 0);      // 左柱底外緣
+        gateShape.lineTo(-9.8, 7.6);    // 左上高頂角（微外張斜邊）
+        gateShape.lineTo(8.8, 5.9);     // 右上斜降頂角（往警衛室方向斜低）
+        gateShape.lineTo(8.8, 0);       // 右柱底外緣
+        gateShape.lineTo(5.8, 0);       // 右柱底內緣
+        gateShape.lineTo(5.8, 4.4);     // 門洞右上
+        gateShape.lineTo(-5.2, 4.4);    // 門洞左上
+        gateShape.lineTo(-5.2, 0);      // 左柱底內緣
+        gateShape.closePath();
 
-        const topBeam = new THREE.Mesh(new THREE.BoxGeometry(g.w + 3.2, 1.85, 2.2), this.materials.tileWhite);
-        topBeam.position.set(0.3, 6.1, 0);
-        topBeam.rotation.z = 0.04;
-        topBeam.castShadow = true;
-        gateGroup.add(topBeam);
+        const gateArchGeo = new THREE.ExtrudeGeometry(gateShape, { depth: 2.0, bevelEnabled: false });
+        gateArchGeo.translate(0, 0, -1.0);
+        const gateArch = new THREE.Mesh(gateArchGeo, warmGateMat);
+        gateArch.castShadow = true;
+        gateArch.receiveShadow = true;
+        gateGroup.add(gateArch);
 
-        // 正反兩面貼上「宜蘭縣羅東國民小學」清晰文字招牌（皆正向可讀）
-        const newSignMat = new THREE.MeshBasicMaterial({ map: this.createGateSignTexture('new') });
-        const nFront = new THREE.Mesh(new THREE.PlaneGeometry(g.w + 2.2, 1.65), newSignMat);
-        nFront.position.set(0.3, 6.1, 1.14);
-        nFront.rotation.z = 0.04;
-        gateGroup.add(nFront);
+        // 門洞頂緣細壓條
+        const topLip = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.25, 2.2), warmTrimMat);
+        topLip.position.set(0.3, 4.45, 0);
+        gateGroup.add(topLip);
 
-        const nBack = new THREE.Mesh(new THREE.PlaneGeometry(g.w + 2.2, 1.65), newSignMat);
-        nBack.position.set(0.3, 6.1, -1.14);
-        nBack.rotation.y = Math.PI;
-        nBack.rotation.z = -0.04;
-        gateGroup.add(nBack);
+        // 2. 橫樑彩色字「羅東囝仔的學習樂園 / Yilan County Luodong Elementary School」（正反兩面皆正向可讀）
+        const beamTex = this.createGateSignTexture('new_beam');
+        const beamMat = new THREE.MeshBasicMaterial({ map: beamTex });
+        const beamSlope = -0.092; // 順著左高右低斜頂角度
 
-        const emblem = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.35, 28), this.materials.goldText);
-        emblem.rotation.x = Math.PI / 2;
-        emblem.position.set(0, 7.8, 0);
-        gateGroup.add(emblem);
+        const beamFront = new THREE.Mesh(new THREE.PlaneGeometry(11.8, 1.85), beamMat);
+        beamFront.position.set(0.8, 5.55, 1.04);
+        beamFront.rotation.z = beamSlope;
+        gateGroup.add(beamFront);
+
+        const beamBack = new THREE.Mesh(new THREE.PlaneGeometry(11.8, 1.85), beamMat);
+        beamBack.position.set(0.8, 5.55, -1.04);
+        beamBack.rotation.y = Math.PI;
+        beamBack.rotation.z = -beamSlope;
+        gateGroup.add(beamBack);
+
+        // 3. 左側寬柱（-X）：八角星芒羅東國小校徽 ＋ 直書木質校牌「羅東國民小學」＋ 藍黃裝飾磚
+        const plaqueTex = this.createGateSignTexture('new_plaque');
+        const plaqueMat = new THREE.MeshBasicMaterial({ map: plaqueTex });
+
+        for (let zDir of [1, -1]) {
+          // 八角星校徽（兩個交錯方塊＋中心點）
+          const badgeGroup = new THREE.Group();
+          badgeGroup.position.set(-7.3, 6.2, zDir * 1.05);
+          const sq1 = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 0.12), this.materials.silverArt);
+          const sq2 = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 0.12), this.materials.silverArt);
+          sq2.rotation.z = Math.PI / 4;
+          const core = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.18, 12), this.materials.washStone);
+          core.rotation.x = Math.PI / 2;
+          badgeGroup.add(sq1, sq2, core);
+          gateGroup.add(badgeGroup);
+
+          // 直書木質校牌「羅東國民小學」
+          const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 3.65), plaqueMat);
+          plaque.position.set(-7.3, 3.4, zDir * 1.05);
+          if (zDir < 0) plaque.rotation.y = Math.PI;
+          gateGroup.add(plaque);
+
+          // 下方兩塊彩色小裝飾磚（水藍＋暖黃）
+          const tileL = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.55, 0.1), this.materials.plazaBlue);
+          tileL.position.set(-7.8, 1.05, zDir * 1.04);
+          const tileR = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.55, 0.1), this.materials.playYellow);
+          tileR.position.set(-6.8, 1.05, zDir * 1.04);
+          gateGroup.add(tileL, tileR);
+        }
+
+        // 4. 門洞內雙側紅白相間電動柵欄桿 ＋ 黃色柵欄機箱 ＋ 橘色交通三角錐
+        const boxHost = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.35, 0.55), this.materials.playYellow);
+        boxHost.position.set(5.3, 0.68, 0);
+        gateGroup.add(boxHost);
+
+        for (let bSide of [-1, 1]) {
+          const barLen = 4.6;
+          const segCount = 6;
+          const segLen = barLen / segCount;
+          for (let k = 0; k < segCount; k++) {
+            const segMat = (k % 2 === 0) ? this.materials.playRed : this.materials.wallWhite;
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(segLen, 0.16, 0.12), segMat);
+            const sx = bSide < 0 ? (-5.0 + (k + 0.5) * segLen) : (5.0 - (k + 0.5) * segLen);
+            seg.position.set(sx, 1.05, 0);
+            gateGroup.add(seg);
+          }
+        }
+
+        // 門洞中央三顆可愛橘色三角錐
+        for (let cx of [-0.5, 0.15, 0.8]) {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.72, 8), this.materials.bailing_kindergarten);
+          cone.position.set(cx, 0.36, 0.45);
+          gateGroup.add(cone);
+        }
       } else {
         // 兩側柱體與橫樑＋可愛 3D 動物雕塑
         for (let s of [-g.w / 2, g.w / 2]) {
