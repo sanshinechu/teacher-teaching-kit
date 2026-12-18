@@ -3,8 +3,10 @@
  * 4 排 × 8 格（共 29 台主機：第 1~3 排從右至左 1~24，第 4 排 空、空、28、27、26、25、29、空）
  */
 
-const STORAGE_KEY = "lotes_computer_class_teammate_v1";
-const GAS_URL_KEY = "lotes_computer_class_gas_url_v1";
+// 分享版使用獨立資料與同步設定；原版沿用既有鍵名，保留使用紀錄。
+const IS_BLANK_SHARE = window.CLASS_STATUS_BLANK_SHARE === true;
+const STORAGE_KEY = IS_BLANK_SHARE ? "class_status_blank_data_v1" : "lotes_computer_class_teammate_v1";
+const GAS_URL_KEY = IS_BLANK_SHARE ? "class_status_blank_gas_url_v1" : "lotes_computer_class_gas_url_v1";
 
 // 教室 4 排座位配置（電腦老師站講台前視圖：由上而下為第 4 排 → 第 1 排）
 const CLASSROOM_ROWS_TEACHER_VIEW = [
@@ -68,7 +70,7 @@ const TECH_COMPETENCIES = [
 const TECH_COMPETENCY_IDS = new Set(TECH_COMPETENCIES.map((c) => c.id));
 
 // 115 學年各班人數（最大座號）：沒匯學生姓名時，超過這個座號的機台視為空席
-const DEFAULT_CLASS_SIZE_MAP = {
+const DEFAULT_CLASS_SIZE_MAP = IS_BLANK_SHARE ? {} : {
   "405": 25,
   "501": 23,
   "502": 23,
@@ -180,7 +182,19 @@ function buildSampleSeats(classSeed, studentCount = 26) {
   return seats;
 }
 
+function createBlankState() {
+  return {
+    activeClassId: "blank_class", sortBy: "grade", projectionMode: false, pcRepairs: {},
+    classes: [{
+      id: "blank_class", code: "新班級", grade: 5, day: 1, period: 1, classSize: 29,
+      todayProgress: "", nextProgress: "", memo: "", competencies: [], history: [],
+      seats: Object.fromEntries(ALL_PC_NUMBERS.map(pc => [pc, null]))
+    }]
+  };
+}
+
 function createDefaultState() {
+  if (IS_BLANK_SHARE) return createBlankState();
   const s = createDefaultStateRaw();
   migrateCompetencies(s); // 範例資料還是舊的能力 id，統一轉新版
   return s;
@@ -367,7 +381,7 @@ function loadAppState() {
 //   dirty：這台有還沒上傳成功的修改
 // 規則：雲端比較新、這台沒改 → 直接用雲端；這台改了、雲端沒變 → 上傳；
 //       兩邊都改了 → 問老師要留哪一份（後端也會用版本號擋，不會互蓋）
-const SYNC_META_KEY = "lotes_computer_class_sync_meta_v1";
+const SYNC_META_KEY = IS_BLANK_SHARE ? "class_status_blank_sync_meta_v1" : "lotes_computer_class_sync_meta_v1";
 const SYNC_PUSH_DELAY_MS = 1500;
 const SYNC_FOCUS_THROTTLE_MS = 30000;
 
@@ -1889,7 +1903,7 @@ const CLASS_NAME_ORDER = "忠孝仁愛信義";
 
 // ==================== 套用課表（批次設定各班上課星期與節次） ====================
 // 預設是儲三翔老師 115 學年上學期授課課表；下學期換課表時改這段或直接在彈窗裡改文字
-const DEFAULT_TIMETABLE_TEXT = [
+const DEFAULT_TIMETABLE_TEXT = IS_BLANK_SHARE ? "" : [
   "五年忠班 星期一 第3節",
   "六年仁班 星期一 第6節",
   "四年信班 星期一 第7節",
@@ -3862,7 +3876,7 @@ function initEvents() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `羅東國小_羅小高年級科技課學習狀態_備份_${formatDateISO(getTaipeiNow())}.json`;
+    a.download = `${IS_BLANK_SHARE ? "科技課學習狀態空白版" : "羅東國小_羅小高年級科技課學習狀態"}_備份_${formatDateISO(getTaipeiNow())}.json`;
     a.click();
     URL.revokeObjectURL(url);
   });
@@ -3890,7 +3904,7 @@ function initEvents() {
   });
 
   document.getElementById("factoryResetBtn")?.addEventListener("click", () => {
-    if (!confirm("確定要還原為預設範例資料嗎？這會覆蓋目前的本機紀錄。")) return;
+    if (!confirm(IS_BLANK_SHARE ? "確定要還原為空白資料嗎？這會覆蓋空白版目前的本機紀錄。" : "確定要還原為預設範例資料嗎？這會覆蓋目前的本機紀錄。")) return;
     appState = createDefaultState();
     saveAppState();
     renderAll();
