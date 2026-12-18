@@ -572,77 +572,127 @@ export class CampusBuilder {
         solar2.rotation.z = -0.06;
         group.add(solar2);
 
-        // 🏛️ 百齡樓中央地標：歐式尖頂山牆塔樓 ＋ 1F 半圓拱門挑高大穿堂（IMG_3741 / 3750）
-        const passH = 4.6;
+        // 🏛️ 百齡樓中央地標：歐式尖頂山牆塔樓 ＋ 1F 半圓拱門挑高大穿堂（旋轉 -45 度正對西南停車場與東北中庭，對齊 IMG_3741 / 3750）
+        const passH = 4.8;
         const upperH = 10.6;
-        const cx = -1, cz = 4;
+        const towerGroup = new THREE.Group();
+        towerGroup.position.set(-2.5, 0, 5.5);
+        towerGroup.rotation.y = -Math.PI / 4; // 正面 (+Z) 正對西南停車場，背面 (-Z) 正對東北中庭！
 
-        // 1. 2~4 樓上層實體塔樓量體
-        const upperGeo = new THREE.BoxGeometry(11.4, upperH, 11.4);
-        const upper = new THREE.Mesh(upperGeo, this.materials.bailing_main);
-        upper.position.set(cx, passH + upperH / 2, cz);
+        // 1. 2~4 樓上層實體塔樓量體（沉穩洗石子灰）
+        const upper = new THREE.Mesh(new THREE.BoxGeometry(12.2, upperH, 12.2), this.materials.washStone);
+        upper.position.set(0, passH + upperH / 2, 0);
         upper.castShadow = true;
         upper.receiveShadow = true;
         upper.userData = { ...b };
-        group.add(upper);
+        towerGroup.add(upper);
         this.interactiveObjects.push(upper);
 
-        // 塔樓立面三格長窗＋金色「百齡樓」字牌意象
-        for (let side of [-1, 1]) {
-          const sign = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.7, 0.18), this.materials.goldText);
-          sign.position.set(cx, passH + 1.1, cz + side * 5.78);
-          group.add(sign);
+        // 透明去背「百 齡 樓」大字貼圖（正反兩面皆正向可讀）
+        const blCv = document.createElement('canvas');
+        blCv.width = 512; blCv.height = 160;
+        const blCtx = blCv.getContext('2d');
+        blCtx.clearRect(0, 0, 512, 160);
+        blCtx.font = '900 96px "LXGW WenKai TC", "Microsoft JhengHei", serif';
+        blCtx.textAlign = 'center';
+        blCtx.textBaseline = 'middle';
+        blCtx.lineWidth = 8;
+        blCtx.strokeStyle = '#2b3138';
+        blCtx.strokeText('百  齡  樓', 256, 84);
+        blCtx.fillStyle = '#f2c94c';
+        blCtx.fillText('百  齡  樓', 256, 84);
+        const blSignMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(blCv), transparent: true, alphaTest: 0.15 });
 
-          for (let wx of [-2.4, 0, 2.4]) {
-            const tw = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.4, 0.18), this.materials.window);
-            tw.position.set(cx + wx, passH + 6.4, cz + side * 5.76);
-            group.add(tw);
+        // 塔樓正反面細節（半圓拱門框、去背「百齡樓」大字、3F 窗列、山牆三小窗）
+        for (let side of [-1, 1]) {
+          // 拱門正上方「百 齡 樓」立體字樣
+          const signPlane = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.2), blSignMat);
+          signPlane.position.set(0, passH + 1.45, side * 6.22);
+          if (side < 0) signPlane.rotation.y = Math.PI;
+          towerGroup.add(signPlane);
+
+          // 拱門門眉厚實淺灰飾框＋拱洞深影
+          const archTrim = new THREE.Mesh(new THREE.TorusGeometry(3.8, 0.45, 10, 24, Math.PI), this.materials.washStoneLight);
+          archTrim.position.set(0, passH - 1.3, side * 6.0);
+          towerGroup.add(archTrim);
+
+          // 3F 三格教室窗＋白色護欄
+          for (let wx of [-3.0, 0, 3.0]) {
+            const tw = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.3, 0.2), this.materials.window);
+            tw.position.set(wx, passH + 4.8, side * 6.14);
+            towerGroup.add(tw);
           }
-          // 拱門門眉飾框
-          const archTrim = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.42, 8, 20, Math.PI), this.materials.washStoneLight);
-          archTrim.position.set(cx, passH - 1.2, cz + side * 5.55);
-          group.add(archTrim);
+          const railBand = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.5, 0.35), this.materials.washStoneLight);
+          railBand.position.set(0, passH + 3.2, side * 6.18);
+          towerGroup.add(railBand);
+
+          // 歐式山牆頂部經典三拱小窗（中高兩側矮，對齊 IMG_3741）
+          const midWin = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.6, 0.22), this.materials.window);
+          midWin.position.set(0, passH + upperH + 1.4, side * 6.12);
+          towerGroup.add(midWin);
+          for (let sx of [-2.6, 2.6]) {
+            const sideWin = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.4, 0.22), this.materials.window);
+            sideWin.position.set(sx, passH + upperH + 0.9, side * 6.12);
+            towerGroup.add(sideWin);
+          }
         }
 
-        // 歐式三角形尖頂山牆屋頂（面向南北與東北西南一眼辨識！）
-        const gableShape = new THREE.Shape();
-        gableShape.moveTo(-6.0, 0);
-        gableShape.lineTo(0, 4.4);
-        gableShape.lineTo(6.0, 0);
-        gableShape.closePath();
-        const gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: 11.8, bevelEnabled: false });
-        gableGeo.translate(0, 0, -5.9);
-        const gable = new THREE.Mesh(gableGeo, this.materials.washStone);
-        gable.position.set(cx, passH + upperH, cz);
-        gable.castShadow = true;
-        group.add(gable);
+        // 正面（朝西南停車場）左側 2F 醒目彩色 LED 電視牆看板（IMG_3741 實景特色！）
+        const ledCv = document.createElement('canvas');
+        ledCv.width = 256; ledCv.height = 128;
+        const ledCtx = ledCv.getContext('2d');
+        const grad = ledCtx.createLinearGradient(0, 0, 256, 128);
+        grad.addColorStop(0, '#ec4899');
+        grad.addColorStop(0.5, '#8b5cf6');
+        grad.addColorStop(1, '#3b82f6');
+        ledCtx.fillStyle = grad;
+        ledCtx.fillRect(0, 0, 256, 128);
+        ledCtx.fillStyle = '#ffffff';
+        ledCtx.font = 'bold 28px "Microsoft JhengHei", sans-serif';
+        ledCtx.textAlign = 'center';
+        ledCtx.fillText('羅東國小歡迎您', 128, 72);
+        const ledBoard = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.1, 0.22), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(ledCv) }));
+        ledBoard.position.set(-8.6, passH + 1.0, 5.2);
+        towerGroup.add(ledBoard);
 
-        // 尖頂斜坡壓頂白邊
+        // 歐式三角形尖頂山牆屋頂
+        const gableShape = new THREE.Shape();
+        gableShape.moveTo(-6.3, 0);
+        gableShape.lineTo(0, 4.6);
+        gableShape.lineTo(6.3, 0);
+        gableShape.closePath();
+        const gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: 12.2, bevelEnabled: false });
+        gableGeo.translate(0, 0, -6.1);
+        const gable = new THREE.Mesh(gableGeo, this.materials.washStone);
+        gable.position.set(0, passH + upperH, 0);
+        gable.castShadow = true;
+        towerGroup.add(gable);
+
+        // 尖頂斜坡壓頂淺灰收邊
         for (let s of [-1, 1]) {
-          const slopeEdge = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.45, 12.2), this.materials.washStoneLight);
-          slopeEdge.position.set(cx + s * 3.0, passH + upperH + 2.25, cz);
+          const slopeEdge = new THREE.Mesh(new THREE.BoxGeometry(7.9, 0.48, 12.6), this.materials.washStoneLight);
+          slopeEdge.position.set(s * 3.15, passH + upperH + 2.35, 0);
           slopeEdge.rotation.z = -s * 0.63;
-          group.add(slopeEdge);
+          towerGroup.add(slopeEdge);
         }
 
         // 2. 1 樓穿堂石材地坪鋪面
-        const passFloorGeo = new THREE.BoxGeometry(10.0, 0.1, 11.6);
-        const passFloor = new THREE.Mesh(passFloorGeo, this.materials.pave);
-        passFloor.position.set(cx, 0.05, cz);
+        const passFloor = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.12, 12.4), this.materials.pave);
+        passFloor.position.set(0, 0.06, 0);
         passFloor.receiveShadow = true;
-        group.add(passFloor);
+        towerGroup.add(passFloor);
 
-        // 3. 1 樓穿堂兩側厚實柱體（中間挑空形成拱門穿堂）
-        for (let px of [cx - 4.7, cx + 4.7]) {
-          for (let pz of [cz - 4.7, cz + 4.7]) {
-            const pillarGeo = new THREE.BoxGeometry(1.7, passH, 1.7);
-            const pillar = new THREE.Mesh(pillarGeo, this.materials.washStone);
+        // 3. 1 樓穿堂兩側厚實洗石子柱體（中間寬闊挑空貫通）
+        for (let px of [-5.0, 5.0]) {
+          for (let pz of [-5.0, 5.0]) {
+            const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.9, passH, 1.9), this.materials.washStone);
             pillar.position.set(px, passH / 2, pz);
             pillar.castShadow = true;
             pillar.receiveShadow = true;
-            group.add(pillar);
+            towerGroup.add(pillar);
           }
         }
+        group.add(towerGroup);
       } else {
         const bodyGeo = new THREE.BoxGeometry(b.w, b.h, b.d);
         const bodyMat = this.materials[b.id] || this.materials.wallCream;
