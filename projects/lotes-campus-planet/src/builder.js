@@ -1,8 +1,8 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261218p14';
-import { NO_OUTLINE } from './toon_post.js?v=20261218p14';
-import { polishScene, createPalmFrond } from './polish.js?v=20261218p14';
+import { BUILDINGS } from '../data/buildings.js?v=20261218p23';
+import { NO_OUTLINE } from './toon_post.js?v=20261218p23';
+import { polishScene, createPalmFrond } from './polish.js?v=20261218p23';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -18,6 +18,8 @@ export class CampusBuilder {
     this.buildRoads();
     this.buildPerimeterFences();
     this.buildFencesAndGates(); // 專屬實景校門＋特色動物雕塑校門
+    this.buildMotoParking(); // 西南角機車停車場
+    this.buildCarParking();  // 百齡樓與科學館前汽車停車場
     this.buildRealCampusLandmarks(); // 幼兒園遊戲場、孔雀門溜滑梯、原民竹木屋、公共藝術
     this.buildTrees();
     polishScene(this.scene, this.materials, this.interactiveObjects); // 補細節並合併網格
@@ -40,7 +42,7 @@ export class CampusBuilder {
     campusShape.lineTo(15, 66);  // 清潭路新大門
     campusShape.lineTo(61, 20);  // 沿清潭路北側圍牆斜向東南至轉角（-45度斜線）
     campusShape.lineTo(81, 14);  // 操場東北角
-    campusShape.lineTo(86, -79);   // 操場東南開羅街角
+    campusShape.lineTo(86, -79);   // 操場東南南昌街角
     campusShape.lineTo(82, -86);   // 東南角（南昌街東端）
     campusShape.lineTo(-54, -86);  // 南界南昌街西端
     campusShape.lineTo(-65, -79);  // 西南角切角
@@ -176,27 +178,6 @@ export class CampusBuilder {
     swPlaza.receiveShadow = true;
     this.scene.add(swPlaza);
 
-    // 百齡樓前停車格白線
-    for (let i = -3; i <= 3; i++) {
-      const lineMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 5.0), this.materials.lineWhite);
-      lineMesh.rotation.x = -Math.PI / 2;
-      lineMesh.position.set(-55 + i * 2.8, 0.092, 49);
-      this.scene.add(lineMesh);
-    }
-    // 科學館前（南側延伸區）整排停車格白線（對應 IMG_3741 實景）
-    for (let z = 63; z <= 81; z += 3.0) {
-      const lineMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.18), this.materials.lineWhite);
-      lineMesh.rotation.x = -Math.PI / 2;
-      lineMesh.position.set(-35, 0.092, z);
-      this.scene.add(lineMesh);
-    }
-    // 沿南界圍牆內側停車格白線
-    for (let x = -52; x <= -40; x += 3.0) {
-      const lineMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 5.0), this.materials.lineWhite);
-      lineMesh.rotation.x = -Math.PI / 2;
-      lineMesh.position.set(x, 0.092, 81);
-      this.scene.add(lineMesh);
-    }
 
     // 5. 中庭溫潤石磚步道花園（迎曦樓、涵育樓與百齡樓之間）
     const courtGeo = new THREE.PlaneGeometry(26, 52);
@@ -301,7 +282,7 @@ export class CampusBuilder {
   buildTrackAndField() {
     const trackGroup = new THREE.Group();
     trackGroup.userData = { id: "track_field", name: "200M 湛藍 PU 操場" };
-    // 操場跑道中心：X=54（東南象限）、Z=34（南依南昌街、東臨開羅街）
+    // 操場跑道中心：X=54（東南象限）、Z=34（南依南昌街、東臨南昌街東段）
     trackGroup.position.set(54, 0.12, 34);
     trackGroup.rotation.y = -0.05; // 微傾斜約 3 度，對齊開照道路走向
 
@@ -1787,7 +1768,7 @@ export class CampusBuilder {
       { x1: 15, z1: -66, x2: 61, z2: -20 },
       { x1: 61, z1: -20, x2: 81, z2: -14 },
 
-      // 東界開羅街段（操場東圍籬）
+      // 東界南昌街段（操場東圍籬）
       { x1: 81, z1: -14, x2: 83, z2: 15 },
       // [留設海豚門開口: 83,15 至 83,25]
       { x1: 83, z1: 25, x2: 84, z2: 63 },
@@ -1798,7 +1779,9 @@ export class CampusBuilder {
       // 南界南昌街段（體育館南緣）
       { x1: 82, z1: 86, x2: -5, z2: 86 },
       // [留設企鵝門開口: -5,86 至 -15,86]
-      { x1: -15, z1: 86, x2: -54, z2: 86 },
+      { x1: -15, z1: 86, x2: -38.3, z2: 86 },
+      // [留設汽車停車場出入口: -38.3,86 至 -49.7,86]
+      { x1: -49.7, z1: 86, x2: -54, z2: 86 },
       { x1: -54, z1: 86, x2: -65, z2: 79 },
 
       // 西南界開元市場段與西界民族路段
@@ -2217,7 +2200,7 @@ export class CampusBuilder {
           gateGroup.add(cone);
         }
       } else if (g.id === 'gate_market') {
-        // 🅿️ 西南停車場出入口（實景：開闊雙車道柏油路無縫銜接停車場＋左右雙電動起落柵欄「右進左出」＋P 標誌）
+        // 🅿️ 汽車停車場出入口（南昌街側，科學館西邊；實景：開闊雙車道柏油路無縫銜接停車場＋左右雙電動起落柵欄「右進左出」＋P 標誌）
         const driveway = new THREE.Mesh(new THREE.PlaneGeometry(g.w + 1.5, 16.0), this.materials.parkingPave);
         driveway.rotation.x = -Math.PI / 2;
         driveway.position.set(0, 0.085, -3.2); // 往校內延伸無縫銜接西南教職員停車場
@@ -2257,23 +2240,7 @@ export class CampusBuilder {
           gateGroup.add(cap);
         }
 
-        // 左右雙側電動柵欄機（右進、左出，各一支紅白條紋起落桿）
-        const armLen = 3.5;
-        for (let bSide of [-1, 1]) {
-          const boxX = bSide * (g.w / 2 - 0.55);
-          const ctrlBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.25, 0.55), this.materials.playYellow);
-          ctrlBox.position.set(boxX, 0.62, 0);
-          ctrlBox.castShadow = true;
-          gateGroup.add(ctrlBox);
-
-          for (let k = 0; k < 6; k++) {
-            const segMat = (k % 2 === 0) ? this.materials.playRed : this.materials.wallWhite;
-            const seg = new THREE.Mesh(new THREE.BoxGeometry(armLen / 6, 0.14, 0.1), segMat);
-            const sx = boxX - bSide * (0.32 + (k + 0.5) * (armLen / 6));
-            seg.position.set(sx, 0.96, 0);
-            gateGroup.add(seg);
-          }
-        }
+        this.buildTollStation(gateGroup, '汽車');
 
         // 左側端柱旁藍色「P」停車場立牌
         const signPole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 8), this.materials.metal);
@@ -2297,6 +2264,8 @@ export class CampusBuilder {
         const pSign = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 0.12), new THREE.MeshBasicMaterial({ map: pTex }));
         pSign.position.set(-g.w / 2 - 0.6, 2.6, 1.0);
         gateGroup.add(pSign);
+      } else if (g.id === 'gate_moto') {
+        this.buildMotoGate(gateGroup, g);
       } else if (g.id === 'gate_rabbit') {
         // 已依指示移除此處多餘車道、網狀線與地坪物件，維持涵育樓前乾淨草地與原校園輪廓
         return;
@@ -2503,6 +2472,272 @@ export class CampusBuilder {
 
       this.scene.add(gateGroup);
     });
+  }
+
+  // --- 機車停車場入口（依街景照） ---
+  buildMotoGate(group, g) {
+    const M = this.materials;
+    const driveway = new THREE.Mesh(new THREE.PlaneGeometry(g.w + 1.5, 20.5), M.parkingPave);
+    driveway.rotation.x = -Math.PI / 2;
+    driveway.position.set(0, 0.085, -0.75); // 外接清潭路、內接停車場
+    group.add(driveway);
+
+    // 兩側洗石子端柱
+    for (const s of [-1, 1]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(1, 1.9, 1), M.washStone);
+      post.position.set(s * 5.1, 0.95, 0);
+      post.castShadow = true;
+      group.add(post);
+    }
+    this.buildTollStation(group, '機車');
+  }
+
+  // --- 收費站：中央安全島的柵欄收費機、左右柵欄桿與藍色看板（汽車、機車共用） ---
+  buildTollStation(group, vehicle) {
+    const M = this.materials;
+    const box = (w, h, d, mat, x, y, z) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      group.add(m);
+      return m;
+    };
+    const moto = vehicle === '機車';
+    if (moto) {
+      // 中央安全島：橘色機架與遮棚、黃綠色柵欄機、紅字車位顯示器
+      box(1.5, 0.22, 4.2, M.gateOrange, 0, 0.11, 0);
+      for (const z of [-1.5, 1.5]) box(0.28, 3.2, 0.28, M.gateOrange, 0, 1.6, z);
+      box(1.9, 0.2, 4.4, M.gateOrange, 0, 3.25, 0);
+      box(0.8, 1.9, 1.7, M.gateLime, 0, 1.17, -0.2);
+      box(0.85, 0.5, 0.2, M.stripeDark, 0, 2.75, 1.62);
+      for (const s of [-1, 1]) box(2.5, 0.14, 1, M.gateOrange, s * 1.9, 3.36, 0.9).rotation.z = s * 0.1; // 左右翼板
+
+      // 車位顯示器紅色數字
+      const led = document.createElement('canvas');
+      led.width = 64; led.height = 32;
+      const lc = led.getContext('2d');
+      lc.fillStyle = '#1b1f22'; lc.fillRect(0, 0, 64, 32);
+      lc.fillStyle = '#ff4a3d'; lc.font = '900 28px "Courier New", monospace';
+      lc.textAlign = 'center'; lc.textBaseline = 'middle'; lc.fillText('0', 32, 17);
+      const digits = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.38), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(led) }));
+      digits.position.set(0, 2.75, 1.73);
+      group.add(digits);
+    } else {
+      // 汽車收費站（2025-07 街景）：低矮橘色長島與兩座方柱，沒有遮棚
+      box(0.9, 0.24, 5, M.gateOrange, 0, 0.12, 0);
+      for (const z of [-1.7, 0.8]) {
+        box(0.75, 1.25, 0.75, M.gateOrange, 0, 0.86, z);
+        box(0.85, 0.1, 0.85, M.washStoneLight, 0, 1.53, z);
+      }
+    }
+
+    // 左右各一支紅白柵欄桿
+    for (const s of [-1, 1]) for (let k = 0; k < 7; k++) {
+      box(0.5, 0.13, 0.1, k % 2 ? M.wallWhite : M.playRed, s * (0.65 + k * 0.5), 1.05, 0.8);
+    }
+
+    // 「羅東國小停車場」藍色看板（左側車種圖示，右側場名與收費）
+    const cv = document.createElement('canvas');
+    cv.width = 512; cv.height = 256;
+    const c = cv.getContext('2d');
+    const font = (px) => { c.font = `900 ${px}px "Microsoft JhengHei", "Noto Sans TC", sans-serif`; };
+    c.fillStyle = '#1f3f7d'; c.fillRect(0, 0, 512, 256);
+    c.strokeStyle = '#ffffff'; c.lineWidth = 6; c.strokeRect(8, 8, 496, 240);
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#3f9fd8'; c.fillRect(22, 22, 130, 130);
+    c.fillStyle = '#ffffff';
+    font(62); c.fillText('P', 60, 64);
+    font(40); c.fillText(vehicle, 88, 122);
+    font(68); c.fillText('羅東國小', 332, 56); c.fillText('停 車 場', 332, 130);
+    if (moto) { font(58); c.fillText('24H', 87, 204); }
+    font(58); c.fillText(moto ? '10 元 / 次' : '收費停車', moto ? 332 : 256, 206);
+    const face = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) });
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.7), face);
+    sign.position.set(7.8, 2.55, 0.62);
+    group.add(sign);
+    box(3.6, 1.9, 0.14, M.metal, 7.8, 2.55, 0.52);
+    for (const x of [6.5, 9.1]) box(0.14, 2.2, 0.14, M.metal, x, 1.1, 0.5);
+  }
+
+  // --- 機車停車格、人行道與入口周邊 ---
+  buildMotoParking() {
+    const M = this.materials;
+    const bodies = [M.playRed, M.playBlue, M.wallWhite, M.scooterBlack, M.silverArt, M.scooterPink, M.scooterBlack];
+    const flat = (w, d, mat, x, y, z) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(x, y, z);
+      this.scene.add(m);
+    };
+
+    // 入口左側（從馬路看進去）地坪：幼兒園遊戲場南邊，再沿西側圍牆往北
+    const area = (pts, mat, y) => {
+      const shape = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)));
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(shape), mat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = y;
+      this.scene.add(m);
+    };
+    area([[-77.6, 50], [-81.6, 39], [-85.3, 11.5], [-77.9, 11.5], [-77.9, 34.7], [-62.3, 34.7], [-62.3, 47], [-70, 50]], M.parkingPave, 0.075);
+
+    const cell = 1.15;
+    let n = 0;
+    // alongX：車格沿 X 軸並排；否則沿 Z 軸並排。front = 車頭朝向（+1 / -1）
+    const row = (alongX, fixed, start, count, front) => {
+      const put = (w, d, p, q) => alongX ? flat(w, d, M.lineWhite, p, 0.1, q) : flat(d, w, M.lineWhite, q, 0.1, p);
+      for (let i = 0; i <= count; i++) put(0.09, 2.3, start + i * cell, fixed);
+      put(count * cell, 0.1, start + count * cell / 2, fixed - front * 1.15);
+      for (let i = 0; i < count; i++, n++) {
+        if (n % 9 === 4) continue; // 留幾個空格
+        const p = start + (i + 0.5) * cell;
+        const heading = (alongX ? (front > 0 ? 0 : Math.PI) : front * Math.PI / 2) + Math.sin(n * 2.3) * 0.07;
+        this.addScooter(alongX ? p : fixed, alongX ? fixed : p, heading,
+          bodies[Math.floor((Math.abs(Math.sin(n * 12.9898 + 1) * 43758.5453) % 1) * bodies.length)]);
+      }
+    };
+    row(true, 36.2, -79.5, 14, -1);
+    row(true, 38.6, -79.5, 14, 1);
+    row(true, 43.7, -78.3, 7, -1);
+    row(false, -81.4, 13, 17, 1);
+    // 入口右側圍牆內：三組背對背，西側起點沿圍牆斜線內縮
+    for (const [z, front] of [[57.6, 1], [60.2, -1], [66, 1], [68.6, -1], [74.4, 1], [77, -1]]) {
+      const west = Math.ceil(-71 + (z - 60) * 6 / 19 + 2.6);
+      row(true, z, west, Math.floor((-54.2 - west) / cell), front);
+    }
+
+    // 圍牆外人行道（兩個入口之間）與草皮
+    area([[-71.6, 61.5], [-78.5, 64], [-77.5, 88.8], [-50.5, 88.8], [-50.5, 86.4], [-54.2, 86.4], [-65.4, 79.4]], M.slate, 0.06);
+    area([[-73.6, 65], [-75.8, 66], [-74.6, 79], [-69.6, 79]], M.grass, 0.075);
+    area([[-69, 81.2], [-72.5, 86], [-58, 86.6]], M.grass, 0.075);
+
+    // 路緣黃色警示桿
+    for (let i = 0; i < 6; i++) {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 1, 8), M.gateOrange);
+      post.position.set(-77.3 + i * 0.08, 0.5, 67 + i * 3.6);
+      this.scene.add(post);
+    }
+    // 彩色輪胎架：機車入口一座、汽車入口兩側各一座
+    this.addTireRack(-74.6, 63);
+    this.addTireRack(-52.4, 88);
+    this.addTireRack(-33.6, 88);
+  }
+
+  addTireRack(x, z) {
+    const M = this.materials;
+    for (const s of [-1, 1]) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.5, 0.12), M.steelBrown);
+      leg.position.set(x + s * 1.1, 0.75, z);
+      this.scene.add(leg);
+    }
+    [M.gateOrange, M.concrete, M.roofWaveGreen, M.playBlue, M.scooterPink].forEach((mat, i) => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.13, 8, 16), mat);
+      ring.rotation.y = Math.PI / 2;
+      ring.position.set(x - 0.7 + i * 0.36, 1.25, z);
+      this.scene.add(ring);
+    });
+  }
+
+  // --- 汽車停車場（IMG_3741）：科學館前一排、對面一排，百齡樓牆邊數格，中間為車道 ---
+  buildCarParking() {
+    const M = this.materials;
+    const paints = [M.wallWhite, M.silverArt, M.scooterBlack, M.wallWhite, M.playBlue, M.scooterBlack, M.playRed, M.silverArt];
+    const line = (w, d, x, z) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), M.lineWhite);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(x, 0.1, z);
+      this.scene.add(m);
+    };
+    let n = 0;
+    // 一排停車格：alongX 為 true 時車格沿 X 軸並排（車頭朝 ±Z），否則沿 Z 軸並排（車頭朝 ±X）
+    const row = (alongX, fixed, start, count, pitch, heading, empty = []) => {
+      for (let i = 0; i <= count; i++) {
+        const p = start + i * pitch;
+        if (alongX) line(0.16, 5, p, fixed); else line(5, 0.16, fixed, p);
+      }
+      for (let i = 0; i < count; i++, n++) {
+        if (empty.includes(i)) continue;
+        const p = start + (i + 0.5) * pitch, tilt = Math.sin(n * 1.9) * 0.03;
+        this.addCar(alongX ? p : fixed, alongX ? fixed : p, heading + tilt, paints[(n * 3) % paints.length]);
+      }
+    };
+    row(false, -35, 63.5, 6, 2.9, -Math.PI / 2, [3]);       // 科學館前，車頭朝車道
+    row(false, -50.4, 55.5, 7, 2.8, Math.PI / 2, [2, 5]);   // 對面一排，背對機車區
+    row(true, 60.2, -42.4, 2, 2.8, 0);                      // 百齡樓南翼牆邊
+    row(true, 48.8, -60.8, 3, 2.8, 0, [1]);                 // 百齡樓北翼牆邊
+
+    // 藍色專用車位（街景中靠機車區的那一格）
+    const blue = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 2.6), M.playBlue);
+    blue.rotation.x = -Math.PI / 2;
+    blue.position.set(-50.4, 0.095, 55.5 + 5.5 * 2.8);
+    this.scene.add(blue);
+
+    // 車道箭頭（朝百齡樓穿堂）
+    line(0.4, 3, -43.2, 70.5);
+    const head = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([
+      new THREE.Vector2(-0.95, 0), new THREE.Vector2(0.95, 0), new THREE.Vector2(0, 1.7)
+    ])), M.lineWhite);
+    head.rotation.x = -Math.PI / 2;
+    head.position.set(-43.2, 0.1, 69);
+    this.scene.add(head);
+  }
+
+  // 一台簡化休旅車（車頭朝自身 +Z）
+  addCar(x, z, heading, paint) {
+    const M = this.materials, car = new THREE.Group();
+    car.position.set(x, 0.08, z);
+    car.rotation.y = heading;
+    const add = (geo, mat, px = 0, py = 0, pz = 0) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(px, py, pz);
+      m.castShadow = true;
+      car.add(m);
+      return m;
+    };
+    // 側面輪廓（長度方向, 高度）往寬度方向拉伸
+    const profile = (pts, width) => {
+      const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a, b))), { depth: width, bevelEnabled: false });
+      g.rotateY(-Math.PI / 2);
+      g.translate(width / 2, 0, 0);
+      return g;
+    };
+    add(profile([[-2.15, 0.36], [2.1, 0.36], [2.16, 0.78], [1.98, 0.96], [0.95, 1.08], [-2.0, 1.1], [-2.18, 0.9]], 1.76), paint);
+    add(profile([[-1.92, 1.08], [1.0, 1.08], [0.34, 1.58], [-1.55, 1.6]], 1.54), M.carGlass);
+    add(new THREE.BoxGeometry(1.5, 0.08, 1.86), paint, 0, 1.62, -0.6);
+    for (const wx of [-0.8, 0.8]) for (const wz of [-1.32, 1.32]) {
+      add(new THREE.CylinderGeometry(0.35, 0.35, 0.24, 14), M.scooterBlack, wx, 0.35, wz).rotation.z = Math.PI / 2;
+      add(new THREE.CylinderGeometry(0.19, 0.19, 0.27, 10), M.silverArt, wx, 0.35, wz).rotation.z = Math.PI / 2;
+    }
+    for (const s of [-1, 1]) {
+      add(new THREE.BoxGeometry(0.42, 0.16, 0.08), M.wallWhite, s * 0.6, 0.8, 2.12);   // 頭燈
+      add(new THREE.BoxGeometry(0.34, 0.18, 0.08), M.playRed, s * 0.66, 0.88, -2.16);  // 尾燈
+      add(new THREE.BoxGeometry(0.16, 0.14, 0.2), paint, s * 0.96, 1.12, 0.62);        // 後視鏡
+    }
+    add(new THREE.BoxGeometry(0.9, 0.18, 0.06), M.scooterBlack, 0, 0.6, 2.14);         // 水箱罩
+    this.scene.add(car);
+  }
+
+  // 一台簡化機車（車頭朝自身 +Z）
+  addScooter(x, z, heading, bodyMat) {
+    const bike = new THREE.Group();
+    bike.position.set(x, 0.1, z);
+    bike.rotation.y = heading;
+    const add = (geo, mat, px, py, pz, rx = 0) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(px, py, pz);
+      m.rotation.x = rx;
+      m.castShadow = true;
+      bike.add(m);
+      return m;
+    };
+    const dark = this.materials.scooterBlack;
+    for (const wz of [-0.68, 0.72]) add(new THREE.CylinderGeometry(0.27, 0.27, 0.15, 12), dark, 0, 0.27, wz).rotation.z = Math.PI / 2;
+    add(new THREE.BoxGeometry(0.34, 0.12, 0.7), bodyMat, 0, 0.36, 0.12);           // 踏板
+    add(new THREE.BoxGeometry(0.4, 0.4, 0.85), bodyMat, 0, 0.62, -0.5);            // 車身
+    add(new THREE.BoxGeometry(0.36, 0.12, 0.82), dark, 0, 0.88, -0.42);            // 坐墊
+    add(new THREE.BoxGeometry(0.46, 0.72, 0.13), bodyMat, 0, 0.72, 0.52, -0.22);   // 前擋板
+    add(new THREE.BoxGeometry(0.3, 0.2, 0.24), bodyMat, 0, 1.1, 0.46);             // 車頭
+    add(new THREE.BoxGeometry(0.72, 0.06, 0.06), dark, 0, 1.17, 0.36);             // 把手
+    this.scene.add(bike);
   }
 
   // --- 超醒目、大體積 3D 動物雕塑產生器 ---
@@ -2952,7 +3187,7 @@ export class CampusBuilder {
       treePositions.push({ x: 26, z, scale: 1.25 + (z % 2) * 0.1 });
     }
 
-    // 2. 操場東緣開羅街圍籬林蔭
+    // 2. 操場東緣南昌街圍籬林蔭
     for (let z = 0; z <= 70; z += 14) {
       treePositions.push({ x: 80, z, scale: 1.15 });
     }
@@ -2988,6 +3223,8 @@ export class CampusBuilder {
     for (let x of [-48, -38, -17, 2]) {
       treePositions.push({ x, z: 82, scale: 1.1 });
     }
+    // 6b. 機車停車場外人行道的行道樹（依街景照）
+    treePositions.push({ x: -73.4, z: 73.5, scale: 0.85 }, { x: -68.6, z: 84.4, scale: 0.85 }, { x: -62, z: 85.4, scale: 0.8 });
 
     // 校門、遮雨走廊與圍牆淨空防護（嚴格禁止長樹與穿透結構）
     const gates = BUILDINGS.filter(b => b.category === "gate");
