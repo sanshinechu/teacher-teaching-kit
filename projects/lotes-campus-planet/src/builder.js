@@ -1002,26 +1002,33 @@ export class CampusBuilder {
         archCanopy.rotation.x = -0.1;
         group.add(archCanopy);
 
-        // 雨棚正下方與正前方同大小之「汽車接送區」鋪面（寬度與深度皆與雨棚完全一致）
+        // 雨棚正下方石磚步道
         const canopyFloor = new THREE.Mesh(new THREE.PlaneGeometry(canopyLen, 4.4), this.materials.pave);
         canopyFloor.rotation.x = -Math.PI / 2;
         canopyFloor.position.set(1.5, 0.085, -b.d / 2 - 2.4);
         canopyFloor.receiveShadow = true;
         group.add(canopyFloor);
 
-        const dropOffLane = new THREE.Mesh(new THREE.PlaneGeometry(canopyLen, 4.4), this.materials.parkingPave);
-        dropOffLane.rotation.x = -Math.PI / 2;
-        dropOffLane.position.set(1.5, 0.085, -b.d / 2 - 6.8);
+        // 雨棚正前方同大小之「白兔汽車接送區」獨立群組（userData.id = 'gate_rabbit'，點選即可亮起發光！）
+        const rabbitMeta = BUILDINGS.find(item => item.id === 'gate_rabbit') || { id: 'gate_rabbit', name: '白兔汽車接送區' };
+        const dropOffGroup = new THREE.Group();
+        dropOffGroup.userData = { id: 'gate_rabbit', name: rabbitMeta.name };
+
+        const dropOffLane = new THREE.Mesh(new THREE.BoxGeometry(canopyLen, 0.14, 4.4), this.materials.parkingPave);
+        dropOffLane.position.set(1.5, 0.07, -b.d / 2 - 6.8);
         dropOffLane.receiveShadow = true;
-        group.add(dropOffLane);
+        dropOffLane.userData = { ...rabbitMeta };
+        dropOffGroup.add(dropOffLane);
+        this.interactiveObjects.push(dropOffLane);
 
         // 汽車接送區前後白色邊線
         for (let oz of [-2.05, 2.05]) {
           const line = new THREE.Mesh(new THREE.PlaneGeometry(canopyLen - 0.4, 0.16), this.materials.lineWhite);
           line.rotation.x = -Math.PI / 2;
-          line.position.set(1.5, 0.095, -b.d / 2 - 6.8 + oz);
-          group.add(line);
+          line.position.set(1.5, 0.15, -b.d / 2 - 6.8 + oz);
+          dropOffGroup.add(line);
         }
+        group.add(dropOffGroup);
 
         for (let cx = -canopyLen / 2; cx <= canopyLen / 2; cx += 4.5) {
           const cPost = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.2, 8), this.materials.metal);
