@@ -1036,7 +1036,7 @@ export class CampusBuilder {
           group.add(cPost);
         }
 
-        // 入口側卵石花台＋「羅東船仔頭」大石碑（移至紅磚陽台正前方，與孔雀門圍牆留出安全間距不碰觸）
+        // 入口側卵石花台＋「阿束社 船仔頭」大石碑（右行直書阿束社、左行直書船仔頭，朱紅字樣對齊實景照片）
         const planter = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.1, 0.75, 12), this.materials.washStone);
         planter.position.set(-b.w / 2 + 1.2, 0.38, -b.d / 2 - 3.4);
         group.add(planter);
@@ -1045,6 +1045,31 @@ export class CampusBuilder {
         stone.position.set(-b.w / 2 + 1.2, 1.35, -b.d / 2 - 3.4);
         stone.castShadow = true;
         group.add(stone);
+
+        // 石碑正面朱紅刻字「阿束社／船仔頭」（透明去背）
+        const stCv = document.createElement('canvas');
+        stCv.width = 256; stCv.height = 320;
+        const stCtx = stCv.getContext('2d');
+        stCtx.clearRect(0, 0, 256, 320);
+        stCtx.font = '900 66px "LXGW WenKai TC", "Microsoft JhengHei", serif';
+        stCtx.textAlign = 'center';
+        stCtx.textBaseline = 'middle';
+        stCtx.lineWidth = 4;
+        stCtx.strokeStyle = '#3b0a0a';
+        stCtx.fillStyle = '#dc2626';
+        ['阿', '束', '社'].forEach((ch, i) => {
+          stCtx.strokeText(ch, 168, 72 + i * 86);
+          stCtx.fillText(ch, 168, 72 + i * 86);
+        });
+        ['船', '仔', '頭'].forEach((ch, i) => {
+          stCtx.strokeText(ch, 88, 96 + i * 86);
+          stCtx.fillText(ch, 88, 96 + i * 86);
+        });
+        const stMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(stCv), transparent: true, alphaTest: 0.15 });
+        const stLabel = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.75), stMat);
+        stLabel.position.set(-b.w / 2 + 1.2, 1.45, -b.d / 2 - 4.22);
+        stLabel.rotation.y = Math.PI; // 朝向清潭路 (-Z) 正向可讀
+        group.add(stLabel);
 
         // 屋頂淺色圓弧骨架棚＋對稱太陽能光電板
         const roofCenterGroup = new THREE.Group();

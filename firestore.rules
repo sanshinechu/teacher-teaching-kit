@@ -24,6 +24,7 @@ service cloud.firestore {
         'music',
         'typing',
         'classstatus',
+        'campus3d',
         'timer',
         'quotes',
         'mood'
