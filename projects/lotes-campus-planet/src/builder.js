@@ -1856,25 +1856,57 @@ export class CampusBuilder {
         pSign.position.set(-g.w / 2 - 0.6, 2.6, 1.0);
         gateGroup.add(pSign);
       } else if (g.id === 'gate_rabbit') {
-        // 🚗 清潭路涵育樓前開放式汽車車道（無門、無柵欄、無額外立牌，僅乾淨汽車車道）
+        // 🚗 清潭路涵育樓前開放式汽車車道＋整排圓柱車阻石墩＋黃色網狀線與復古路燈（100% 還原涵育樓全景實景）
         const carLane = new THREE.Mesh(new THREE.PlaneGeometry(34.0, 9.0), this.materials.parkingPave);
         carLane.rotation.x = -Math.PI / 2;
-        carLane.position.set(-4.0, 0.082, -1.0);
+        carLane.position.set(-4.0, 0.082, 1.0);
         carLane.receiveShadow = true;
         gateGroup.add(carLane);
 
-        // 路面白色車道邊線與分隔虛線
-        for (let lz of [-3.6, 3.6]) {
-          const edgeLine = new THREE.Mesh(new THREE.PlaneGeometry(33.0, 0.18), this.materials.lineWhite);
-          edgeLine.rotation.x = -Math.PI / 2;
-          edgeLine.position.set(-4.0, 0.09, -1.0 + lz);
-          gateGroup.add(edgeLine);
+        // 路面白色邊線與黃色禁停網狀線（前景實景特徵）
+        const yellowMat = new THREE.MeshBasicMaterial({ color: '#eab308' });
+        const boxW = 14.0, boxD = 4.2, boxX = -6.0, boxZ = 2.6;
+        for (let bz of [-boxD / 2, boxD / 2]) {
+          const hLine = new THREE.Mesh(new THREE.PlaneGeometry(boxW, 0.16), yellowMat);
+          hLine.rotation.x = -Math.PI / 2;
+          hLine.position.set(boxX, 0.092, boxZ + bz);
+          gateGroup.add(hLine);
         }
-        for (let lx = -16; lx <= 8; lx += 5.5) {
-          const dash = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.16), this.materials.lineWhite);
-          dash.rotation.x = -Math.PI / 2;
-          dash.position.set(lx, 0.09, -1.0);
-          gateGroup.add(dash);
+        for (let bx = -boxW / 2 + 1.5; bx <= boxW / 2 - 1.5; bx += 2.6) {
+          const diag = new THREE.Mesh(new THREE.PlaneGeometry(0.14, boxD * 1.2), yellowMat);
+          diag.rotation.x = -Math.PI / 2;
+          diag.rotation.z = 0.52;
+          diag.position.set(boxX + bx, 0.092, boxZ);
+          gateGroup.add(diag);
+        }
+
+        // 涵育樓前開放石磚廣場（無圍牆無柵欄，以一整排低矮洗石子圓柱車阻石墩分隔車道）
+        const plazaPad = new THREE.Mesh(new THREE.PlaneGeometry(30.0, 8.0), this.materials.pave);
+        plazaPad.rotation.x = -Math.PI / 2;
+        plazaPad.position.set(-4.0, 0.085, -6.5);
+        plazaPad.receiveShadow = true;
+        gateGroup.add(plazaPad);
+
+        // 整排低矮圓柱形車阻石墩（14 顆，對齊實景前景一排圓石墩）
+        for (let bx = -17.5; bx <= 8.5; bx += 2.0) {
+          const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.62, 12), this.materials.washStone);
+          bollard.position.set(bx, 0.31, -2.8);
+          bollard.castShadow = true;
+          gateGroup.add(bollard);
+
+          const groove = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.08, 12), this.materials.stripeDark);
+          groove.position.set(bx, 0.44, -2.8);
+          gateGroup.add(groove);
+        }
+
+        // 廣場邊兩盞復古黑色高路燈
+        for (let lx of [-13.0, 2.5]) {
+          const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 4.8, 8), this.materials.stripeDark);
+          lampPole.position.set(lx, 2.4, -3.4);
+          gateGroup.add(lampPole);
+          const lampHead = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.18, 0.48, 6), this.materials.goldText);
+          lampHead.position.set(lx, 4.95, -3.4);
+          gateGroup.add(lampHead);
         }
       } else if (g.id === 'gate_peacock') {
         // 🦚 孔雀門（實景圖 1：3 連拱藍頂＋紅黃鋼構架＋左右 2 座銀白雙開矮鐵門＋中央佈告欄＋前方綠底斑馬線與三角錐）
