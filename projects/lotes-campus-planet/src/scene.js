@@ -133,6 +133,11 @@ export class CampusScene {
       playYellow: createToon('#f5b82e'),      // 遊具亮黃
       playRed: createToon('#e0483e'),         // 遊具亮紅
       playBlue: createToon('#2c82d6'),        // 遊具亮藍
+      plazaPink: createToon('#e29b8f'),       // 迎賓大道＆彩繪廣場粉橘紅鋪面
+      plazaBlue: createToon('#9ec8d4'),       // 彩繪廣場粉藍弧形鋪面
+      plazaCream: createToon('#ece5d8'),      // 彩繪廣場米白鋪面
+      carportPost: createToon('#d68f38'),     // 光電停車棚暖黃色立柱
+      awningYellow: createToon('#e6a825'),    // 校友館側黃色遮雨棚
 
       wallGray: createToon('#9aa4b0'),
       wallCream: createToon('#d4cab8'),
