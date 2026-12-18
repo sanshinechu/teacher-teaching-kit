@@ -1900,27 +1900,40 @@ export class CampusBuilder {
           gateGroup.add(midPier);
         }
 
-        // 2. 輕盈藍白弧形鋼構接送遮雨棚＋紅／黃色立柱桁架（實景圖 2/3）
-        const roofSpan = isRabbit ? 10.6 : 7.6;
-        const archRoof = new THREE.Mesh(
-          new THREE.CylinderGeometry(2.5, 2.5, roofSpan, 16, 1, false, 0, Math.PI),
-          this.materials.playBlue
-        );
-        archRoof.rotation.z = Math.PI / 2;
-        archRoof.scale.set(1, 0.32, 1);
-        archRoof.position.set(0, 3.35, 0.8);
+        // 2. 水平橫跨的長排藍白弧形鋼構接送遮雨棚＋紅／黃色斜撐立柱（ExtrudeGeometry 確保拱頂朝上不立起，對齊實景圖 2/3）
+        const roofSpan = isRabbit ? 13.0 : 12.0;
+        const archHalfW = 2.6;
+        const archShape = new THREE.Shape();
+        archShape.moveTo(-archHalfW, 0);
+        archShape.quadraticCurveTo(0, 1.05, archHalfW, 0);
+        archShape.lineTo(archHalfW, -0.18);
+        archShape.quadraticCurveTo(0, 0.87, -archHalfW, -0.18);
+        archShape.closePath();
+
+        const archGeo = new THREE.ExtrudeGeometry(archShape, { depth: roofSpan, bevelEnabled: false });
+        archGeo.rotateY(Math.PI / 2); // 讓長軸沿 X 軸橫向延伸、弧頂朝 +Y 蓋在頭頂
+        archGeo.translate(-roofSpan / 2, 0, 0);
+        const archRoof = new THREE.Mesh(archGeo, this.materials.playBlue);
+        archRoof.position.set(0, 3.45, 0.6);
         archRoof.castShadow = true;
         gateGroup.add(archRoof);
 
-        const trussMat = isRabbit ? this.materials.wallWhite : this.materials.playRed;
-        const postXs = isRabbit ? [-4.6, 0, 4.6] : [-3.2, 3.2];
-        postXs.forEach(px => {
-          for (let pz of [-0.9, 2.2]) {
-            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.4, 8), trussMat);
-            col.position.set(px, 1.7, pz);
+        // 棚下淺藍／白色骨架橫樑與紅黃交錯斜撐立柱（實景圖 2 孔雀門紅黃架、白兔門白架）
+        const postXs = [-roofSpan * 0.42, -roofSpan * 0.14, roofSpan * 0.14, roofSpan * 0.42];
+        postXs.forEach((px, idx) => {
+          const colMat = isRabbit
+            ? this.materials.wallWhite
+            : (idx % 2 === 0 ? this.materials.playRed : this.materials.playYellow);
+          for (let pz of [-1.4, 2.4]) {
+            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 3.5, 8), colMat);
+            col.position.set(px, 1.75, pz);
             col.castShadow = true;
             gateGroup.add(col);
           }
+          // 橫向拱下支撐樑
+          const cross = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 4.0), colMat);
+          cross.position.set(px, 3.35, 0.5);
+          gateGroup.add(cross);
         });
 
         // 3. 接送區動物標誌牌（白兔汽車接送區／孔雀機車接送區，雙面可讀）
@@ -1935,7 +1948,7 @@ export class CampusBuilder {
         const miniAnimal = this.createAnimalSculpture(g.id);
         if (miniAnimal) {
           miniAnimal.scale.set(0.38, 0.38, 0.38);
-          miniAnimal.position.set(0, 4.1, 0.8);
+          miniAnimal.position.set(0, 4.5, 0.6);
           gateGroup.add(miniAnimal);
         }
       } else {
