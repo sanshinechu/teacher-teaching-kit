@@ -312,18 +312,18 @@ export const BUILDINGS = [
   },
   {
     id: "gate_market",
-    name: "開元市場側門",
+    name: "西南停車場出入口（開元市場側）",
     category: "gate",
-    categoryName: "特色校門",
+    categoryName: "停車場出入口",
     x: -75,
     z: 55,
     y: 0,
-    w: 8,
+    w: 9,
     d: 3,
-    h: 4.0,
+    h: 2.2,
     rotationY: -1.00,
-    description: "鄰近開元市場與民族路南側生活圈，方便周邊學童與家長穿梭接送。",
-    tags: ["開元市場側門", "民族路南端"]
+    description: "鄰近開元市場與民族路南側之教職員停車場出入口，設有開闊柏油車道與電動起落柵欄，直通百齡樓西南側停車場與科學館前廣場。",
+    tags: ["停車場出入口", "開元市場側", "教職員停車場"]
   },
   {
     id: "gate_peacock",
