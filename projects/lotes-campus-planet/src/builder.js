@@ -524,7 +524,7 @@ export class CampusBuilder {
   // --- 核心校舍群立體造型（依 1151218 實景 24 張照片精準還原立面細節） ---
   buildBuildings() {
     BUILDINGS.forEach(b => {
-      if (b.category === "gate" || b.id === "track_field" || b.id === "courtyard" || b.id === "circular_pavilion" || b.id.startsWith("parking")) return;
+      if (b.category === "gate" || b.id === "track_field" || b.id === "courtyard" || b.id === "circular_pavilion" || b.id === "atayal_house" || b.id.startsWith("parking")) return;
 
       const group = new THREE.Group();
       group.userData = { id: b.id, name: b.name };
@@ -2602,26 +2602,110 @@ export class CampusBuilder {
     }
     this.scene.add(westPlay);
 
-    // 3. 中庭原民風竹木屋（涵育樓南側／風雨操場北側林蔭中，對應 IMG_3751）
+    // 3. 泰雅族傳統「家屋」（依學校實景照重製：橫放堆疊積木式原木厚牆＋圓木立柱人字樑＋平緩竹條雙斜屋頂＋屋前儲放竹竿與翠綠竹叢）
+    const houseMeta = BUILDINGS.find(item => item.id === 'atayal_house') || { id: 'atayal_house', name: '家屋' };
     const cabin = new THREE.Group();
+    cabin.userData = { id: 'atayal_house', name: houseMeta.name };
     cabin.position.set(-22, 0, -35);
 
-    const cabinBody = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.6, 4.8), this.materials.woodLog);
-    cabinBody.position.y = 1.3;
-    cabinBody.castShadow = true;
-    cabin.add(cabinBody);
+    const logDarkMat = new THREE.MeshToonMaterial({ color: '#5c3c24' });
+    const logMidMat = new THREE.MeshToonMaterial({ color: '#7a5233' });
+    const bambooDryMat = new THREE.MeshToonMaterial({ color: '#9c7a4c' });
 
-    for (let s of [-1, 1]) {
-      const cRoof = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.25, 3.2), this.materials.woodLog);
-      cRoof.position.set(0, 3.05, s * 1.35);
-      cRoof.rotation.x = s * 0.34;
-      cRoof.castShadow = true;
-      cabin.add(cRoof);
+    const hw = 7.0, hd = 5.0, hh = 2.4;
+
+    // 內核暗影量體（確保縫隙不透光＋點選互動主體）
+    const coreWall = new THREE.Mesh(new THREE.BoxGeometry(hw - 0.3, hh, hd - 0.3), logDarkMat);
+    coreWall.position.y = hh / 2;
+    coreWall.castShadow = true;
+    coreWall.receiveShadow = true;
+    coreWall.userData = { ...houseMeta };
+    cabin.add(coreWall);
+    this.interactiveObjects.push(coreWall);
+
+    // 四面橫放堆疊「積木式圓木厚牆」（6 層圓木條）
+    for (let ly = 0.25; ly <= hh - 0.15; ly += 0.42) {
+      for (let side of [-1, 1]) {
+        const fLog = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, hw + 0.1, 8), logMidMat);
+        fLog.rotation.z = Math.PI / 2;
+        fLog.position.set(0, ly, side * (hd / 2 - 0.1));
+        cabin.add(fLog);
+
+        const sLog = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, hd + 0.1, 8), logDarkMat);
+        sLog.rotation.x = Math.PI / 2;
+        sLog.position.set(side * (hw / 2 - 0.1), ly, 0);
+        cabin.add(sLog);
+      }
     }
 
-    const bambooFence = new THREE.Mesh(new THREE.BoxGeometry(6.2, 1.4, 0.25), this.materials.bamboo);
-    bambooFence.position.set(0, 0.7, 2.7);
-    cabin.add(bambooFence);
+    // 6 根粗壯直立原木角柱與中柱
+    for (let px of [-hw / 2, 0, hw / 2]) {
+      for (let pz of [-hd / 2, hd / 2]) {
+        const colH = (px === 0) ? hh + 0.95 : hh + 0.2;
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, colH, 8), logDarkMat);
+        post.position.set(px, colH / 2, pz);
+        post.castShadow = true;
+        cabin.add(post);
+      }
+    }
+
+    // 前後山牆斜向人字原木大樑（實景照最醒目的屋架特徵）
+    const ridgeY = hh + 1.05;
+    const roofHalfW = hw / 2 + 0.55;
+    const slopeLen = Math.hypot(roofHalfW, ridgeY - hh);
+    const slopeAng = Math.atan2(ridgeY - hh, roofHalfW);
+
+    for (let side of [-1, 1]) {
+      // 平緩雙斜坡深褐木竹屋頂（沿 X 左右雙坡，對應實景正面看到的人字山牆！）
+      const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(slopeLen, 0.16, hd + 1.1), logDarkMat);
+      roofSlab.position.set(side * (roofHalfW / 2), hh + (ridgeY - hh) / 2 + 0.12, 0);
+      roofSlab.rotation.z = -side * slopeAng;
+      roofSlab.castShadow = true;
+      cabin.add(roofSlab);
+
+      // 屋頂上整齊等距排列的圓竹壓條（每 0.75m 一條）
+      for (let rz = -hd / 2 - 0.4; rz <= hd / 2 + 0.4; rz += 0.75) {
+        const bambooRib = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, slopeLen + 0.25, 6), bambooDryMat);
+        bambooRib.rotation.z = Math.PI / 2 - side * slopeAng;
+        bambooRib.position.set(side * (roofHalfW / 2), hh + (ridgeY - hh) / 2 + 0.24, rz);
+        cabin.add(bambooRib);
+      }
+
+      // 前後簷人字斜向粗原木樑
+      for (let pz of [-hd / 2 - 0.05, hd / 2 + 0.05]) {
+        const rBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, slopeLen, 6), logMidMat);
+        rBeam.rotation.z = Math.PI / 2 - side * slopeAng;
+        rBeam.position.set(side * (roofHalfW / 2), hh + (ridgeY - hh) / 2 - 0.02, pz);
+        cabin.add(rBeam);
+      }
+    }
+
+    // 屋脊交叉原木壓樑
+    const ridgeLog = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, hd + 1.3, 8), logDarkMat);
+    ridgeLog.rotation.x = Math.PI / 2;
+    ridgeLog.position.set(0, ridgeY + 0.16, 0);
+    cabin.add(ridgeLog);
+
+    // 屋前下方橫放堆疊的長竹竿儲料堆（實景照前景特徵）
+    for (let bi = 0; bi < 3; bi++) {
+      const stackLog = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, hw + 0.6, 8), bambooDryMat);
+      stackLog.rotation.z = Math.PI / 2;
+      stackLog.position.set(0, 0.18 + bi * 0.22, hd / 2 + 0.55 - bi * 0.12);
+      cabin.add(stackLog);
+    }
+
+    // 屋前翠綠細竹叢植栽（實景照前景竹叢）
+    for (let bx = -2.4; bx <= 2.4; bx += 0.6) {
+      const stalkH = 1.65 + (Math.abs(bx) % 0.7) * 0.5;
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, stalkH, 5), this.materials.bamboo);
+      stalk.position.set(bx, stalkH / 2, hd / 2 + 0.95);
+      cabin.add(stalk);
+
+      const leafCluster = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45, 0), this.materials.treeLight);
+      leafCluster.position.set(bx, stalkH * 0.85, hd / 2 + 0.95);
+      cabin.add(leafCluster);
+    }
+
     this.scene.add(cabin);
 
     // 4. 百齡樓前庭銀色流線型不鏽鋼公共藝術雕塑與石碑（對應 IMG_3750）
