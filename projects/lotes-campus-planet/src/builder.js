@@ -1893,14 +1893,14 @@ export class CampusBuilder {
         lintel.castShadow = true;
         gateGroup.add(lintel);
 
-        // 正反兩面貼上「羅東國民小學 Lo-Tung Elementary School」透明去背文字招牌（字距清晰不重疊）
+        // 正反兩面貼上「羅東國民小學 Lo-Tung Elementary School」透明去背文字招牌（略往上提、字距清晰不重疊）
         const minzuSignMat = new THREE.MeshBasicMaterial({ map: this.createGateSignTexture('minzu'), transparent: true, alphaTest: 0.15 });
         const frontPlate = new THREE.Mesh(new THREE.PlaneGeometry(14.8, 1.7), minzuSignMat);
-        frontPlate.position.set(0, 5.28, 0.8);
+        frontPlate.position.set(0, 5.45, 0.8);
         gateGroup.add(frontPlate);
 
         const backPlate = new THREE.Mesh(new THREE.PlaneGeometry(14.8, 1.7), minzuSignMat);
-        backPlate.position.set(0, 5.28, -0.8);
+        backPlate.position.set(0, 5.45, -0.8);
         backPlate.rotation.y = Math.PI;
         gateGroup.add(backPlate);
 

@@ -126,7 +126,7 @@ export class CampusScene {
       bamboo: createToon('#8ea858'),          // 竹牆植栽
       goldText: createToon('#f0c43c'),        // 金色校名／樓名牌意象
       canopyGlass: new THREE.MeshToonMaterial({ color: '#d8e8f2', transparent: true, opacity: 0.72 }),
-      silverArt: new THREE.MeshStandardMaterial({ color: '#dde4ec', roughness: 0.2, metalness: 0.85 }),
+      silverArt: createToon('#dfe6ee'),       // 亮銀不鏽鋼（避免無 envMap 時高 metalness 發黑）
       palmTrunk: createToon('#8a7b69'),       // 大王椰子樹幹
       palmLeaf: createToon('#2b783c'),        // 大王椰子葉
       fenceDark: createToon('#2a3036'),       // 深鐵灰鑄鐵欄杆
