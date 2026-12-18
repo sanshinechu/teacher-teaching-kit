@@ -1395,14 +1395,8 @@ export class CampusBuilder {
     const ctx = cv.getContext('2d');
 
     if (mode === 'minzu') {
-      // 民族路舊校門（實景 IMG_3735）：淺灰洗石子門楣＋金色「羅 東 國 民 小 學」與右側英文
-      ctx.fillStyle = '#c8ced5';
-      ctx.fillRect(0, 0, W, H);
-      // 細微洗石子點紋
-      ctx.fillStyle = 'rgba(80, 90, 100, 0.08)';
-      for (let i = 0; i < 400; i++) {
-        ctx.fillRect((i * 73) % W, (i * 41) % H, 3, 3);
-      }
+      // 民族路舊校門：透明去背＋金色「羅 東 國 民 小 學」與右側英文
+      ctx.clearRect(0, 0, W, H);
 
       // 金色立體字樣（帶深棕投影）
       ctx.font = 'bold 74px "LXGW WenKai TC", "Microsoft JhengHei", serif';
@@ -1422,9 +1416,8 @@ export class CampusBuilder {
       ctx.fillText('Lo-Tung', W * 0.86, H * 0.38);
       ctx.fillText('Elementary School', W * 0.86, H * 0.68);
     } else if (mode === 'new_beam') {
-      // 清潭路新大門橫樑：溫潤淺暖灰底＋繽紛童趣「羅東囝仔的學習樂園」＋英文校名
-      ctx.fillStyle = '#dfd8d0';
-      ctx.fillRect(0, 0, W, H);
+      // 清潭路新大門橫樑：完全透明去背＋繽紛童趣「羅東囝仔的學習樂園」＋英文校名
+      ctx.clearRect(0, 0, W, H);
 
       const chars = ['羅', '東', '囝', '仔', '的', '學', '習', '樂', '園'];
       const colors = ['#78b7e6', '#f28b9c', '#f5c74c', '#7bc47f', '#c993d6', '#f29cb8', '#f5b358', '#8cc96b', '#73c2a8'];
@@ -1511,8 +1504,8 @@ export class CampusBuilder {
         lintel.castShadow = true;
         gateGroup.add(lintel);
 
-        // 正反兩面貼上「羅東國民小學 Lo-Tung Elementary School」清晰文字招牌（皆正向可讀）
-        const minzuSignMat = new THREE.MeshBasicMaterial({ map: this.createGateSignTexture('minzu') });
+        // 正反兩面貼上「羅東國民小學 Lo-Tung Elementary School」透明去背文字招牌
+        const minzuSignMat = new THREE.MeshBasicMaterial({ map: this.createGateSignTexture('minzu'), transparent: true, alphaTest: 0.15 });
         const frontPlate = new THREE.Mesh(new THREE.PlaneGeometry(14.6, 1.7), minzuSignMat);
         frontPlate.position.set(0, 5.25, 0.68);
         gateGroup.add(frontPlate);
@@ -1561,18 +1554,18 @@ export class CampusBuilder {
         topLip.position.set(0.3, 4.45, 0);
         gateGroup.add(topLip);
 
-        // 2. 橫樑彩色字「羅東囝仔的學習樂園 / Yilan County Luodong Elementary School」（正反兩面皆正向可讀）
+        // 2. 橫樑透明去背彩色字「羅東囝仔的學習樂園 / Yilan County Luodong Elementary School」（正反兩面皆正向可讀）
         const beamTex = this.createGateSignTexture('new_beam');
-        const beamMat = new THREE.MeshBasicMaterial({ map: beamTex });
+        const beamMat = new THREE.MeshBasicMaterial({ map: beamTex, transparent: true, alphaTest: 0.15 });
         const beamSlope = -0.092; // 順著左高右低斜頂角度
 
-        const beamFront = new THREE.Mesh(new THREE.PlaneGeometry(11.8, 1.85), beamMat);
-        beamFront.position.set(0.8, 5.55, 1.04);
+        const beamFront = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 1.75), beamMat);
+        beamFront.position.set(0.8, 5.62, 1.04);
         beamFront.rotation.z = beamSlope;
         gateGroup.add(beamFront);
 
-        const beamBack = new THREE.Mesh(new THREE.PlaneGeometry(11.8, 1.85), beamMat);
-        beamBack.position.set(0.8, 5.55, -1.04);
+        const beamBack = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 1.75), beamMat);
+        beamBack.position.set(0.8, 5.62, -1.04);
         beamBack.rotation.y = Math.PI;
         beamBack.rotation.z = -beamSlope;
         gateGroup.add(beamBack);
