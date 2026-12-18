@@ -1631,6 +1631,68 @@ export class CampusBuilder {
           cone.position.set(cx, 0.36, 0.45);
           gateGroup.add(cone);
         }
+      } else if (g.id === 'gate_market') {
+        // 🅿️ 西南停車場出入口（實景：無高大牌樓，開闊柏油車道＋低矮端柱＋電動起落柵欄＋P 停車標誌）
+        const driveway = new THREE.Mesh(new THREE.PlaneGeometry(g.w + 1.5, 9.5), this.materials.parkingPave);
+        driveway.rotation.x = -Math.PI / 2;
+        driveway.position.set(0, 0.085, 0);
+        driveway.receiveShadow = true;
+        gateGroup.add(driveway);
+
+        // 路面白色進出方向標線
+        const laneLine = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 6.5), this.materials.lineWhite);
+        laneLine.rotation.x = -Math.PI / 2;
+        laneLine.position.set(0, 0.095, 0);
+        gateGroup.add(laneLine);
+
+        // 兩側低矮洗石子圍牆端柱（與圍牆等高，無上方橫樑）
+        for (let s of [-g.w / 2 - 0.6, g.w / 2 + 0.6]) {
+          const endPost = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.2, 1.1), this.materials.washStone);
+          endPost.position.set(s, 1.1, 0);
+          endPost.castShadow = true;
+          gateGroup.add(endPost);
+
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.25, 1.3), this.materials.washStoneLight);
+          cap.position.set(s, 2.25, 0);
+          gateGroup.add(cap);
+        }
+
+        // 右側黃色電動柵欄機箱＋紅白條紋起落桿
+        const ctrlBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.25, 0.55), this.materials.playYellow);
+        ctrlBox.position.set(g.w / 2 - 0.6, 0.62, 0);
+        ctrlBox.castShadow = true;
+        gateGroup.add(ctrlBox);
+
+        const armLen = 4.2;
+        for (let k = 0; k < 6; k++) {
+          const segMat = (k % 2 === 0) ? this.materials.playRed : this.materials.wallWhite;
+          const seg = new THREE.Mesh(new THREE.BoxGeometry(armLen / 6, 0.14, 0.1), segMat);
+          seg.position.set(g.w / 2 - 0.9 - (k + 0.5) * (armLen / 6), 0.95, 0);
+          gateGroup.add(seg);
+        }
+
+        // 左側藍色「P」停車場立牌
+        const signPole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 8), this.materials.metal);
+        signPole.position.set(-g.w / 2 + 0.5, 1.3, 0.4);
+        gateGroup.add(signPole);
+
+        const pCv = document.createElement('canvas');
+        pCv.width = 128; pCv.height = 128;
+        const pCtx = pCv.getContext('2d');
+        pCtx.fillStyle = '#1d5ea8';
+        pCtx.fillRect(0, 0, 128, 128);
+        pCtx.strokeStyle = '#ffffff';
+        pCtx.lineWidth = 8;
+        pCtx.strokeRect(8, 8, 112, 112);
+        pCtx.fillStyle = '#ffffff';
+        pCtx.font = 'bold 82px Arial, sans-serif';
+        pCtx.textAlign = 'center';
+        pCtx.textBaseline = 'middle';
+        pCtx.fillText('P', 64, 68);
+        const pTex = new THREE.CanvasTexture(pCv);
+        const pSign = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 0.12), new THREE.MeshBasicMaterial({ map: pTex }));
+        pSign.position.set(-g.w / 2 + 0.5, 2.6, 0.4);
+        gateGroup.add(pSign);
       } else {
         // 兩側柱體與橫樑＋可愛 3D 動物雕塑
         for (let s of [-g.w / 2, g.w / 2]) {
