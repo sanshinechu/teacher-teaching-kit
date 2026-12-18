@@ -1,8 +1,8 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261218p23';
-import { NO_OUTLINE } from './toon_post.js?v=20261218p23';
-import { polishScene, createPalmFrond } from './polish.js?v=20261218p23';
+import { BUILDINGS } from '../data/buildings.js?v=20261218p24';
+import { NO_OUTLINE } from './toon_post.js?v=20261218p24';
+import { polishScene, createPalmFrond } from './polish.js?v=20261218p24';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -161,7 +161,7 @@ export class CampusBuilder {
     welcomeGroup.add(plazaCenter);
     this.scene.add(welcomeGroup);
 
-    // 4. 西南教職員停車場（擴充涵蓋百齡樓前方至科學館前整片西南角；Shape +Y 經 rotation.x=-PI/2 對應世界 -Z，故取負值）
+    // 4. 羅東國小停車場（擴充涵蓋百齡樓前方至科學館前整片西南角；Shape +Y 經 rotation.x=-PI/2 對應世界 -Z，故取負值）
     const swParkShape = new THREE.Shape();
     swParkShape.moveTo(-68, -42);
     swParkShape.lineTo(-42, -42);
@@ -2203,7 +2203,7 @@ export class CampusBuilder {
         // 🅿️ 汽車停車場出入口（南昌街側，科學館西邊；實景：開闊雙車道柏油路無縫銜接停車場＋左右雙電動起落柵欄「右進左出」＋P 標誌）
         const driveway = new THREE.Mesh(new THREE.PlaneGeometry(g.w + 1.5, 16.0), this.materials.parkingPave);
         driveway.rotation.x = -Math.PI / 2;
-        driveway.position.set(0, 0.085, -3.2); // 往校內延伸無縫銜接西南教職員停車場
+        driveway.position.set(0, 0.085, -3.2); // 往校內延伸無縫銜接羅東國小停車場
         driveway.receiveShadow = true;
         gateGroup.add(driveway);
 
