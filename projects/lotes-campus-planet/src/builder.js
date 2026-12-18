@@ -1,8 +1,8 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261218p42';
-import { NO_OUTLINE } from './toon_post.js?v=20261218p42';
-import { polishScene, createPalmFrond } from './polish.js?v=20261218p42';
+import { BUILDINGS } from '../data/buildings.js?v=20261218p44';
+import { NO_OUTLINE } from './toon_post.js?v=20261218p44';
+import { polishScene, createPalmFrond } from './polish.js?v=20261218p44';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -16,6 +16,7 @@ export class CampusBuilder {
     this.buildTrackAndField();
     this.buildBuildings();
     this.buildRoads();
+    this.buildDropOffLoop(); // 涵育樓前圓弧接送車道
     this.buildPerimeterFences();
     this.buildFencesAndGates(); // 專屬實景校門＋特色動物雕塑校門
     this.buildMotoParking(); // 西南角機車停車場
@@ -1823,6 +1824,69 @@ export class CampusBuilder {
         this.addRibbon([curve.getPointAt(d / length), curve.getPointAt((d + 3) / length)], 0.35, 0.055, this.materials.playYellow);
       }
       road.signs.forEach(([x, z]) => this.addRoadSign(road.name, x, z));
+    }
+  }
+
+  // --- 涵育樓前圓弧接送車道：由清潭路彎進雨棚前停靠，再彎出接回清潭路 ---
+  // 座標以涵育樓為準（+X 朝警衛室、-Z 朝清潭路）；靠右行駛，所以由石碑側進、警衛室側出
+  buildDropOffLoop() {
+    const M = this.materials, b = BUILDINGS.find(q => q.id === 'hanyu');
+    const c = Math.cos(b.rotationY), sn = Math.sin(b.rotationY);
+    const world = (x, z, y = 0) => new THREE.Vector3(b.x + x * c + z * sn, y, b.z - x * sn + z * c);
+    const curve = new THREE.CatmullRomCurve3(
+      [[-16.5, -24.2], [-8, -19.3], [2, -17.6], [12, -20], [20.5, -25.4], [26, -30.4]].map(([x, z]) => new THREE.Vector3(x, 0, z)),
+      false, 'centripetal');
+    const N = 48;
+    // 中心線往側邊偏移 k 個半寬（k = 1 為校園側，-1 為馬路側）；兩端開口略為加寬
+    const at = (t, k, extra = 0) => {
+      const q = curve.getPointAt(t), d = curve.getTangentAt(t);
+      const flare = Math.max(0, 1 - Math.min(t, 1 - t) / 0.16);
+      const off = k * (2.6 + 1.5 * flare * flare) + extra;
+      return [q.x - d.z * off, q.z + d.x * off];
+    };
+    const edge = (k, extra = 0, a = 0, z = 1) => Array.from({ length: N + 1 }, (_, i) => at(a + (z - a) * i / N, k, extra));
+    const area = (pts, mat, y) => {
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, z]) => { const w = world(x, z); return new THREE.Vector2(w.x, -w.z); }))), mat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = y;
+      m.receiveShadow = true;
+      this.scene.add(m);
+    };
+    const strip = (pts, width, y, mat) => this.addRibbon(pts.map(([x, z]) => world(x, z)), width, y, mat);
+
+    // 雨棚前接送格與弧形車道之間鋪滿，不留草縫
+    const inner = edge(1, -0.2).filter(([x]) => x >= -7.5 && x <= 10.5);
+    area([[-7.5, -14.8], ...inner, [10.5, -14.8]], M.parkingPave, 0.075);
+    area([...edge(-1), ...edge(1).reverse()], M.road, 0.085);
+
+    // 白邊線（開口處不畫）與馬路側路緣石
+    strip(edge(-1, 0.3, 0.17, 0.83), 0.16, 0.1, M.lineWhite);
+    const innerLine = edge(1, -0.3, 0.17, 0.83); // 接送格前留空，車子才靠得進去
+    for (const part of [innerLine.filter(([x]) => x <= -7.5), innerLine.filter(([x]) => x >= 10.5)]) {
+      if (part.length > 1) strip(part, 0.16, 0.1, M.lineWhite);
+    }
+    const curb = edge(-1, -0.15, 0.17, 0.83);
+    for (let i = 0; i < N; i++) {
+      const [p, q] = [world(...curb[i]), world(...curb[i + 1])];
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.26, p.distanceTo(q) + 0.04), M.washStone);
+      m.position.set((p.x + q.x) / 2, 0.13, (p.z + q.z) / 2);
+      m.rotation.y = Math.atan2(q.x - p.x, q.z - p.z);
+      m.receiveShadow = true;
+      this.scene.add(m);
+    }
+
+    // 行車方向箭頭
+    for (const t of [0.2, 0.52, 0.84]) {
+      const q = curve.getPointAt(t), d = curve.getTangentAt(t);
+      const pt = (f, r) => [q.x + d.x * f - d.z * r, q.z + d.z * f + d.x * r];
+      area([pt(-1.5, 0.18), pt(0.3, 0.18), pt(0.3, 0.65), pt(1.6, 0), pt(0.3, -0.65), pt(0.3, -0.18), pt(-1.5, -0.18)], M.lineWhite, 0.105);
+    }
+
+    // 兩台接送車：一台停在雨棚前，一台正要離開
+    for (const [t, side, paint] of [[0.4, 0.45, M.playBlue], [0.7, 0, M.wallWhite]]) {
+      const [x, z] = at(t, side), d = curve.getTangentAt(t), w = world(x, z);
+      const f = world(x + d.x, z + d.z).sub(w);
+      this.addCar(w.x, w.z, Math.atan2(f.x, f.z), paint);
     }
   }
 
