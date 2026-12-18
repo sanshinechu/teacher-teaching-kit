@@ -2013,43 +2013,63 @@ export class CampusBuilder {
           gateGroup.add(miniAnimal);
         }
       } else {
-        // 兩側柱體與橫樑＋可愛 3D 動物雕塑
-        for (let s of [-g.w / 2, g.w / 2]) {
-          const pillarGeo = new THREE.BoxGeometry(2.2, g.h + 0.4, 2.2);
-          const pillar = new THREE.Mesh(pillarGeo, this.materials.washStone);
-          pillar.position.set(s, (g.h + 0.4) / 2, 0);
-          pillar.castShadow = true;
-          pillar.receiveShadow = true;
-          gateGroup.add(pillar);
+        // 🚪 海豚門／恐龍門／企鵝門（實景：輕量深棕鋼管＋通透格柵鐵網小側門，無厚重牌樓，旁附精巧小動物標誌）
+        const meshFrameMat = this.materials.steelBrown;
+        const gateH = 2.0;
+        const doorW = Math.min(4.8, g.w * 0.65);
 
-          const topCap = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.45, 2.6), this.materials.washStoneLight);
-          topCap.position.set(s, g.h + 0.5, 0);
-          topCap.castShadow = true;
-          gateGroup.add(topCap);
+        // 左右細長深棕鋼管門柱（與鐵網圍籬齊高）
+        for (let s of [-doorW / 2, doorW / 2]) {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, gateH + 0.15, 8), meshFrameMat);
+          post.position.set(s, (gateH + 0.15) / 2, 0);
+          post.castShadow = true;
+          gateGroup.add(post);
         }
 
-        const beamGeo = new THREE.BoxGeometry(g.w + 1.6, 1.4, 2.2);
-        const beam = new THREE.Mesh(beamGeo, this.materials.washStoneLight);
-        beam.position.set(0, g.h + 0.9, 0);
-        beam.castShadow = true;
-        gateGroup.add(beam);
-
-        // 孔雀門額外加上實景藍白弧形接送遮雨棚（IMG_3732 / 3733）
-        if (g.id === 'gate_peacock') {
-          const shelter = new THREE.Mesh(
-            new THREE.CylinderGeometry(2.6, 2.6, 10, 14, 1, false, 0, Math.PI),
-            this.materials.playBlue
-          );
-          shelter.rotation.z = Math.PI / 2;
-          shelter.scale.set(1, 0.42, 1);
-          shelter.position.set(0, 3.6, 3.2);
-          gateGroup.add(shelter);
+        // 兩片對開輕量鐵網格柵小門扇
+        for (let leaf of [-1, 1]) {
+          const lx = leaf * (doorW / 4);
+          const lw = doorW / 2 - 0.12;
+          // 門扇上下與中央細橫條
+          for (let hy of [0.18, gateH * 0.5, gateH - 0.1]) {
+            const hBar = new THREE.Mesh(new THREE.BoxGeometry(lw, 0.05, 0.05), meshFrameMat);
+            hBar.position.set(lx, hy, 0);
+            gateGroup.add(hBar);
+          }
+          // 格柵細直線條（呈現通透鐵網感）
+          const vStep = 0.28;
+          for (let vx = -lw / 2 + 0.1; vx <= lw / 2 - 0.05; vx += vStep) {
+            const vWire = new THREE.Mesh(new THREE.BoxGeometry(0.03, gateH - 0.28, 0.03), this.materials.fenceDark);
+            vWire.position.set(lx + vx, gateH * 0.5 + 0.04, 0);
+            gateGroup.add(vWire);
+          }
+          // 門扇外框直桿
+          for (let ex of [-lw / 2, lw / 2]) {
+            const eBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, gateH - 0.2, 0.05), meshFrameMat);
+            eBar.position.set(lx + ex, gateH * 0.5 + 0.04, 0);
+            gateGroup.add(eBar);
+          }
         }
 
-        const animalSculpture = this.createAnimalSculpture(g.id);
-        if (animalSculpture) {
-          animalSculpture.position.set(0, g.h + 1.6, 0);
-          gateGroup.add(animalSculpture);
+        // 兩側連接到原本圍牆開口的延續鐵網段（確保無大空隙）
+        const sideGap = (g.w - doorW) / 2;
+        if (sideGap > 0.3) {
+          for (let s of [-1, 1]) {
+            const sx = s * (doorW / 2 + sideGap / 2);
+            for (let hy of [0.25, gateH * 0.55, gateH - 0.12]) {
+              const sBar = new THREE.Mesh(new THREE.BoxGeometry(sideGap, 0.05, 0.05), meshFrameMat);
+              sBar.position.set(sx, hy, 0);
+              gateGroup.add(sBar);
+            }
+          }
+        }
+
+        // 門柱頂端精巧小比例 3D 動物標誌（方便導覽辨識海豚／恐龍／企鵝門，不擋視線）
+        const miniSculpture = this.createAnimalSculpture(g.id);
+        if (miniSculpture) {
+          miniSculpture.scale.set(0.32, 0.32, 0.32);
+          miniSculpture.position.set(doorW / 2, gateH + 0.15, 0);
+          gateGroup.add(miniSculpture);
         }
       }
 
