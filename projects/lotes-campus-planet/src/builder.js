@@ -936,10 +936,21 @@ export class CampusBuilder {
         scCtx.strokeText('科 學 館', 256, 84);
         scCtx.fillStyle = '#1e293b';
         scCtx.fillText('科 學 館', 256, 84);
-        const scSign = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 2.1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(scCv), transparent: true, alphaTest: 0.15 }));
-        scSign.position.set(0, b.h * 0.85, -b.d / 2 - 0.18);
-        scSign.rotation.y = Math.PI;
-        group.add(scSign);
+        const scMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(scCv), transparent: true, alphaTest: 0.15 });
+        // 南面 (+Z 朝南昌街)、北面 (-Z 朝校內)、西面 (-X 朝西南停車場) 皆貼上清晰去背「科 學 館」
+        const scNorth = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 2.3), scMat);
+        scNorth.position.set(0, b.h * 0.85, -b.d / 2 - 0.18);
+        scNorth.rotation.y = Math.PI;
+        group.add(scNorth);
+
+        const scSouth = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 2.3), scMat);
+        scSouth.position.set(0, b.h * 0.85, b.d / 2 + 0.18);
+        group.add(scSouth);
+
+        const scWest = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 2.3), scMat);
+        scWest.position.set(-b.w / 2 - 0.18, b.h * 0.85, 0);
+        scWest.rotation.y = -Math.PI / 2;
+        group.add(scWest);
       } else if (b.id === "xiaoyou") {
         // 🏛️ 校友館（依官方導覽圖：南段 3 層白紅主樓 ＋ 北側緊連 4 層高圓弧頂白樓塔！）
         const northTower = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.96, 15.2, 8.8), this.materials.tileWhite);
