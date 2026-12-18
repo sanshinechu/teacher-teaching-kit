@@ -916,7 +916,31 @@ export class CampusBuilder {
           group.add(band);
         }
 
-        // 涵育樓面向清潭路／白兔門外牆（+X 端牆）與中庭面頂部加上透明去背「涵育樓」大字
+        // 涵育樓面向清潭路／白兔門外牆（+X 端牆）：透明去背「由上到下直書」大字
+        const hyVertCv = document.createElement('canvas');
+        hyVertCv.width = 220; hyVertCv.height = 640;
+        const hyVCtx = hyVertCv.getContext('2d');
+        hyVCtx.clearRect(0, 0, 220, 640);
+        hyVCtx.font = '900 132px "LXGW WenKai TC", "Microsoft JhengHei", serif';
+        hyVCtx.textAlign = 'center';
+        hyVCtx.textBaseline = 'middle';
+        hyVCtx.lineWidth = 10;
+        hyVCtx.strokeStyle = '#ffffff';
+        ['涵', '育', '樓'].forEach((ch, idx) => {
+          const cy = 125 + idx * 195;
+          hyVCtx.strokeText(ch, 110, cy);
+          hyVCtx.fillStyle = '#1f4e3d';
+          hyVCtx.fillText(ch, 110, cy);
+        });
+        const hyVertMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(hyVertCv), transparent: true, alphaTest: 0.15 });
+
+        // 朝清潭路／白兔門（+X 側面大白牆，由上到下直書跨越 2~4F）
+        const hyEastSign = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 11.0), hyVertMat);
+        hyEastSign.position.set(b.w / 2 + 0.22, b.h * 0.58, 0);
+        hyEastSign.rotation.y = Math.PI / 2;
+        group.add(hyEastSign);
+
+        // 朝中庭／新大門方向（+Z 長牆頂部橫書）
         const hyCv = document.createElement('canvas');
         hyCv.width = 512; hyCv.height = 180;
         const hyCtx = hyCv.getContext('2d');
@@ -929,16 +953,7 @@ export class CampusBuilder {
         hyCtx.strokeText('涵 育 樓', 256, 94);
         hyCtx.fillStyle = '#1f4e3d';
         hyCtx.fillText('涵 育 樓', 256, 94);
-        const hyTex = new THREE.CanvasTexture(hyCv);
-        const hySignMat = new THREE.MeshBasicMaterial({ map: hyTex, transparent: true, alphaTest: 0.15 });
-
-        // 朝清潭路／白兔門（+X 側面大白牆，位於 4F 上層清晰位置）
-        const hyEastSign = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 3.0), hySignMat);
-        hyEastSign.position.set(b.w / 2 + 0.2, b.h - 2.0, 0);
-        hyEastSign.rotation.y = Math.PI / 2;
-        group.add(hyEastSign);
-
-        // 朝中庭／新大門方向（+Z 長牆頂部）
+        const hySignMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(hyCv), transparent: true, alphaTest: 0.15 });
         const hyFrontSign = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.5), hySignMat);
         hyFrontSign.position.set(0, b.h - 1.6, b.d / 2 + 0.2);
         group.add(hyFrontSign);
