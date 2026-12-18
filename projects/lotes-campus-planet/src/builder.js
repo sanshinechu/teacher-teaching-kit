@@ -902,30 +902,30 @@ export class CampusBuilder {
         this.addFacadeWindows(group, b.w, b.h, b.d, 2, { frontBack: true, leftRight: true, startFloor: 0 });
 
         // 頂樓白色弧形觀星平台（IMG_3741 右側頂部）
-        const obsBox = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.78, 2.2, b.d * 0.72), this.materials.tileWhite);
-        obsBox.position.set(0, b.h + 1.1, 0);
+        const obsW = b.w * 0.78;
+        const obsD = b.d * 0.72;
+        const obsBox = new THREE.Mesh(new THREE.BoxGeometry(obsW, 2.4, obsD), this.materials.tileWhite);
+        obsBox.position.set(0, b.h + 1.2, 0);
         obsBox.castShadow = true;
         group.add(obsBox);
 
         const obsRoof = new THREE.Mesh(
-          new THREE.CylinderGeometry(b.w * 0.48, b.w * 0.48, b.d * 0.78, 18, 1, false, -Math.PI / 2, Math.PI),
+          new THREE.CylinderGeometry(b.w * 0.48, b.w * 0.48, obsD + 0.6, 18, 1, false, -Math.PI / 2, Math.PI),
           this.materials.washStoneLight
         );
         obsRoof.rotation.x = -Math.PI / 2;
         obsRoof.scale.set(1, 1, 0.28);
-        obsRoof.position.set(0, b.h + 2.2, 0);
+        obsRoof.position.set(0, b.h + 2.4, 0);
         group.add(obsRoof);
 
-        const obsSign = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.55, 0.16), this.materials.goldText);
-        obsSign.position.set(0, b.h + 1.7, b.d * 0.37);
-        group.add(obsSign);
-
-        // 科學館正面寬大 5 階入口石梯＋屋頂「科學館」字樣（對齊官方導覽圖）
+        // 科學館正面寬大入口石梯（對齊官方導覽圖）
         for (let si = 0; si < 4; si++) {
           const st = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.72, 0.32, 0.75), this.materials.washStoneLight);
           st.position.set(0, 0.16 + si * 0.28, -b.d / 2 - 2.6 + si * 0.65);
           group.add(st);
         }
+
+        // 「科 學 館」透明去背大字直接放在頂樓觀星平台乾淨空白白牆處（完全不壓窗戶）
         const scCv = document.createElement('canvas');
         scCv.width = 512; scCv.height = 160;
         const scCtx = scCv.getContext('2d');
@@ -936,19 +936,21 @@ export class CampusBuilder {
         scCtx.strokeText('科 學 館', 256, 84);
         scCtx.fillStyle = '#1e293b';
         scCtx.fillText('科 學 館', 256, 84);
+
         const scMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(scCv), transparent: true, alphaTest: 0.15 });
-        // 南面 (+Z 朝南昌街)、北面 (-Z 朝校內)、西面 (-X 朝西南停車場) 皆貼上清晰去背「科 學 館」
-        const scNorth = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 2.3), scMat);
-        scNorth.position.set(0, b.h * 0.85, -b.d / 2 - 0.18);
+        const scY = b.h + 1.3;
+
+        const scNorth = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 2.0), scMat);
+        scNorth.position.set(0, scY, -obsD / 2 - 0.12);
         scNorth.rotation.y = Math.PI;
         group.add(scNorth);
 
-        const scSouth = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 2.3), scMat);
-        scSouth.position.set(0, b.h * 0.85, b.d / 2 + 0.18);
+        const scSouth = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 2.0), scMat);
+        scSouth.position.set(0, scY, obsD / 2 + 0.12);
         group.add(scSouth);
 
-        const scWest = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 2.3), scMat);
-        scWest.position.set(-b.w / 2 - 0.18, b.h * 0.85, 0);
+        const scWest = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 2.0), scMat);
+        scWest.position.set(-obsW / 2 - 0.12, scY, 0);
         scWest.rotation.y = -Math.PI / 2;
         group.add(scWest);
       } else if (b.id === "xiaoyou") {
