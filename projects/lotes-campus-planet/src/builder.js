@@ -984,38 +984,37 @@ export class CampusBuilder {
         // 前後立面規則窗格
         this.addFacadeWindows(group, b.w, b.h, b.d, 4, { frontBack: true, leftRight: false });
 
-        // 側面 3 層突出紅磚陽台（IMG_3729 右上特色）
+        // 側面 3 層突出紅磚陽台（朝西側端角，對齊 IMG_3729 右側）
         for (let f = 1; f <= 3; f++) {
           const balc = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.35, 2.4), this.materials.redBrick);
-          balc.position.set(b.w / 2 - 2.2, (b.h / 4) * f + 0.65, b.d / 2 + 1.0);
+          balc.position.set(-b.w / 2 + 2.2, (b.h / 4) * f + 0.65, -b.d / 2 - 1.0);
           balc.castShadow = true;
           group.add(balc);
         }
 
-        // 1F 前方長排半透明拱形接送遮雨棚（IMG_3729 左下）
+        // 1F 清潭路側（-Z 正面）長排半透明拱形接送遮雨棚（IMG_3729 實景）
         const canopyLen = b.w * 0.82;
         const archCanopy = new THREE.Mesh(
-          new THREE.CylinderGeometry(2.4, 2.4, canopyLen, 16, 1, false, 0, Math.PI),
+          new THREE.BoxGeometry(canopyLen, 0.16, 4.4),
           this.materials.canopyGlass
         );
-        archCanopy.rotation.z = Math.PI / 2;
-        archCanopy.scale.set(1, 1, 0.45);
-        archCanopy.position.set(-1.5, 3.2, b.d / 2 + 2.6);
+        archCanopy.position.set(1.5, 3.2, -b.d / 2 - 2.4);
+        archCanopy.rotation.x = -0.1;
         group.add(archCanopy);
 
         for (let cx = -canopyLen / 2; cx <= canopyLen / 2; cx += 4.5) {
           const cPost = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.2, 8), this.materials.metal);
-          cPost.position.set(cx - 1.5, 1.6, b.d / 2 + 4.4);
+          cPost.position.set(cx + 1.5, 1.6, -b.d / 2 - 4.2);
           group.add(cPost);
         }
 
         // 入口側卵石花台＋「羅東船仔頭」大石碑（IMG_3730）
         const planter = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.9, 0.8, 12), this.materials.washStone);
-        planter.position.set(b.w / 2 + 2.8, 0.4, b.d / 2 + 1.6);
+        planter.position.set(-b.w / 2 - 2.6, 0.4, -b.d / 2 - 1.6);
         group.add(planter);
         const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5, 1), this.materials.stripeDark);
         stone.scale.set(0.9, 1.3, 0.7);
-        stone.position.set(b.w / 2 + 2.8, 1.6, b.d / 2 + 1.6);
+        stone.position.set(-b.w / 2 - 2.6, 1.6, -b.d / 2 - 1.6);
         stone.castShadow = true;
         group.add(stone);
 
@@ -1860,12 +1859,65 @@ export class CampusBuilder {
         const pSign = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 0.12), new THREE.MeshBasicMaterial({ map: pTex }));
         pSign.position.set(-g.w / 2 - 0.6, 2.6, 1.0);
         gateGroup.add(pSign);
-      } else if (g.id === 'gate_rabbit' || g.id === 'gate_peacock') {
-        // 🐰 白兔門（2 個銀白雙開矮鐵門＋長排弧形接送遮雨棚＋「汽車接送區」牌）
-        // 🦚 孔雀門（銀白雙開矮鐵門＋紅黃鋼架藍白弧形遮雨棚＋「機車接送區」牌）
-        const isRabbit = (g.id === 'gate_rabbit');
-        const doorCount = isRabbit ? 2 : 1;
-        const doorCenters = isRabbit ? [-2.2, 2.2] : [0];
+      } else if (g.id === 'gate_rabbit') {
+        // 🚗 白兔汽車接送區（移除原本圍門，改為開放式汽車接送避車彎＋綠色安全鋪面＋長排接送雨棚＋白兔立牌，對齊 IMG_3728 / 3729）
+        const dropZone = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 5.2), this.materials.pave);
+        dropZone.rotation.x = -Math.PI / 2;
+        dropZone.position.set(0, 0.085, 0.4);
+        dropZone.receiveShadow = true;
+        gateGroup.add(dropZone);
+
+        // 綠色安全接送鋪面帶（對齊 IMG_3729 前景綠鋪面）
+        const greenStrip = new THREE.Mesh(new THREE.PlaneGeometry(10.6, 2.2), this.materials.roofWaveGreen);
+        greenStrip.rotation.x = -Math.PI / 2;
+        greenStrip.position.set(0, 0.095, 1.2);
+        gateGroup.add(greenStrip);
+
+        // 橘色安全分隔交通錐（標示臨停接送動線）
+        for (let cx of [-4.2, -1.4, 1.4, 4.2]) {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.65, 8), this.materials.bailing_kindergarten);
+          cone.position.set(cx, 0.32, 2.4);
+          gateGroup.add(cone);
+        }
+
+        // 開放式白藍雙坡接送遮雨棚（下方完全開闊無門）
+        const roofSpan = 9.6;
+        const halfDepth = 1.9;
+        const eaveY = 3.2;
+        const ridgeY = 3.65;
+        const slopeLen = Math.hypot(halfDepth, ridgeY - eaveY);
+        const slopeAng = Math.atan2(ridgeY - eaveY, halfDepth);
+
+        for (let side of [-1, 1]) {
+          const panel = new THREE.Mesh(new THREE.BoxGeometry(roofSpan, 0.15, slopeLen + 0.1), this.materials.playBlue);
+          panel.position.set(0, (eaveY + ridgeY) / 2, side * (halfDepth / 2));
+          panel.rotation.x = side * slopeAng;
+          panel.castShadow = true;
+          gateGroup.add(panel);
+        }
+        const ridgeBeam = new THREE.Mesh(new THREE.BoxGeometry(roofSpan + 0.08, 0.15, 0.18), this.materials.wallWhite);
+        ridgeBeam.position.set(0, ridgeY + 0.04, 0);
+        gateGroup.add(ridgeBeam);
+
+        for (let px of [-4.2, 0, 4.2]) {
+          for (let side of [-1, 1]) {
+            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, eaveY, 8), this.materials.wallWhite);
+            col.position.set(px, eaveY / 2, side * (halfDepth - 0.2));
+            col.castShadow = true;
+            gateGroup.add(col);
+          }
+        }
+
+        // 小白兔「汽車接送區」標誌立牌
+        const rSignTex = this.createGateSignTexture('rabbit_sign');
+        const rSignBoard = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.45, 0.1), new THREE.MeshBasicMaterial({ map: rSignTex }));
+        rSignBoard.position.set(0, 2.15, halfDepth - 0.15);
+        gateGroup.add(rSignBoard);
+      } else if (g.id === 'gate_peacock') {
+        // 🦚 孔雀門（銀白雙開矮鐵門＋紅黃鋼架藍白雙坡遮雨棚＋「機車接送區」牌）
+        const isRabbit = false;
+        const doorCount = 1;
+        const doorCenters = [0];
         const ironMat = this.materials.silverArt;
 
         // 1. 銀白色雙開矮鐵柵門（高度 1.45m，對齊實景圖 2/3）
