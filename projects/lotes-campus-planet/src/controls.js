@@ -1,6 +1,6 @@
 // 羅東國小 3D 視角控制：支援 3D 鳥瞰、2D 俯視與第三人稱主角跟隨漫遊行走
 import * as THREE from '../vendor/three.module.js';
-import { MascotPlayer } from './mascot.js?v=20261218p25';
+import { MascotPlayer } from './mascot.js?v=20261218p31';
 
 export class ViewController {
   constructor(campusScene, buildings) {
@@ -159,6 +159,14 @@ export class ViewController {
       this.mascot.setRotationY(this.mascotHeading);
     }
 
+    // 上下石階：腳下高度平滑跟隨地面
+    const rise = this.groundHeight(this.playerPos) - this.playerPos.y;
+    if (Math.abs(rise) > 0.002) {
+      this.playerPos.y += rise * Math.min(1, deltaTime * 18);
+      this.mascot.setPosition(this.playerPos.x, this.playerPos.y, this.playerPos.z);
+      this.campus.requestShadowUpdate();
+    }
+
     // 更新主角行走擺手踢腿動畫
     this.mascot.update(deltaTime, isMoving);
 
@@ -199,20 +207,36 @@ export class ViewController {
     return (rects || []).some(([x1, x2, z1, z2]) => p.x > x1 - margin && p.x < x2 + margin && p.z > z1 - margin && p.z < z2 + margin);
   }
 
-  // 有川堂的建築：川堂範圍可走，柱子與其餘部分照常阻擋
+  // 有川堂的建築：川堂範圍可走，柱子與牆體照常阻擋
   hitsPassageBuilding(b, pos) {
-    const p = this.toLocal(b, pos), { open, pillars, solids } = b.passage;
-    if (this.inRects(solids, p, 0.8)) return true;
-    if (Math.abs(p.x) > b.w / 2 + 1 || Math.abs(p.z) > b.d / 2 + 1) return false;
-    return pillars.some(([x, z, r]) => Math.hypot(p.x - x, p.z - z) < r) || !this.inRects(open, p);
+    const p = this.toLocal(b, pos), { open, pillars, solids, frame } = b.passage;
+    const walls = b.passage.walls || [[-b.w / 2, b.w / 2, -b.d / 2, b.d / 2]];
+    const q = frame ? this.toLocal(frame, p) : p;
+    if (this.inRects(solids, p, 0.8) || pillars.some(([x, z, r]) => Math.hypot(q.x - x, q.z - z) < r)) return true;
+    return this.inRects(walls, p, 1) && !this.inRects(open, q);
+  }
+
+  // 腳下地面高度（有石階或平台的建築）
+  groundHeight(pos) {
+    for (const b of this.buildings) {
+      if (!b.passage?.ground) continue;
+      const p = this.toLocal(b, pos);
+      for (const { x, line } of b.passage.ground.ranges) {
+        if (p.x < x[0] || p.x > x[1] || p.z < line[0][0] || p.z > line[line.length - 1][0]) continue;
+        const i = line.findIndex(([z], k) => k > 0 && p.z <= z);
+        const [z1, h1] = line[i - 1], [z2, h2] = line[i];
+        return h1 + (h2 - h1) * (p.z - z1) / (z2 - z1);
+      }
+    }
+    return 0;
   }
 
   // 主角所在（或正要進入）的川堂：鏡頭要拉近壓低，才不會被樓板擋住
   findPassage(pos) {
     const hit = this.buildings.find(b => {
       if (!b.passage) return false;
-      const p = this.toLocal(b, pos);
-      return Math.abs(p.x) < b.w / 2 + 3 && Math.abs(p.z) < b.d / 2 + 3 && this.inRects(b.passage.open, p);
+      const p = this.toLocal(b, pos), q = b.passage.frame ? this.toLocal(b.passage.frame, p) : p;
+      return Math.abs(p.x) < b.w / 2 + 3 && Math.abs(p.z) < b.d / 2 + 3 && this.inRects(b.passage.open, q);
     });
     return hit?.passage;
   }

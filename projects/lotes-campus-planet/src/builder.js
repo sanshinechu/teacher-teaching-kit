@@ -1,8 +1,8 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261218p25';
-import { NO_OUTLINE } from './toon_post.js?v=20261218p25';
-import { polishScene, createPalmFrond } from './polish.js?v=20261218p25';
+import { BUILDINGS } from '../data/buildings.js?v=20261218p31';
+import { NO_OUTLINE } from './toon_post.js?v=20261218p31';
+import { polishScene, createPalmFrond } from './polish.js?v=20261218p31';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -450,8 +450,26 @@ export class CampusBuilder {
       leftRight = false,
       corridorRail = false,
       frameColor = null,
-      startFloor = 0
+      startFloor = 0,
+      gap = null // (x, z) => true 表示此處為川堂開口：1F 不放窗，2F 欄板在此斷開
     } = opts;
+    const blocked = (f, x, z) => gap && f === 0 && gap(x, z);
+    // 沿牆面放一條欄板；2F 遇到川堂開口就分段
+    const addRail = (f, alongX, fixed, center, length, y) => {
+      const n = gap && f === 1 ? Math.ceil(length / 0.4) : 1, step = length / n;
+      for (let i = 0, from = null; i <= n; i++) {
+        const p = center - length / 2 + (i + 0.5) * step;
+        const ok = i < n && !(gap && f === 1 && gap(alongX ? p : fixed, alongX ? fixed : p));
+        if (ok && from === null) from = i;
+        if (!ok && from !== null) {
+          const len = (i - from) * step, mid = center - length / 2 + (from + i) / 2 * step;
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(alongX ? len : 0.28, floorH * 0.28, alongX ? 0.28 : len), railMat);
+          rail.position.set(alongX ? mid : fixed, y, alongX ? fixed : mid);
+          parent.add(rail);
+          from = null;
+        }
+      }
+    };
 
     const floorH = h / Math.max(1, floors);
     const winMat = this.materials.window;
@@ -470,14 +488,13 @@ export class CampusBuilder {
           const zPos = offsetZ + side * (d / 2 + 0.07);
           for (let c = 0; c < cols; c++) {
             const wx = offsetX - spanW / 2 + (c + 0.5) * (spanW / cols);
+            if (blocked(f, wx, zPos)) continue;
             const win = new THREE.Mesh(new THREE.BoxGeometry(winW, winH, 0.12), winMat);
             win.position.set(wx, fy, zPos);
             parent.add(win);
           }
           if (corridorRail && f > 0) {
-            const rail = new THREE.Mesh(new THREE.BoxGeometry(w * 0.94, floorH * 0.28, 0.28), railMat);
-            rail.position.set(offsetX, f * floorH + floorH * 0.18, offsetZ + side * (d / 2 + 0.16));
-            parent.add(rail);
+            addRail(f, true, offsetZ + side * (d / 2 + 0.16), offsetX, w * 0.94, f * floorH + floorH * 0.18);
           }
         }
       }
@@ -492,14 +509,13 @@ export class CampusBuilder {
           const xPos = offsetX + side * (w / 2 + 0.07);
           for (let c = 0; c < cols; c++) {
             const wz = offsetZ - spanD / 2 + (c + 0.5) * (spanD / cols);
+            if (blocked(f, xPos, wz)) continue;
             const win = new THREE.Mesh(new THREE.BoxGeometry(0.12, winH, winD), winMat);
             win.position.set(xPos, fy, wz);
             parent.add(win);
           }
           if (corridorRail && f > 0) {
-            const rail = new THREE.Mesh(new THREE.BoxGeometry(0.28, floorH * 0.28, d * 0.94), railMat);
-            rail.position.set(offsetX + side * (w / 2 + 0.16), f * floorH + floorH * 0.18, offsetZ);
-            parent.add(rail);
+            addRail(f, false, offsetX + side * (w / 2 + 0.16), offsetZ, d * 0.94, f * floorH + floorH * 0.18);
           }
         }
       }
@@ -529,20 +545,37 @@ export class CampusBuilder {
       if (b.id === "bailing") {
         // 🏛️ 百齡樓（實景 IMG_3741 / 3750：灰白洗石子雙翼＋中央歐式尖頂山牆塔樓與半圓拱門穿堂）
         // 北翼：高年級教學棟
-        const w1Geo = new THREE.BoxGeometry(18, b.h, 26);
+        const passH = 4.8; // 川堂淨高
+        // 川堂為 45 度斜向通道：x + z 介於 -2.66 與 8.66 之間（寬 8 公尺，通過塔樓中心 -2.5, 5.5）
+        const inPass = (x, z) => (x + z > -3.4 && x + z < 9.4)
+          || (Math.abs(x + z - 3) < 8.9 && Math.abs(z - x - 8) < 8.9); // 塔樓範圍內的窗與欄板也一併略過
+        // 依平面多邊形往上拉出量體（點為 [x, z]）
+        const prism = (pts, y0, h, mat, pick) => {
+          const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z))), { depth: h, bevelEnabled: false });
+          geo.rotateX(-Math.PI / 2);
+          const m = new THREE.Mesh(geo, mat);
+          m.position.y = y0;
+          m.castShadow = true;
+          m.userData = { ...b };
+          group.add(m);
+          if (pick) this.interactiveObjects.push(m);
+        };
+        prism([[-18, -19], [0, -19], [0, -2.66], [-9.66, 7], [-18, 7]], 0, passH, this.materials.bailing_main, true);
+        prism([[-18.12, -19.12], [0.12, -19.12], [0.12, -2.6], [-9.6, 7.12], [-18.12, 7.12]], 0, 1.4, this.materials.redBrick);
+        prism([[6.16, 2.5], [25, 2.5], [25, 19.5], [-1, 19.5], [-1, 9.66]], 0, passH, this.materials.bailing_main, true);
+        prism([[6.1, 2.38], [25.12, 2.38], [25.12, 19.62], [-1.12, 19.62], [-1.12, 9.6]], 0, 1.4, this.materials.redBrick);
+
+        const w1Geo = new THREE.BoxGeometry(18, b.h - passH, 26);
         const w1 = new THREE.Mesh(w1Geo, this.materials.bailing_main);
-        w1.position.set(-9, b.h / 2, -6);
+        w1.position.set(-9, (b.h + passH) / 2, -6);
         w1.castShadow = true;
         w1.receiveShadow = true;
         w1.userData = { ...b };
         group.add(w1);
         this.interactiveObjects.push(w1);
 
-        // 北翼 1F 紅磚基座與各層連續走廊窗格
-        const w1Base = new THREE.Mesh(new THREE.BoxGeometry(18.25, 1.4, 26.25), this.materials.redBrick);
-        w1Base.position.set(-9, 0.7, -6);
-        group.add(w1Base);
-        this.addFacadeWindows(group, 18, b.h, 26, 4, { offsetX: -9, offsetZ: -6, frontBack: true, leftRight: true, corridorRail: true });
+        // 北翼各層連續走廊窗格
+        this.addFacadeWindows(group, 18, b.h, 26, 4, { offsetX: -9, offsetZ: -6, frontBack: true, leftRight: true, corridorRail: true, gap: inPass });
 
         const edge1 = new THREE.Mesh(new THREE.BoxGeometry(18.6, 0.5, 26.6), this.materials.roofDark);
         edge1.position.set(-9, b.h + 0.25, -6);
@@ -556,19 +589,16 @@ export class CampusBuilder {
 
         // 南翼：行政、幼兒園與中央廚房棟
         const h2 = 12.5;
-        const w2Geo = new THREE.BoxGeometry(26, h2, 17);
+        const w2Geo = new THREE.BoxGeometry(26, h2 - passH, 17);
         const w2 = new THREE.Mesh(w2Geo, this.materials.bailing_main);
-        w2.position.set(12, h2 / 2, 11);
+        w2.position.set(12, (h2 + passH) / 2, 11);
         w2.castShadow = true;
         w2.receiveShadow = true;
         w2.userData = { ...b };
         group.add(w2);
         this.interactiveObjects.push(w2);
 
-        const w2Base = new THREE.Mesh(new THREE.BoxGeometry(26.25, 1.4, 17.25), this.materials.redBrick);
-        w2Base.position.set(12, 0.7, 11);
-        group.add(w2Base);
-        this.addFacadeWindows(group, 26, h2, 17, 3, { offsetX: 12, offsetZ: 11, frontBack: true, leftRight: true, corridorRail: true });
+        this.addFacadeWindows(group, 26, h2, 17, 3, { offsetX: 12, offsetZ: 11, frontBack: true, leftRight: true, corridorRail: true, gap: inPass });
 
         const edge2 = new THREE.Mesh(new THREE.BoxGeometry(26.6, 0.5, 17.6), this.materials.roofDark);
         edge2.position.set(12, h2 + 0.25, 11);
@@ -581,7 +611,6 @@ export class CampusBuilder {
         group.add(solar2);
 
         // 🏛️ 百齡樓中央地標：歐式尖頂山牆塔樓 ＋ 1F 半圓拱門挑高大穿堂（旋轉 -45 度正對西南停車場與東北中庭，對齊 IMG_3741 / 3750）
-        const passH = 4.8;
         const upperH = 10.6;
         const towerGroup = new THREE.Group();
         towerGroup.position.set(-2.5, 0, 5.5);
@@ -620,9 +649,24 @@ export class CampusBuilder {
           towerGroup.add(signPlane);
 
           // 拱門門眉厚實淺灰飾框＋拱洞深影
-          const archTrim = new THREE.Mesh(new THREE.TorusGeometry(3.8, 0.45, 10, 24, Math.PI), this.materials.washStoneLight);
-          archTrim.position.set(0, passH - 1.3, side * 6.0);
-          towerGroup.add(archTrim);
+          const SPRING = 3.1, RISE = 1.5, HALF = 3.9; // 起拱高、拱高、半寬
+          const arc = (grow, steps = 20) => Array.from({ length: steps + 1 }, (_, i) => {
+            const a = Math.PI * i / steps;
+            return new THREE.Vector2(Math.cos(a) * (HALF + grow), SPRING + Math.sin(a) * (RISE + grow));
+          });
+          const slab = (pts, depth, mat, z) => {
+            const m = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth, bevelEnabled: false }), mat);
+            m.position.z = z;
+            m.castShadow = true;
+            towerGroup.add(m);
+          };
+          const V = (x, y) => new THREE.Vector2(x, y);
+          // 門洞上方與兩側牆面（外框減去拱形門洞）
+          slab([V(-6.1, 0), V(-HALF, 0), ...arc(0).reverse(), V(HALF, 0), V(6.1, 0), V(6.1, passH + 0.05), V(-6.1, passH + 0.05)],
+            0.5, this.materials.washStone, side > 0 ? 5.6 : -6.1);
+          // 拱形淺灰飾邊
+          slab([V(HALF, 0), V(HALF + 0.32, 0), ...arc(0.32), V(-HALF - 0.32, 0), V(-HALF, 0), ...arc(0).reverse()],
+            0.12, this.materials.washStoneLight, side > 0 ? 6.1 : -6.22);
 
           // 3F 三格教室窗＋白色護欄
           for (let wx of [-3.0, 0, 3.0]) {
@@ -685,8 +729,8 @@ export class CampusBuilder {
         }
 
         // 2. 1 樓穿堂石材地坪鋪面
-        const passFloor = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.12, 12.4), this.materials.pave);
-        passFloor.position.set(0, 0.06, 0);
+        const passFloor = new THREE.Mesh(new THREE.BoxGeometry(7.9, 0.12, 20), this.materials.hallFloor);
+        passFloor.position.set(0, 0.06, -1.6); // 由停車場側貫穿到中庭
         passFloor.receiveShadow = true;
         towerGroup.add(passFloor);
 
@@ -848,7 +892,7 @@ export class CampusBuilder {
           group.add(yxSign);
         }
       } else {
-        const lift = b.id === 'hanyu' ? b.h / 4 : 0; // 涵育樓一樓另外處理（川堂）
+        const lift = b.id === 'hanyu' ? 3.7 : 0; // 涵育樓一樓另外處理（川堂）
         const bodyGeo = new THREE.BoxGeometry(b.w, b.h - lift, b.d);
         const bodyMat = this.materials[b.id] || this.materials.wallCream;
         const body = new THREE.Mesh(bodyGeo, bodyMat);
@@ -1129,11 +1173,11 @@ export class CampusBuilder {
         group.add(solarGroup);
       } else if (b.id === "hanyu") {
         // 🏛️ 涵育樓（IMG_3729 / 3730）：白磁磚主體＋3 道深灰水平層間腰帶＋1F 紅磚基座＋側面 3 層突出紅磚陽台＋入口長拱遮雨棚＋羅東船仔頭石碑
-        // 一樓川堂（IMG_3728 / 3729）：雨棚後方整排挑空、前後貫通，只有兩端是實牆
+        // 一樓川堂（IMG_3729 與街景）：只有中段挑空、前後貫通；兩邊為教室
         const gf = b.h / 4;
         const block = (w, d, x, z) => { // 白磁磚牆（柱）＋紅磚底
-          const wall = new THREE.Mesh(new THREE.BoxGeometry(w, gf, d), this.materials.hanyu);
-          wall.position.set(x, gf / 2, z);
+          const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 3.7, d), this.materials.hanyu);
+          wall.position.set(x, 1.85, z);
           wall.castShadow = true;
           wall.userData = { ...b };
           group.add(wall);
@@ -1141,25 +1185,50 @@ export class CampusBuilder {
           const base = new THREE.Mesh(new THREE.BoxGeometry(w + 0.16, 1.5, d + 0.16), this.materials.redBrick);
           base.position.set(x, 0.75, z);
           group.add(base);
+          for (const y of [1.64, 1.8]) { // 磚底上方兩道紅線
+            const stripe = new THREE.Mesh(new THREE.BoxGeometry(w + 0.05, 0.06, d + 0.05), this.materials.frameRed);
+            stripe.position.set(x, y, z);
+            group.add(stripe);
+          }
         };
         block(4.5, b.d, -8.75, 0);  // 石碑側房間
-        block(2.0, b.d, 10, 0);     // 樓梯塔側端牆
-        for (const px of [-2.8, 2.0, 5.6]) for (const pz of [-5.5, 5.5]) block(0.8, 0.8, px, pz);
+        block(7.3, b.d, 7.35, 0);   // 樓梯塔側教室
+        for (const pz of [-5.5, 5.5]) block(0.8, 0.8, -1.6, pz);
         for (const side of [-1, 1]) {
-          const win = new THREE.Mesh(new THREE.BoxGeometry(2.1, gf * 0.42, 0.12), this.materials.window);
-          win.position.set(-8.75, gf * 0.64, side * (b.d / 2 + 0.07));
-          group.add(win);
+          for (const [wx, ww] of [[-8.75, 2.1], [5.6, 2.6], [9, 2.6]]) {
+            const win = new THREE.Mesh(new THREE.BoxGeometry(ww, gf * 0.42, 0.12), this.materials.window);
+            win.position.set(wx, gf * 0.64, side * (b.d / 2 + 0.07));
+            group.add(win);
+          }
         }
-        const hallFloor = new THREE.Mesh(new THREE.BoxGeometry(15.5, 0.1, b.d + 0.6), this.materials.slate);
-        hallFloor.position.set(1.25, 0.07, 0);
-        hallFloor.receiveShadow = true;
-        group.add(hallFloor);
+        // 川堂平台（高 0.48）與前後石階；走路高度見 buildings.js 的 passage.ground
+        const PLAT = 0.48;
+        const deck = (w, h, d, mat, x, top, z) => {
+          const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+          m.position.set(x, top - h / 2, z);
+          m.castShadow = true;
+          group.add(m);
+        };
+        deck(10.2, PLAT, 12.3, this.materials.slate, -1.4, PLAT, 0.15);      // 川堂內
+        deck(17.4, PLAT, 2.1, this.materials.slate, 1.7, PLAT, -7.05);       // 雨棚下平台
+        for (let i = 1; i <= 3; i++) { // 每階 12 公分，前緣加黃色止滑條
+          const top = PLAT - i * 0.12, zf = -8.1 - i * 0.4 + 0.2, zb = 6.3 + i * 0.4 - 0.2;
+          deck(17.4, top, 0.4, this.materials.washStone, 1.7, top, zf);
+          deck(10.2, top, 0.4, this.materials.washStone, -1.4, top, zb);
+          deck(17.4, 0.02, 0.06, this.materials.playYellow, 1.7, top + 0.015, zf - 0.16);
+          deck(10.2, 0.02, 0.06, this.materials.playYellow, -1.4, top + 0.015, zb + 0.16);
+        }
+        // 川堂天花板：開口上方腰帶較薄，留出淨高
+        deck(10.2, 0.32, b.d + 0.26, this.materials.stripeDark, -1.4, 3.74, 0);
 
         // 3 道醒目的深灰水平層間腰帶
         for (let f = 1; f <= 3; f++) {
-          const band = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.26, 0.72, b.d + 0.26), this.materials.stripeDark);
-          band.position.y = (b.h / 4) * f;
-          group.add(band);
+          // 2F 腰帶在川堂開口處斷開
+          for (const [x1, x2] of f === 1 ? [[-b.w / 2 - 0.13, -6.5], [3.7, b.w / 2 + 0.13]] : [[-b.w / 2 - 0.13, b.w / 2 + 0.13]]) {
+            const band = new THREE.Mesh(new THREE.BoxGeometry(x2 - x1, 0.72, b.d + 0.26), this.materials.stripeDark);
+            band.position.set((x1 + x2) / 2, (b.h / 4) * f, 0);
+            group.add(band);
+          }
         }
 
         // 涵育樓面向清潭路／白兔門外牆（+X 端牆）：透明去背「由上到下直書」大字
@@ -1241,13 +1310,28 @@ export class CampusBuilder {
 
         // 1F 清潭路側（-Z 正面）長排半透明拱形接送遮雨棚（IMG_3729 實景）
         const canopyLen = b.w * 0.82;
-        const archCanopy = new THREE.Mesh(
-          new THREE.BoxGeometry(canopyLen, 0.16, 4.4),
+        const archCanopy = new THREE.Mesh( // 拱形透明棚面
+          new THREE.CylinderGeometry(2.2, 2.2, canopyLen, 18, 1, true, 0, Math.PI),
           this.materials.canopyGlass
         );
-        archCanopy.position.set(1.5, 3.2, -b.d / 2 - 2.4);
-        archCanopy.rotation.x = -0.1;
+        archCanopy.rotation.z = Math.PI / 2;
+        archCanopy.scale.x = 0.42; // 圓柱自身 X 軸轉後朝上，壓成扁拱
+        archCanopy.position.set(1.5, 3.6, -b.d / 2 - 2.4);
         group.add(archCanopy);
+        const ribs = Math.round(canopyLen / 1.5);
+        for (let i = 0; i <= ribs; i++) {
+          const rib = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.045, 5, 14, Math.PI), this.materials.canopySteel);
+          rib.rotation.y = Math.PI / 2;
+          rib.scale.y = 0.42;
+          rib.position.set(1.5 - canopyLen / 2 + i * canopyLen / ribs, 3.6, -b.d / 2 - 2.4);
+          group.add(rib);
+        }
+        for (const z of [-2.2, 2.2]) {
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(canopyLen, 0.1, 0.1), this.materials.canopySteel);
+          beam.position.set(1.5, 3.6, -b.d / 2 - 2.4 + z);
+          group.add(beam);
+        }
+        this.addHanyuFrontDetails(group, b);
 
         // 雨棚正下方石磚步道
         const canopyFloor = new THREE.Mesh(new THREE.PlaneGeometry(canopyLen, 4.4), this.materials.pave);
@@ -1278,8 +1362,11 @@ export class CampusBuilder {
         group.add(dropOffGroup);
 
         for (let cx = -canopyLen / 2; cx <= canopyLen / 2; cx += 4.5) {
-          const cPost = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.2, 8), this.materials.metal);
-          cPost.position.set(cx + 1.5, 1.6, -b.d / 2 - 4.2);
+          const cPost = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.7, 8), this.materials.canopySteel);
+          cPost.position.set(cx + 1.5, 1.85, -b.d / 2 - 4.2);
+          const foot = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.24, 0.5), this.materials.washStone);
+          foot.position.set(cx + 1.5, 0.2, -b.d / 2 - 4.2);
+          group.add(foot);
           group.add(cPost);
         }
 
@@ -1361,6 +1448,41 @@ export class CampusBuilder {
     this.buildCoveredWalkways();
   }
 
+  // --- 涵育樓清潭路側細節（依實景照）：窗下灰牆、冷氣室外機、石椅、石墩與通風井 ---
+  addHanyuFrontDetails(group, b) {
+    const M = this.materials, front = -b.d / 2, fh = b.h / 4, pitch = b.w * 0.86 / 6;
+    const box = (w, h, d, mat, x, y, z) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      group.add(m);
+      return m;
+    };
+    for (let f = 1; f <= 3; f++) for (let c = 1; c < 6; c++) { // 最西側一格為紅磚陽台，略過
+      const x = (c - 2.5) * pitch;
+      box(2.5, 0.58, 0.1, M.washStone, x, fh * f + 0.7, front - 0.04);
+      if ((c + f) % 2 === 0 || f === 3 && c !== 3) continue;
+      for (const dx of [-0.55, 0.55]) {
+        box(0.92, 0.66, 0.4, M.wallWhite, x + dx, fh * f + 0.78, front - 0.36);
+        const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.04, 14), M.washStone);
+        fan.rotation.x = Math.PI / 2;
+        fan.position.set(x + dx - 0.12, fh * f + 0.78, front - 0.57);
+        group.add(fan);
+      }
+    }
+    for (const x of [-4.9, 0, 6.4]) { // 石椅（讓出川堂走道）
+      box(1.6, 0.16, 0.55, M.washStoneLight, x, 1.02, front - 1.1);
+      for (const s of [-0.6, 0.6]) box(0.24, 0.46, 0.5, M.washStoneLight, x + s, 0.71, front - 1.1);
+    }
+    for (const x of [-1.6, 8.6]) box(1, 0.75, 0.8, M.washStone, x, 0.85, front - 1.1); // 石墩
+    for (const x of [-6.2, 4.4]) { // 地下室通風井：綠色玻璃箱＋斜頂百葉
+      box(1.1, 0.4, 1.1, M.washStone, x, 0.68, front - 1.2);
+      box(1, 1.5, 1, M.ventGlass, x, 1.6, front - 1.2);
+      for (const y of [1.15, 1.6, 2.05]) box(1.05, 0.05, 1.05, M.canopySteel, x, y, front - 1.2);
+      box(1.1, 0.08, 1.2, M.canopySteel, x, 2.52, front - 1.2).rotation.z = 0.35;
+    }
+  }
+
   // --- 校舍棟際遮雨走廊系統（迎曦↔涵育、迎曦↔百齡、校友館↔體育館） ---
   buildCoveredWalkways() {
     const roofMat = this.materials.roofWaveBeige;
@@ -1370,7 +1492,7 @@ export class CampusBuilder {
     const corridors = [
       // 1. 涵育樓 ↔ 迎曦樓（兩端實接涵育樓南牆 (-33.5,-63.5) 與迎曦樓北牆 (-46.0,-45.9)，零縫隙連通）
       [
-        { x: -33.5, z: -63.5 },
+        { x: -34.27, z: -62.42 },
         { x: -46.0, z: -45.9 }
       ],
       // 2. 迎曦樓 ↔ 百齡樓（南北向直通廊，隨迎曦樓位置對齊）
@@ -2663,7 +2785,7 @@ export class CampusBuilder {
     row(false, -35, 63.5, 6, 2.9, -Math.PI / 2, [3]);       // 科學館前，車頭朝車道
     row(false, -50.4, 55.5, 7, 2.8, Math.PI / 2, [2, 5]);   // 對面一排，背對機車區
     row(true, 60.2, -42.4, 2, 2.8, 0);                      // 百齡樓南翼牆邊
-    row(true, 48.8, -60.8, 3, 2.8, 0, [1]);                 // 百齡樓北翼牆邊
+    row(true, 48.8, -60.8, 1, 2.8, 0);                      // 百齡樓北翼牆邊（其餘讓出川堂口）
 
     // 藍色專用車位（街景中靠機車區的那一格）
     const blue = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 2.6), M.playBlue);
