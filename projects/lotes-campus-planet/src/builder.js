@@ -155,19 +155,42 @@ export class CampusBuilder {
     welcomeGroup.add(plazaCenter);
     this.scene.add(welcomeGroup);
 
-    // 4. 西南教職員停車場（收納於圍牆內側，完全不超出圍籬）
-    const swPlazaGeo = new THREE.PlaneGeometry(21, 18);
-    const swPlaza = new THREE.Mesh(swPlazaGeo, this.materials.parkingPave);
+    // 4. 西南教職員停車場（擴充涵蓋百齡樓前方至科學館前整片西南角；Shape +Y 經 rotation.x=-PI/2 對應世界 -Z，故取負值）
+    const swParkShape = new THREE.Shape();
+    swParkShape.moveTo(-68, -42);
+    swParkShape.lineTo(-42, -42);
+    swParkShape.lineTo(-32, -60);
+    swParkShape.lineTo(-32, -84);
+    swParkShape.lineTo(-53, -84);
+    swParkShape.lineTo(-63.5, -77.5);
+    swParkShape.lineTo(-70, -58);
+    swParkShape.closePath();
+
+    const swPlaza = new THREE.Mesh(new THREE.ShapeGeometry(swParkShape), this.materials.parkingPave);
     swPlaza.rotation.x = -Math.PI / 2;
-    swPlaza.position.set(-56, 0.08, 49);
+    swPlaza.position.y = 0.08;
     swPlaza.receiveShadow = true;
     this.scene.add(swPlaza);
 
-    for (let i = -2.5; i <= 2.5; i++) {
-      const lineGeo = new THREE.PlaneGeometry(0.18, 5.0);
-      const lineMesh = new THREE.Mesh(lineGeo, this.materials.lineWhite);
+    // 百齡樓前停車格白線
+    for (let i = -3; i <= 3; i++) {
+      const lineMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 5.0), this.materials.lineWhite);
       lineMesh.rotation.x = -Math.PI / 2;
-      lineMesh.position.set(-56 + i * 2.8, 0.09, 49);
+      lineMesh.position.set(-55 + i * 2.8, 0.092, 49);
+      this.scene.add(lineMesh);
+    }
+    // 科學館前（南側延伸區）整排停車格白線（對應 IMG_3741 實景）
+    for (let z = 63; z <= 81; z += 3.0) {
+      const lineMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.18), this.materials.lineWhite);
+      lineMesh.rotation.x = -Math.PI / 2;
+      lineMesh.position.set(-35, 0.092, z);
+      this.scene.add(lineMesh);
+    }
+    // 沿南界圍牆內側停車格白線
+    for (let x = -52; x <= -40; x += 3.0) {
+      const lineMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 5.0), this.materials.lineWhite);
+      lineMesh.rotation.x = -Math.PI / 2;
+      lineMesh.position.set(x, 0.092, 81);
       this.scene.add(lineMesh);
     }
 
@@ -603,11 +626,11 @@ export class CampusBuilder {
         blCtx.fillText('百  齡  樓', 256, 84);
         const blSignMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(blCv), transparent: true, alphaTest: 0.15 });
 
-        // 塔樓正反面細節（半圓拱門框、去背「百齡樓」大字、3F 窗列、山牆三小窗）
+        // 塔樓正反面細節（半圓拱門框、去背「百齡樓」大字於 3F 窗與山牆窗之間空白處、3F 窗列、山牆三小窗）
         for (let side of [-1, 1]) {
-          // 拱門正上方「百 齡 樓」立體字樣
-          const signPlane = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.2), blSignMat);
-          signPlane.position.set(0, passH + 1.45, side * 6.22);
+          // 移至 3F 大窗與頂部三小拱窗之間的寬闊空白牆面（完全不被拱門遮擋）
+          const signPlane = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 2.5), blSignMat);
+          signPlane.position.set(0, passH + 8.3, side * 6.22);
           if (side < 0) signPlane.rotation.y = Math.PI;
           towerGroup.add(signPlane);
 
