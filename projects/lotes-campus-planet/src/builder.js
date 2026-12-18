@@ -1665,18 +1665,33 @@ export class CampusBuilder {
           gateGroup.add(cone);
         }
       } else if (g.id === 'gate_market') {
-        // 🅿️ 西南停車場出入口（實景：無高大牌樓，開闊柏油車道＋低矮端柱＋電動起落柵欄＋P 停車標誌）
-        const driveway = new THREE.Mesh(new THREE.PlaneGeometry(g.w + 1.5, 9.5), this.materials.parkingPave);
+        // 🅿️ 西南停車場出入口（實景：開闊雙車道柏油路無縫銜接停車場＋左右雙電動起落柵欄「右進左出」＋P 標誌）
+        const driveway = new THREE.Mesh(new THREE.PlaneGeometry(g.w + 1.5, 16.0), this.materials.parkingPave);
         driveway.rotation.x = -Math.PI / 2;
-        driveway.position.set(0, 0.085, 0);
+        driveway.position.set(0, 0.085, -3.2); // 往校內延伸無縫銜接西南教職員停車場
         driveway.receiveShadow = true;
         gateGroup.add(driveway);
 
-        // 路面白色進出方向標線
-        const laneLine = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 6.5), this.materials.lineWhite);
+        // 中央白色雙向車道分隔線
+        const laneLine = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 13.5), this.materials.lineWhite);
         laneLine.rotation.x = -Math.PI / 2;
-        laneLine.position.set(0, 0.095, 0);
+        laneLine.position.set(0, 0.095, -2.5);
         gateGroup.add(laneLine);
+
+        // 右進左出路面白色方向箭頭（右邊 +X 往校內 -Z「進」、左邊 -X 往校外 +Z「出」）
+        const drawArrow = (ax, az, dirZ) => {
+          const shaft = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 2.2), this.materials.lineWhite);
+          shaft.rotation.x = -Math.PI / 2;
+          shaft.position.set(ax, 0.096, az);
+          gateGroup.add(shaft);
+
+          const head = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.1, 3), this.materials.lineWhite);
+          head.rotation.x = dirZ < 0 ? -Math.PI / 2 : Math.PI / 2;
+          head.position.set(ax, 0.096, az + dirZ * 1.45);
+          gateGroup.add(head);
+        };
+        drawArrow(2.3, 1.8, -1);  // 右側：進（朝校內）
+        drawArrow(-2.3, 1.8, 1);  // 左側：出（朝校外）
 
         // 兩側低矮洗石子圍牆端柱（與圍牆等高，無上方橫樑）
         for (let s of [-g.w / 2 - 0.6, g.w / 2 + 0.6]) {
@@ -1690,23 +1705,27 @@ export class CampusBuilder {
           gateGroup.add(cap);
         }
 
-        // 右側黃色電動柵欄機箱＋紅白條紋起落桿
-        const ctrlBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.25, 0.55), this.materials.playYellow);
-        ctrlBox.position.set(g.w / 2 - 0.6, 0.62, 0);
-        ctrlBox.castShadow = true;
-        gateGroup.add(ctrlBox);
+        // 左右雙側電動柵欄機（右進、左出，各一支紅白條紋起落桿）
+        const armLen = 3.5;
+        for (let bSide of [-1, 1]) {
+          const boxX = bSide * (g.w / 2 - 0.55);
+          const ctrlBox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.25, 0.55), this.materials.playYellow);
+          ctrlBox.position.set(boxX, 0.62, 0);
+          ctrlBox.castShadow = true;
+          gateGroup.add(ctrlBox);
 
-        const armLen = 4.2;
-        for (let k = 0; k < 6; k++) {
-          const segMat = (k % 2 === 0) ? this.materials.playRed : this.materials.wallWhite;
-          const seg = new THREE.Mesh(new THREE.BoxGeometry(armLen / 6, 0.14, 0.1), segMat);
-          seg.position.set(g.w / 2 - 0.9 - (k + 0.5) * (armLen / 6), 0.95, 0);
-          gateGroup.add(seg);
+          for (let k = 0; k < 6; k++) {
+            const segMat = (k % 2 === 0) ? this.materials.playRed : this.materials.wallWhite;
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(armLen / 6, 0.14, 0.1), segMat);
+            const sx = boxX - bSide * (0.32 + (k + 0.5) * (armLen / 6));
+            seg.position.set(sx, 0.96, 0);
+            gateGroup.add(seg);
+          }
         }
 
-        // 左側藍色「P」停車場立牌
+        // 左側端柱旁藍色「P」停車場立牌
         const signPole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 8), this.materials.metal);
-        signPole.position.set(-g.w / 2 + 0.5, 1.3, 0.4);
+        signPole.position.set(-g.w / 2 - 0.6, 1.3, 1.0);
         gateGroup.add(signPole);
 
         const pCv = document.createElement('canvas');
@@ -1724,7 +1743,7 @@ export class CampusBuilder {
         pCtx.fillText('P', 64, 68);
         const pTex = new THREE.CanvasTexture(pCv);
         const pSign = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 0.12), new THREE.MeshBasicMaterial({ map: pTex }));
-        pSign.position.set(-g.w / 2 + 0.5, 2.6, 0.4);
+        pSign.position.set(-g.w / 2 - 0.6, 2.6, 1.0);
         gateGroup.add(pSign);
       } else if (g.id === 'gate_rabbit' || g.id === 'gate_peacock') {
         // 🐰 白兔門（2 個銀白雙開矮鐵門＋長排弧形接送遮雨棚＋「汽車接送區」牌）
