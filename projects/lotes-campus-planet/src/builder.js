@@ -1036,13 +1036,13 @@ export class CampusBuilder {
           group.add(cPost);
         }
 
-        // 入口側卵石花台＋「羅東船仔頭」大石碑（IMG_3730）
-        const planter = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.9, 0.8, 12), this.materials.washStone);
-        planter.position.set(-b.w / 2 - 2.6, 0.4, -b.d / 2 - 1.6);
+        // 入口側卵石花台＋「羅東船仔頭」大石碑（移至紅磚陽台正前方，與孔雀門圍牆留出安全間距不碰觸）
+        const planter = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.1, 0.75, 12), this.materials.washStone);
+        planter.position.set(-b.w / 2 + 1.2, 0.38, -b.d / 2 - 3.4);
         group.add(planter);
-        const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5, 1), this.materials.stripeDark);
+        const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 1), this.materials.stripeDark);
         stone.scale.set(0.9, 1.3, 0.7);
-        stone.position.set(-b.w / 2 - 2.6, 1.6, -b.d / 2 - 1.6);
+        stone.position.set(-b.w / 2 + 1.2, 1.35, -b.d / 2 - 3.4);
         stone.castShadow = true;
         group.add(stone);
 
