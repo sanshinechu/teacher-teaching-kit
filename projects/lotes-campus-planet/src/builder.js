@@ -866,6 +866,33 @@ export class CampusBuilder {
           group.add(band);
         }
 
+        // 涵育樓面向清潭路／白兔門外牆（+X 端牆）與中庭面頂部加上透明去背「涵育樓」大字
+        const hyCv = document.createElement('canvas');
+        hyCv.width = 512; hyCv.height = 180;
+        const hyCtx = hyCv.getContext('2d');
+        hyCtx.clearRect(0, 0, 512, 180);
+        hyCtx.font = '900 108px "LXGW WenKai TC", "Microsoft JhengHei", serif';
+        hyCtx.textAlign = 'center';
+        hyCtx.textBaseline = 'middle';
+        hyCtx.lineWidth = 8;
+        hyCtx.strokeStyle = '#ffffff';
+        hyCtx.strokeText('涵 育 樓', 256, 94);
+        hyCtx.fillStyle = '#1f4e3d';
+        hyCtx.fillText('涵 育 樓', 256, 94);
+        const hyTex = new THREE.CanvasTexture(hyCv);
+        const hySignMat = new THREE.MeshBasicMaterial({ map: hyTex, transparent: true, alphaTest: 0.15 });
+
+        // 朝清潭路／白兔門（+X 側面大白牆，位於 4F 上層清晰位置）
+        const hyEastSign = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 3.0), hySignMat);
+        hyEastSign.position.set(b.w / 2 + 0.2, b.h - 2.0, 0);
+        hyEastSign.rotation.y = Math.PI / 2;
+        group.add(hyEastSign);
+
+        // 朝中庭／新大門方向（+Z 長牆頂部）
+        const hyFrontSign = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.5), hySignMat);
+        hyFrontSign.position.set(0, b.h - 1.6, b.d / 2 + 0.2);
+        group.add(hyFrontSign);
+
         // 前後立面規則窗格
         this.addFacadeWindows(group, b.w, b.h, b.d, 4, { frontBack: true, leftRight: false });
 
