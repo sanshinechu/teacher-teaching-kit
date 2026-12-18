@@ -56,28 +56,107 @@ export class CampusBuilder {
     campusGround.receiveShadow = true;
     this.scene.add(campusGround);
 
-    // 3. 北側清潭路新大門迎賓停車廣場（完全置於校園圍牆內側，與北側圍籬平行 -45度對齊）
-    const northPlazaGeo = new THREE.PlaneGeometry(34, 16);
-    const northPlaza = new THREE.Mesh(northPlazaGeo, this.materials.parkingPave);
-    northPlaza.rotation.x = -Math.PI / 2;
-    northPlaza.rotation.z = -Math.PI / 4;
-    northPlaza.position.set(23, 0.08, -45);
-    northPlaza.receiveShadow = true;
-    this.scene.add(northPlaza);
+    // 3. 北側清潭路新大門迎賓太陽能光電停車棚廣場（依實景：雙排暖黃柱太陽能光電停車棚＋中央車道）
+    const northCarportGroup = new THREE.Group();
+    northCarportGroup.position.set(23, 0, -45);
+    northCarportGroup.rotation.y = Math.PI / 4;
 
-    // 迎賓停車格標線（沿圍籬方向平行排列，車頭朝向圍籬）
-    const ly = 5.2;
+    const northPlaza = new THREE.Mesh(new THREE.PlaneGeometry(34, 18), this.materials.parkingPave);
+    northPlaza.rotation.x = -Math.PI / 2;
+    northPlaza.position.y = 0.08;
+    northPlaza.receiveShadow = true;
+    northCarportGroup.add(northPlaza);
+
+    // 停車格白線（南北兩排對向停放）
     for (let i = -5; i <= 5; i++) {
       const lx = i * 2.8;
-      const lineGeo = new THREE.PlaneGeometry(0.18, 5.0);
-      const lineMesh = new THREE.Mesh(lineGeo, this.materials.lineWhite);
-      lineMesh.rotation.x = -Math.PI / 2;
-      lineMesh.rotation.z = -Math.PI / 4;
-      const gx = 23 + (lx + ly) / Math.SQRT2;
-      const gz = -45 + (lx - ly) / Math.SQRT2;
-      lineMesh.position.set(gx, 0.09, gz);
-      this.scene.add(lineMesh);
+      for (let side of [-1, 1]) {
+        const lineMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 4.8), this.materials.lineWhite);
+        lineMesh.rotation.x = -Math.PI / 2;
+        lineMesh.position.set(lx, 0.095, side * 5.8);
+        northCarportGroup.add(lineMesh);
+      }
     }
+
+    // 雙排太陽能光電停車棚（暖黃色立柱＋微傾太陽能板棚頂，對齊實景圖 5）
+    for (let side of [-1, 1]) {
+      const rowZ = side * 5.8;
+      // 棚頂太陽能板
+      const pvRoof = new THREE.Mesh(new THREE.BoxGeometry(30.5, 0.16, 5.4), this.materials.solarPanel);
+      pvRoof.position.set(0, 3.15, rowZ);
+      pvRoof.rotation.x = side * -0.14;
+      pvRoof.castShadow = true;
+      northCarportGroup.add(pvRoof);
+
+      // 鋁合金橫樑框架
+      const frameBeam = new THREE.Mesh(new THREE.BoxGeometry(30.6, 0.18, 0.24), this.materials.metal);
+      frameBeam.position.set(0, 2.85, rowZ - side * 1.4);
+      northCarportGroup.add(frameBeam);
+
+      // 暖黃色方柱列
+      for (let px = -14; px <= 14; px += 4.65) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.95, 0.28), this.materials.carportPost);
+        post.position.set(px, 1.48, rowZ - side * 1.4);
+        post.castShadow = true;
+        northCarportGroup.add(post);
+      }
+    }
+    this.scene.add(northCarportGroup);
+
+    // 3b. 清潭路新大門迎賓林蔭大道 ＋ 粉紅粉藍波浪彩繪廣場（依實景圖 2/3/4/6）
+    const welcomeGroup = new THREE.Group();
+    // 迎賓粉橘紅大道（從新大門 (8, -68) 筆直往南延伸至中庭彩繪廣場 (-4, -30)）
+    const avePts = { x1: 6, z1: -66, x2: -2, z2: -26 };
+    const adx = avePts.x2 - avePts.x1;
+    const adz = avePts.z2 - avePts.z1;
+    const alen = Math.hypot(adx, adz);
+    const aang = Math.atan2(adx, adz);
+
+    const aveRoad = new THREE.Mesh(new THREE.PlaneGeometry(7.2, alen), this.materials.plazaPink);
+    aveRoad.rotation.x = -Math.PI / 2;
+    aveRoad.rotation.z = -aang;
+    aveRoad.position.set((avePts.x1 + avePts.x2) / 2, 0.085, (avePts.z1 + avePts.z2) / 2);
+    aveRoad.receiveShadow = true;
+    welcomeGroup.add(aveRoad);
+
+    // 大道上的淺灰石磚橫條
+    for (let t = 0.18; t <= 0.85; t += 0.22) {
+      const strip = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.1), this.materials.plazaCream);
+      strip.rotation.x = -Math.PI / 2;
+      strip.rotation.z = -aang;
+      strip.position.set(avePts.x1 + adx * t, 0.092, avePts.z1 + adz * t);
+      welcomeGroup.add(strip);
+    }
+
+    // 中庭大型波浪彩繪廣場（粉紅＋粉藍＋米白大弧形，位於校友館北側與風雨操場北側交會處）
+    const plazaCenter = new THREE.Group();
+    plazaCenter.position.set(-4, 0.088, -26);
+
+    const baseCircle = new THREE.Mesh(new THREE.CircleGeometry(13.5, 32), this.materials.plazaCream);
+    baseCircle.rotation.x = -Math.PI / 2;
+    baseCircle.receiveShadow = true;
+    plazaCenter.add(baseCircle);
+
+    const pinkWave = new THREE.Mesh(new THREE.CircleGeometry(10.2, 28), this.materials.plazaPink);
+    pinkWave.rotation.x = -Math.PI / 2;
+    pinkWave.scale.set(1.25, 0.72, 1);
+    pinkWave.position.set(1.5, 0.008, -1.5);
+    plazaCenter.add(pinkWave);
+
+    const blueWave1 = new THREE.Mesh(new THREE.CircleGeometry(5.6, 24), this.materials.plazaBlue);
+    blueWave1.rotation.x = -Math.PI / 2;
+    blueWave1.scale.set(1.35, 0.68, 1);
+    blueWave1.position.set(-1.5, 0.014, 1.8);
+    plazaCenter.add(blueWave1);
+
+    const blueWave2 = new THREE.Mesh(new THREE.CircleGeometry(4.0, 20), this.materials.plazaBlue);
+    blueWave2.rotation.x = -Math.PI / 2;
+    blueWave2.scale.set(1.2, 0.75, 1);
+    blueWave2.position.set(5.5, 0.014, -4.5);
+    plazaCenter.add(blueWave2);
+
+    welcomeGroup.add(plazaCenter);
+    this.scene.add(welcomeGroup);
 
     // 4. 西南教職員停車場（收納於圍牆內側，完全不超出圍籬）
     const swPlazaGeo = new THREE.PlaneGeometry(21, 18);
@@ -741,6 +820,24 @@ export class CampusBuilder {
         bellMonument.rotation.y = Math.PI / 4;
         bellMonument.castShadow = true;
         group.add(bellMonument);
+
+        // 校友館東側黃色邊遮雨棚（實景圖 6）與北側連通遮雨棚（實景圖 2/4）
+        const eastAwning = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.16, b.d * 0.78), this.materials.awningYellow);
+        eastAwning.position.set(b.w / 2 + 1.3, 3.2, 0);
+        eastAwning.rotation.z = -0.18;
+        eastAwning.castShadow = true;
+        group.add(eastAwning);
+
+        const northLinkRoof = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.9, 0.2, 5.2), this.materials.steelBrown);
+        northLinkRoof.position.set(-1.5, 3.8, -b.d / 2 - 2.6);
+        northLinkRoof.rotation.x = -0.12;
+        northLinkRoof.castShadow = true;
+        group.add(northLinkRoof);
+        for (let sx of [-4.2, 1.6]) {
+          const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3.7, 8), this.materials.steelBrown);
+          lp.position.set(sx, 1.85, -b.d / 2 - 4.4);
+          group.add(lp);
+        }
 
         // 屋頂滿鋪太陽能光電板陣列
         const solarGroup = new THREE.Group();
@@ -1788,6 +1885,18 @@ export class CampusBuilder {
     treePositions.push({ x: -36, z: -20, scale: 1.4 });
     treePositions.push({ x: -36, z: -5, scale: 1.3 });
     treePositions.push({ x: -34, z: 8, scale: 1.25 });
+
+    // 5b. 清潭路新大門迎賓林蔭大道兩側茂密行道樹群（實景圖 2/4/6）
+    for (let pt of [
+      { x: -1.5, z: -56, scale: 1.35 },
+      { x: -4.0, z: -44, scale: 1.4 },
+      { x: -7.5, z: -34, scale: 1.3 },
+      { x: 9.5, z: -53, scale: 1.35 },
+      { x: 7.5, z: -41, scale: 1.4 },
+      { x: 5.5, z: -30, scale: 1.3 }
+    ]) {
+      treePositions.push(pt);
+    }
 
     // 6. 南界南昌街圍籬綠帶（避開科學館 X:-31~-19 與企鵝門 X:-15~-5）
     for (let x of [-48, -38, -17, 2]) {
