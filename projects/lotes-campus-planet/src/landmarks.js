@@ -1,8 +1,8 @@
 // 校園石碑與公共藝術（依 2026-12 實景照）：
 // 百年樹人碑、慈暉公共藝術、尊親精神堡壘，以及百齡樓川堂的布告欄、海報與充電樁。
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p68';
-import { createPalmFrond } from './polish.js?v=20261219p68';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p69';
+import { createPalmFrond } from './polish.js?v=20261219p69';
 
 const KAI = '"LXGW WenKai TC", "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif';
 const HEI = '"Microsoft JhengHei", "Noto Sans TC", sans-serif';
@@ -170,6 +170,7 @@ function buildCihuiArt(builder) {
 // ---------- 尊親精神堡壘：機車停車場北側石磚小廣場，金字朝南、浮雕朝東西 ----------
 function buildZunqinMonument(builder) {
   const M = builder.materials, { group, pick } = landmarkGroup(builder, 'zunqin_monument');
+  group.rotation.y = -Math.PI / 2; // 在圍牆外，正面（自身 +Z）朝清潭路（老師 2026-12-19 指定）
   const X1 = -6.3, X2 = 6.9, Z1 = -2.75, Z2 = 2.95; // 廣場範圍（自身座標）
   mesh(group, new THREE.BoxGeometry(X2 - X1, 0.1, Z2 - Z1), M.slate, (X1 + X2) / 2, 0.07, (Z1 + Z2) / 2).castShadow = false;
 
@@ -240,13 +241,6 @@ function buildZunqinMonument(builder) {
     mesh(group, new THREE.CylinderGeometry(0.3, 0.16, 0.42, 8), M.wallWhite, x, 3.65, -2);
     mesh(group, new THREE.CylinderGeometry(0.1, 0.36, 0.16, 8), M.stripeDark, x, 3.94, -2);
   }
-  // 北側幼兒園彩色圍欄、南側咖啡色矮欄杆（東側留出入口）
-  const colors = [M.playYellow, M.roofWaveGreen, M.playBlue, M.scooterPink, M.gateOrange];
-  for (let x = X1, i = 0; x <= X2; x += 0.42, i++) mesh(group, new THREE.CylinderGeometry(0.07, 0.07, 1.35, 6), colors[i % colors.length], x, 0.75, Z1 - 0.12);
-  mesh(group, new THREE.BoxGeometry(X2 - X1, 0.1, 0.08), M.concrete, (X1 + X2) / 2, 1.1, Z1 - 0.12);
-  const FX = X2 - 2.4;
-  for (let i = 0; i <= 4; i++) mesh(group, new THREE.BoxGeometry(0.12, 1.15, 0.12), M.steelBrown, X1 + (FX - X1) * i / 4, 0.6, Z2);
-  for (const y of [0.35, 0.7, 1.08]) mesh(group, new THREE.BoxGeometry(FX - X1, 0.06, 0.06), M.steelBrown, (X1 + FX) / 2, y, Z2);
 }
 
 // 蒲葵：百齡樓前一整排的矮棕櫚
@@ -814,6 +808,47 @@ export function addAlumniCanopyMural(group, front, y, z, w, h) {
   const m = mesh(group, new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }), front - 0.02, y, z);
   m.rotation.y = -Math.PI / 2;
   m.castShadow = false;
+}
+
+// 科學館西側出入口：沿整面牆的一長排石階、上方整排平台（老師 2026-12-19 指定）與雙開玻璃門，兩端白磁磚矮牆貼藍色磚飾（2025-07 街景）
+// wallX：西牆的 X（門朝 -X）
+export function addScienceEntrance(builder, group, wallX, depth) {
+  const M = builder.materials, H = 0.75, HW = depth / 2 - 0.3, LAND = 1.7, STEPS = 4, TREAD = 0.4;
+  const box = (w, h, d, mat, x, y, z) => mesh(group, new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+  box(LAND, H, HW * 2, M.washStoneLight, wallX - LAND / 2, H / 2, 0);
+  for (let k = 1; k <= STEPS; k++) {
+    const h = H - k * H / (STEPS + 1);
+    box(TREAD, h, HW * 2, M.washStoneLight, wallX - LAND - (k - 0.5) * TREAD, h / 2, 0);
+  }
+
+  // 門：白框、兩片玻璃、上方雨遮
+  const front = wallX - 0.14;
+  box(0.16, 2.75, 3.3, M.wallWhite, front, H + 1.375, 0);
+  for (const s of [-1, 1]) {
+    box(0.1, 2.4, 1.42, M.carGlass, front - 0.06, H + 1.24, s * 0.76);
+    box(0.08, 0.6, 0.06, M.silverArt, front - 0.15, H + 1.15, s * 0.16);
+  }
+  box(1.7, 0.2, 4.4, M.washStoneLight, wallX - 0.85, H + 3.0, 0);
+
+  // 兩側矮牆：平台段水平、石階段順著往下
+  const END = LAND + STEPS * TREAD + 0.1;
+  const profile = [[0, 0], [END, 0], [END, 0.75], [LAND, H + 0.85], [0, H + 0.85]];
+  const art = (g, w, h) => {
+    g.fillStyle = '#2f6fb5';
+    for (const x of [0.04, 0.5]) g.fillRect(w * x, h * 0.2, w * 0.035, h * 0.62);
+    g.strokeStyle = '#3f86c9'; g.lineWidth = 11; g.lineCap = 'round';
+    for (const x0 of [0.14, 0.6]) for (let i = 0; i < 3; i++) {
+      const x = w * (x0 + i * 0.11);
+      g.beginPath(); g.moveTo(x, h * 0.34); g.quadraticCurveTo(x + w * 0.05, h * 0.2, x + w * 0.07, h * 0.45); g.quadraticCurveTo(x + w * 0.02, h * 0.62, x + w * 0.075, h * 0.74); g.stroke();
+    }
+  };
+  for (const s of [-1, 1]) {
+    const geo = new THREE.ExtrudeGeometry(new THREE.Shape(profile.map(([x, y]) => new THREE.Vector2(-x, y))), { depth: 0.22, bevelEnabled: false });
+    mesh(group, geo, M.tileWhite, wallX, 0, s * (HW + 0.11) - 0.11);
+    const t = decal(group, 1.7, 0.6, 180, art);
+    t.position.set(wallX - 1.0, 0.95, s * (HW + 0.23));
+    if (s < 0) t.rotation.y = Math.PI;
+  }
 }
 
 export function buildLandmarks(builder) {
