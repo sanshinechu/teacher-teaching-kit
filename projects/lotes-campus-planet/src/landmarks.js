@@ -1,8 +1,8 @@
 // 校園石碑與公共藝術（依 2026-12 實景照）：
 // 百年樹人碑、慈暉公共藝術、尊親精神堡壘，以及百齡樓川堂的布告欄、海報與充電樁。
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p73';
-import { createPalmFrond } from './polish.js?v=20261219p73';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p74';
+import { createPalmFrond } from './polish.js?v=20261219p74';
 
 const KAI = '"LXGW WenKai TC", "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif';
 const HEI = '"Microsoft JhengHei", "Noto Sans TC", sans-serif';
@@ -693,12 +693,8 @@ export function addScienceGateSurroundings(builder, gate) {
   flat(0.9, 3.4, new THREE.MeshToonMaterial({ color: '#b98a5e' }), 0, 0.075, 1.75); // 導盲磚
   for (let i = 0; i < 7; i++) flat(3.4, 0.85, M.lineWhite, 0, 0.07, 4.6 + i * 1.8);   // 斑馬線
 
-  // 彩虹護欄
-  const rainbow = ['#e4574f', '#f2953c', '#f3d34a', '#5fb865', '#4aa3d8', '#8d6bc0'].map(color => new THREE.MeshToonMaterial({ color }));
-  for (const s of [-1, 1]) {
-    for (const z of [2.2, 3.0]) mesh(gate, new THREE.CylinderGeometry(0.06, 0.06, 1.0, 8), M.steelBrown, s * 1.15, 0.5, z);
-    rainbow.forEach((mat, i) => { mesh(gate, new THREE.CylinderGeometry(0.21, 0.21, 0.17, 18), mat, s * 1.15, 1.1, 2.18 + i * 0.17).rotation.x = Math.PI / 2; });
-  }
+  // 彩色輪圈路擋：與汽車入口旁同款，並排兩個、中間讓行人通過（老師 2026-12-19 指定）
+  for (const s of [-1, 1]) builder.addTireRack(gate.position.x + s * 1.2, gate.position.z + 1.8, Math.PI / 2);
   // 公佈欄
   for (const x of [-4.6, -2.9]) mesh(gate, new THREE.CylinderGeometry(0.05, 0.05, 2.3, 8), M.silverArt, x, 1.15, 0.5);
   mesh(gate, new THREE.BoxGeometry(1.8, 1.35, 0.14), M.silverArt, -3.75, 1.5, 0.5);

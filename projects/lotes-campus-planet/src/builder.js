@@ -1,9 +1,9 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p73';
-import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance } from './landmarks.js?v=20261219p73';
-import { NO_OUTLINE } from './toon_post.js?v=20261219p73';
-import { polishScene, createPalmFrond } from './polish.js?v=20261219p73';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p74';
+import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance } from './landmarks.js?v=20261219p74';
+import { NO_OUTLINE } from './toon_post.js?v=20261219p74';
+import { polishScene, createPalmFrond } from './polish.js?v=20261219p74';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -2873,7 +2873,7 @@ export class CampusBuilder {
       group.add(m);
       return m;
     };
-    const moto = vehicle === '機車';
+    const moto = vehicle === '機車', notice = new THREE.Group(); // notice：汽車入口的紅色停車公告
     if (moto) {
       // 中央安全島：橘色機架與遮棚、黃綠色柵欄機、紅字車位顯示器
       box(1.5, 0.22, 4.2, M.gateOrange, 0, 0.11, 0);
@@ -2900,10 +2900,10 @@ export class CampusBuilder {
       nc.textAlign = 'center'; nc.textBaseline = 'middle'; nc.fillText('停車公告', 128, 58);
       for (const y of [104, 130, 156]) nc.fillRect(34, y, 188, 5);
       const board = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.12), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(note) }));
-      board.position.set(-6.6, 1.6, 1.36);
-      group.add(board);
-      box(1.6, 1.22, 0.1, M.metal, -6.6, 1.6, 1.28);
-      box(0.1, 1.1, 0.1, M.metal, -6.6, 0.55, 1.26);
+      board.position.set(0, 1.6, 0);
+      notice.add(board);
+      notice.add(box(1.6, 1.22, 0.1, M.metal, 0, 1.6, -0.08));
+      notice.add(box(0.1, 1.1, 0.1, M.metal, 0, 0.55, -0.1));
     }
 
     // 車位顯示器紅色數字
@@ -2943,7 +2943,9 @@ export class CampusBuilder {
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.7), face);
     const stand = new THREE.Group();
     stand.position.set(signX, 0, signZ);
-    stand.rotation.y = -1.443 - group.rotation.y; // 汽車、機車看板都正對清潭路，不跟著出入口車道的角度（老師 2026-12-19 指定）
+    stand.rotation.y = (moto ? -1.443 : -1.163) - group.rotation.y; // 機車看板正對清潭路；汽車看板與後方圍牆平行（老師 2026-12-19 指定）
+    notice.position.x = 2.95; // 停車公告並排在藍色看板右邊
+    stand.add(notice);
     group.add(stand);
     sign.position.set(0, 2.55, 0);
     stand.add(sign);
