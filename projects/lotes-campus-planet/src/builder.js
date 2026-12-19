@@ -1,9 +1,9 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p74';
-import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance } from './landmarks.js?v=20261219p74';
-import { NO_OUTLINE } from './toon_post.js?v=20261219p74';
-import { polishScene, createPalmFrond } from './polish.js?v=20261219p74';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p75';
+import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance } from './landmarks.js?v=20261219p75';
+import { NO_OUTLINE } from './toon_post.js?v=20261219p75';
+import { polishScene, createPalmFrond } from './polish.js?v=20261219p75';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -3087,10 +3087,11 @@ export class CampusBuilder {
     arm.rotation.z = Math.PI / 2;
   }
 
-  addTireRack(x, z, turn = 0) {
+  addTireRack(x, z, turn = 0, scale = 1) {
     const M = this.materials, rack = new THREE.Group();
     rack.position.set(x, 0, z);
     rack.rotation.y = turn;
+    if (scale !== 1) rack.scale.setScalar(scale);
     this.scene.add(rack);
     for (const s of [-1, 1]) {
       const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.5, 0.12), M.steelBrown);
