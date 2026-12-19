@@ -440,6 +440,7 @@ export class GuideController {
     this.dialog = document.getElementById('guide-dialog');
     this.pageIndex = 0;
     this.isSpeaking = false;
+    this.audio = null;
     if (!this.dialog) return;
     injectStyles();
     this.buildShell();
@@ -451,7 +452,6 @@ export class GuideController {
   }
 
   buildShell() {
-    const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window;
     this.dialog.innerHTML = `
       <div class="guide-shell">
         <div class="guide-top">
@@ -459,7 +459,7 @@ export class GuideController {
             <h2>羅東國小 3D 校園導覽使用說明</h2>
           </div>
           <div class="guide-top-actions">
-            ${canSpeak ? '<button type="button" class="guide-tts-btn" id="guide-tts-btn">🔊 聽我唸</button>' : ''}
+            <button type="button" class="guide-tts-btn" id="guide-tts-btn">🔊 聽我唸</button>
             <button type="button" class="close-btn" id="guide-close-x" title="關閉">✕</button>
           </div>
         </div>
@@ -619,41 +619,62 @@ export class GuideController {
     nextBtn.textContent = this.pageIndex === PAGES.length - 1 ? '開始探索！' : '下一頁';
   }
 
+  setSpeakingUI(active) {
+    this.isSpeaking = active;
+    const ttsBtn = this.dialog?.querySelector('#guide-tts-btn');
+    if (ttsBtn) {
+      ttsBtn.textContent = active ? '⏹ 停止唸' : '🔊 聽我唸';
+      ttsBtn.classList.toggle('speaking', active);
+    }
+  }
+
   speakCurrentPage() {
-    if (!('speechSynthesis' in window)) return;
     this.stopSpeech();
+    const key = this.getCurrentMascot();
+    const src = `assets/audio/guide/${key}_${this.pageIndex + 1}.mp3`;
+    const audio = new Audio(src);
+    this.audio = audio;
+    audio.onplay = () => this.setSpeakingUI(true);
+    audio.onended = () => {
+      if (this.audio === audio) {
+        this.audio = null;
+        this.setSpeakingUI(false);
+      }
+    };
+    audio.onerror = () => {
+      if (this.audio === audio) this.audio = null;
+      this.speakFallback();
+    };
+    audio.play().catch(() => {
+      if (this.audio === audio) this.audio = null;
+      this.speakFallback();
+    });
+  }
+
+  speakFallback() {
+    if (!('speechSynthesis' in window)) {
+      this.setSpeakingUI(false);
+      return;
+    }
     const key = this.getCurrentMascot();
     const meta = MASCOT_META[key];
     const page = PAGES[this.pageIndex];
     const utter = new SpeechSynthesisUtterance(`${meta.greetings[this.pageIndex]} ${page.speech}`);
     utter.lang = 'zh-TW';
-    utter.rate = 1.02;
-    utter.pitch = key === 'rose' ? 1.15 : 0.98;
-    const ttsBtn = this.dialog.querySelector('#guide-tts-btn');
-    utter.onstart = () => {
-      this.isSpeaking = true;
-      if (ttsBtn) {
-        ttsBtn.textContent = '⏹ 停止唸';
-        ttsBtn.classList.add('speaking');
-      }
-    };
-    utter.onend = utter.onerror = () => {
-      this.isSpeaking = false;
-      if (ttsBtn) {
-        ttsBtn.textContent = '🔊 聽我唸';
-        ttsBtn.classList.remove('speaking');
-      }
-    };
+    utter.rate = 1.05;
+    utter.pitch = key === 'rose' ? 1.38 : 1.3;
+    utter.onstart = () => this.setSpeakingUI(true);
+    utter.onend = utter.onerror = () => this.setSpeakingUI(false);
     window.speechSynthesis.speak(utter);
   }
 
   stopSpeech() {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    this.isSpeaking = false;
-    const ttsBtn = this.dialog?.querySelector('#guide-tts-btn');
-    if (ttsBtn) {
-      ttsBtn.textContent = '🔊 聽我唸';
-      ttsBtn.classList.remove('speaking');
+    if (this.audio) {
+      this.audio.pause();
+      this.audio.currentTime = 0;
+      this.audio = null;
     }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    this.setSpeakingUI(false);
   }
 }
