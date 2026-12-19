@@ -510,6 +510,56 @@
       transition: width 0.3s;
     }
 
+    /* display:flex 會蓋過 hidden 屬性，要明寫才會真的收起來 */
+    .tourbar[hidden] {
+      display: none;
+    }
+
+    /* 巡航列最寬只到介紹卡左緣，長名稱以刪節號收尾 */
+    .tourbar {
+      max-width: calc(100vw - 728px);
+    }
+
+    .tourbar > * {
+      flex-shrink: 0;
+    }
+
+    #tour-name {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sidebar.collapsed ~ .tourbar {
+      max-width: calc(100vw - 458px);
+    }
+
+    @media (max-width: 1180px) {
+      .tour-progress {
+        display: none;
+      }
+    }
+
+    /* 視窗再窄就放不下並排，介紹卡改疊在巡航按鈕上方 */
+    @media (min-width: 769px) and (max-width: 1000px) {
+      .tourbar {
+        max-width: calc(100vw - 356px);
+      }
+
+      .detail-card {
+        bottom: 76px;
+        max-height: calc(100vh - 170px);
+        overflow-y: auto;
+      }
+
+      .detail-card:has(~ .tourbar:not([hidden])) {
+        bottom: 126px;
+        max-height: calc(100vh - 220px);
+      }
+    }
+
     .walk-controls {
       position: absolute;
       bottom: 24px;
@@ -878,6 +928,23 @@
         width: 55px;
       }
 
+      /* 巡航中：介紹卡往上讓，巡航列才按得到 */
+      .tourbar {
+        max-width: 360px !important;
+      }
+
+      .tour-progress {
+        display: block;
+      }
+
+      .detail-card:has(~ .tourbar:not([hidden])) {
+        bottom: 66px;
+      }
+
+      .bottom-bar:has(~ .tourbar:not([hidden])) {
+        display: none;
+      }
+
       #tour-name {
         font-size: 12.5px;
         max-width: 105px;
@@ -1059,6 +1126,6 @@
     </dialog>
   </div>
 
-  <script type="module" src="src/app.js?v=20261219p62"></script>
+  <script type="module" src="src/app.js?v=20261219p63"></script>
 </body>
 </html>

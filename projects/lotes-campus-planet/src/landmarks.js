@@ -1,8 +1,8 @@
 // 校園石碑與公共藝術（依 2026-12 實景照）：
 // 百年樹人碑、慈暉公共藝術、尊親精神堡壘，以及百齡樓川堂的布告欄、海報與充電樁。
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p62';
-import { createPalmFrond } from './polish.js?v=20261219p62';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p63';
+import { createPalmFrond } from './polish.js?v=20261219p63';
 
 const KAI = '"LXGW WenKai TC", "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif';
 const HEI = '"Microsoft JhengHei", "Noto Sans TC", sans-serif';
@@ -497,7 +497,131 @@ export function addPayMachines(builder, group, xs, wallZ) {
   mesh(group, new THREE.PlaneGeometry(0.62, 1.74), label, mid, 2.2, wallZ + 0.11);
 }
 
+// ---------- 校史鐘塔：校友館石階北側，碑文朝西（風雨操場） ----------
+function buildBellTower(builder) {
+  const M = builder.materials, { group, pick } = landmarkGroup(builder, 'bell_tower');
+  group.rotation.y = BUILDINGS.find(b => b.id === 'xiaoyou').rotationY - Math.PI / 2; // 自身 +Z 朝風雨操場
+  const granite = new THREE.MeshToonMaterial({ color: '#96605f' });
+  const steel = new THREE.MeshToonMaterial({ color: '#a9a69d' });
+  const bronze = new THREE.MeshToonMaterial({ color: '#4a4c50' });
+  const tile = new THREE.MeshToonMaterial({ map: canvasTexture(128, 128, (g, w, h) => {
+    g.fillStyle = '#6f6a66'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#eef0ee'; g.fillRect(4, 4, w - 8, h - 8);
+  }) });
+  tile.map.wrapS = tile.map.wrapT = THREE.RepeatWrapping;
+  tile.map.repeat.set(6, 6);
+
+  const BASE = 0.45, H = 3.7, D = 0.95, TOP = BASE + H + 0.22;
+  // 塔身輪廓：上段直、下段往外彎開
+  const half = (y) => 0.58 + 0.46 * Math.pow(Math.max(0, 1 - y / (H * 0.5)), 1.8);
+  const ys = Array.from({ length: 17 }, (_, i) => H * i / 16), V = (x, y) => new THREE.Vector2(x, y);
+  const rim = 0.15;
+  const solid = (pts, depth, mat) => mesh(group, new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth, bevelEnabled: false }), mat, 0, BASE, -depth / 2);
+  mesh(group, new THREE.BoxGeometry(2.7, BASE, 1.7), M.concrete, 0, BASE / 2, 0);
+  pick(solid([...ys.map(y => V(half(y), y)), ...[...ys].reverse().map(y => V(-half(y), y))], D, tile));
+  for (const s of [-1, 1]) solid([...ys.map(y => V(s * half(y), y)), ...[...ys].reverse().map(y => V(s * (half(y) - rim), y))], D + 0.05, granite);
+  solid([V(-0.58, H - rim), V(0.58, H - rim), V(0.58, H), V(-0.58, H)], D + 0.06, granite);
+  mesh(group, new THREE.BoxGeometry(1.24, 0.22, D + 0.14), M.concrete, 0, BASE + H + 0.11, 0);
+
+  // 黑底金字碑文
+  mesh(group, new THREE.BoxGeometry(0.62, 1.76, 0.08), granite, 0, BASE + 2.0, D / 2 + 0.04);
+  const plate = new THREE.MeshBasicMaterial({ map: canvasTexture(300, 1000, (g, w, h) => {
+    g.fillStyle = '#1d2126'; g.fillRect(0, 0, w, h);
+    column(g, '紀念張能旺先生捐獻羅東國小校地', w * 0.9, 50, 34, 37, '#e8c65a', 700);
+    column(g, '能旺老翁愛後生開黌獻地不求榮', w * 0.62, 60, 66, 67.5, '#e8c65a', 900);
+    column(g, '今朝校慶應銘記飲水思源無限情', w * 0.27, 60, 66, 67.5, '#e8c65a', 900);
+  }) });
+  mesh(group, new THREE.PlaneGeometry(0.46, 1.6), plate, 0, BASE + 2.0, D / 2 + 0.09);
+
+  // 不鏽鋼鐘架
+  const bar = (a, b, w = 0.07) => {
+    const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b);
+    const m = mesh(group, new THREE.BoxGeometry(w, w, p.distanceTo(q)), steel);
+    m.position.copy(p).add(q).multiplyScalar(0.5).setY((p.y + q.y) / 2 + TOP);
+    m.lookAt(group.localToWorld(q.clone().setY(q.y + TOP)));
+    return m;
+  };
+  group.updateWorldMatrix(true, false);
+  for (const z of [0.36, -0.36]) {
+    for (const s of [-1, 1]) {
+      bar([s * 0.52, 0, z], [s * 0.52, 1.3, z]);
+      bar([s * 0.78, 1.12, z], [s * 0.16, 1.56, z]);       // 斜屋架，上端略為凸出
+      bar([s * 0.33, 1.42, z], [s * 0.25, 0.98, z], 0.05);
+      bar([s * 0.46, 0.5, z], [s * 0.14, 1.2, z], 0.05);
+    }
+    bar([-0.34, 1.45, z], [0.34, 1.45, z]);
+    bar([-0.26, 0.98, z], [0.26, 0.98, z], 0.05);
+  }
+  for (const s of [-1, 1]) { bar([s * 0.52, 1.28, -0.36], [s * 0.52, 1.28, 0.36], 0.05); bar([s * 0.52, 0.4, -0.36], [s * 0.52, 0.4, 0.36], 0.05); }
+  // 掛鐘的彎臂
+  for (const s of [-1, 1]) {
+    bar([s * 0.52, 0.4, 0], [s * 0.36, 0.4, 0], 0.08);
+    bar([s * 0.37, 0.38, 0], [s * 0.24, 0.76, 0], 0.08);
+  }
+  bar([-0.26, 0.76, 0], [0.26, 0.76, 0], 0.08);
+  // 拉繩轉輪
+  mesh(group, new THREE.TorusGeometry(0.31, 0.035, 8, 28), steel, -0.43, TOP + 0.42, 0).rotation.y = Math.PI / 2;
+  for (const a of [0, Math.PI / 2]) mesh(group, new THREE.BoxGeometry(0.03, 0.6, 0.04), steel, -0.43, TOP + 0.42, 0).rotation.x = a;
+  // 銅鐘與八角星校徽
+  const profile = [[0, 0.7], [0.17, 0.69], [0.225, 0.64], [0.245, 0.5], [0.26, 0.3], [0.3, 0.16], [0.37, 0.06], [0.375, 0.02], [0.33, 0.02]];
+  mesh(group, new THREE.LatheGeometry(profile.reverse().map(([x, y]) => V(x, y)), 28), bronze, 0, TOP, 0);
+  for (const [r, y] of [[0.302, 0.17], [0.342, 0.1]]) mesh(group, new THREE.TorusGeometry(r, 0.008, 5, 28), steel, 0, TOP + y, 0).rotation.x = Math.PI / 2;
+  decal(group, 0.24, 0.24, 500, (g, w) => {
+    g.translate(w / 2, w / 2);
+    g.beginPath();
+    for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = w * (i % 2 ? 0.25 : i % 4 ? 0.38 : 0.47); g.lineTo(Math.sin(a) * r, -Math.cos(a) * r); }
+    g.closePath();
+    g.fillStyle = '#23252a'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#8d9197'; g.stroke();
+    g.beginPath(); g.moveTo(-w * 0.36, 0); g.lineTo(0, -w * 0.2); g.lineTo(w * 0.36, 0); g.lineTo(0, w * 0.2); g.closePath(); g.stroke();
+  }).position.set(0, TOP + 0.43, 0.275);
+}
+
+// ---------- 林蔭大道石碑：新大門內、大道起點西側，碑文朝校門 ----------
+function buildAvenueStone(builder) {
+  const M = builder.materials, { group, pick } = landmarkGroup(builder, 'avenue_stone');
+  group.rotation.y = 2.75;
+  const box = (w, h, d, mat, x, y, z) => mesh(group, new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+  const brick = new THREE.MeshToonMaterial({ color: '#c4583c' }), joint = new THREE.MeshToonMaterial({ color: '#a39b90' });
+  const BW = 2.1, BH = 1.05, BD = 1.5;
+  pick(box(BW, BH, BD, M.washStone, 0, BH / 2, 0));
+  const plate = new THREE.MeshBasicMaterial({ map: canvasTexture(1000, 480, (g, w, h) => {
+    g.fillStyle = '#1a1e26'; g.fillRect(0, 0, w, h);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f0cf6a';
+    g.font = `700 62px ${KAI}`; g.fillText('慶祝創校百十周年校慶紀念', w / 2, 80);
+    g.font = `900 212px ${KAI}`; g.fillText('林蔭大道', w / 2, 290);
+  }) });
+  mesh(group, new THREE.PlaneGeometry(1.7, 0.816), plate, 0, BH / 2 + 0.03, BD / 2 + 0.02);
+
+  // 一層層往內縮的紅磚台
+  const N = 9, CH = 0.13;
+  for (let i = 0; i < N; i++) {
+    const k = i / (N - 1), w = 1.86 - 0.72 * k, d = 1.3 - 0.5 * k, y = BH + i * CH;
+    box(w, CH - 0.025, d, brick, 0, y + CH / 2, 0);
+    box(w - 0.05, 0.03, d - 0.05, joint, 0, y + CH, 0);
+    for (let x = -w / 2 + (i % 2 ? 0.14 : 0.28); x < w / 2 - 0.05; x += 0.28) box(0.02, CH - 0.03, 0.012, joint, x, y + CH / 2, d / 2 + 0.002); // 豎縫
+  }
+
+  // 天然石：兩道直槽加一個圓洞
+  const pts = [[-0.45, 0], [-0.78, 0.22], [-0.86, 0.5], [-0.74, 0.78], [-0.56, 1.02], [-0.5, 0.96], [-0.5, 0.36], [-0.33, 0.36],
+    [-0.33, 0.95], [-0.27, 1.07], [-0.18, 1.07], [-0.13, 0.98], [-0.13, 0.36], [0.04, 0.36], [0.04, 0.96], [0.1, 1.06], [0.42, 1.0], [0.68, 0.82], [0.8, 0.5], [0.84, 0.2], [0.66, 0]];
+  const shape = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+  shape.holes.push(new THREE.Path().absarc(0.42, 0.63, 0.21, 0, Math.PI * 2, true));
+  pick(mesh(group, new THREE.ExtrudeGeometry(shape, { depth: 0.42, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.035, bevelSegments: 2 }), M.washStone, 0, BH + N * CH + 0.04, -0.21));
+
+  // 碑旁的鵝掌藤：綠葉夾黃斑，讓開碑文
+  const gold = new THREE.MeshToonMaterial({ color: '#e3d35c' });
+  for (const [x, z, r] of [[-1.55, 0.75, 0.42], [-1.75, 0.05, 0.45], [1.55, 0.75, 0.42], [1.8, 0.05, 0.5], [-0.95, 1.25, 0.26], [-0.3, 1.35, 0.22], [0.4, 1.35, 0.22], [1.0, 1.25, 0.26]]) {
+    mesh(group, new THREE.DodecahedronGeometry(r, 1), M.treeLight, x, r * 0.55, z);
+    for (let i = 0; i < 5; i++) {
+      const a = i * 2.4 + x;
+      mesh(group, new THREE.DodecahedronGeometry(r * 0.2, 0), gold, x + Math.cos(a) * r * 0.75, r * (0.75 + 0.2 * (i % 3)), z + Math.sin(a) * r * 0.75);
+    }
+  }
+}
+
 export function buildLandmarks(builder) {
+  buildBellTower(builder);
+  buildAvenueStone(builder);
   buildYingxiSteles(builder);
   buildCentenaryStone(builder);
   buildCihuiArt(builder);

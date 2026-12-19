@@ -283,6 +283,38 @@ export const BUILDINGS = [
     tags: ["天下為公", "德被斯文", "石碑", "五拾週年紀念", "老榕樹", "迎曦樓川堂"]
   },
   {
+    id: "bell_tower",
+    name: "校史鐘塔",
+    category: "landscape",
+    categoryName: "校史石碑",
+    landmark: true,
+    viewDistance: 34,
+    x: 3.0,
+    z: -11.6,
+    y: 0,
+    w: 1.8,
+    d: 2.8,
+    h: 6,
+    description: "位於校友館大門石階旁、升旗桿邊的鐘塔。塔身貼白色方磚、鑲暗紅石材邊，下半段像裙襬一樣向外展開；塔頂的不鏽鋼架掛著一口刻有八角星徽的銅鐘，旁邊有拉繩轉輪。正面黑底金字的碑文，紀念張能旺先生捐獻羅東國小校地，提醒大家飲水思源。",
+    tags: ["鐘塔", "銅鐘", "飲水思源", "張能旺先生", "捐地紀念", "校史", "校友館"]
+  },
+  {
+    id: "avenue_stone",
+    name: "林蔭大道石碑",
+    category: "landscape",
+    categoryName: "校史石碑",
+    landmark: true,
+    viewDistance: 34,
+    x: -1.4,
+    z: -62.8,
+    y: 0,
+    w: 2.6,
+    d: 2.2,
+    h: 3.4,
+    description: "位於清潭路新大門內、林蔭大道起點旁，是慶祝創校百十周年校慶的紀念石碑。洗石子基座嵌著黑底金字的「林蔭大道」，上面是一層層內縮的紅磚台，頂端的天然石刻出兩道直槽和一個圓洞，看起來就像數字「110」。",
+    tags: ["林蔭大道", "百十周年校慶", "110", "石碑", "新大門"]
+  },
+  {
     id: "cihui_art",
     name: "慈暉公共藝術",
     category: "landscape",
