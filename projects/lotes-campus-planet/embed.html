@@ -658,6 +658,9 @@
         </div>
       </a>
       <nav class="nav-links">
+        <button class="nav-btn" id="guide-btn">
+          <i data-lucide="book-open"></i><span>使用說明</span>
+        </button>
         <button class="nav-btn" id="offices-btn">
           <i data-lucide="building-2"></i><span>處室配置</span>
         </button>
@@ -760,6 +763,9 @@
       按鍵盤 WASD 或方向鍵行走 · 滑鼠拖曳環顧四周 · 按 Esc 返回鳥瞰
     </div>
 
+    <!-- 使用說明彈窗 -->
+    <dialog id="guide-dialog"></dialog>
+
     <!-- 處室總覽彈窗 -->
     <dialog id="offices-dialog">
       <div class="dialog-header">
@@ -789,7 +795,7 @@
   </div>
 
   <!-- 主邏輯程式碼載入 -->
-  <script type="module" src="src/app.js?v=20261219p76"></script>
+  <script type="module" src="src/app.js?v=20261219p77"></script>
 </body>
 </html>
 

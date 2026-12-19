@@ -1,10 +1,11 @@
 // 羅東國小 3D 校園主應用程式：介面互動、搜尋、點選校舍、導覽巡航與彈窗綁定
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS, TOUR_STATIONS } from '../data/buildings.js?v=20261219p76';
-import { SCHOOL_INFO, DEPARTMENTS, GRADE_DISTRIBUTION } from '../data/offices.js?v=20261219p76';
-import { CampusScene } from './scene.js?v=20261219p76';
-import { CampusBuilder } from './builder.js?v=20261219p76';
-import { ViewController } from './controls.js?v=20261219p76';
+import { BUILDINGS, TOUR_STATIONS } from '../data/buildings.js?v=20261219p77';
+import { SCHOOL_INFO, DEPARTMENTS, GRADE_DISTRIBUTION } from '../data/offices.js?v=20261219p77';
+import { CampusScene } from './scene.js?v=20261219p77';
+import { CampusBuilder } from './builder.js?v=20261219p77';
+import { ViewController } from './controls.js?v=20261219p77';
+import { GuideController } from './guide.js?v=20261219p77';
 
 class App {
   constructor() {
@@ -34,10 +35,12 @@ class App {
 
     this.initUI();
     this.setupEvents();
+    this.guideController = new GuideController(this);
     this.animate();
 
     const loader = document.getElementById('loading');
     if (loader) loader.remove();
+    this.guideController.maybeAutoOpen();
   }
 
   initUI() {
