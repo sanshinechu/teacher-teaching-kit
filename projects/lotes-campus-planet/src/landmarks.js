@@ -1,0 +1,355 @@
+// 校園石碑與公共藝術（依 2026-12 實景照）：
+// 百年樹人碑、慈暉公共藝術、尊親精神堡壘，以及百齡樓川堂的布告欄、海報與充電樁。
+import * as THREE from '../vendor/three.module.js';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p48';
+import { createPalmFrond } from './polish.js?v=20261219p48';
+
+const KAI = '"LXGW WenKai TC", "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif';
+const HEI = '"Microsoft JhengHei", "Noto Sans TC", sans-serif';
+
+function canvasTexture(w, h, draw) {
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  draw(cv.getContext('2d'), w, h);
+  return new THREE.CanvasTexture(cv);
+}
+
+function mesh(parent, geo, mat, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+// 去背文字貼片
+function decal(parent, w, h, px, draw) {
+  const mat = new THREE.MeshBasicMaterial({ map: canvasTexture(Math.round(w * px), Math.round(h * px), draw), transparent: true, alphaTest: 0.15 });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  parent.add(m);
+  return m;
+}
+
+// 直書一行：x 為欄中心、y 為第一個字中心
+function column(g, text, x, y, size, step, color, weight = 700) {
+  g.font = `${weight} ${size}px ${KAI}`;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillStyle = color;
+  [...text].forEach((ch, i) => g.fillText(ch, x, y + i * step));
+}
+
+function landmarkGroup(builder, id) {
+  const meta = BUILDINGS.find(b => b.id === id), group = new THREE.Group();
+  group.userData = { id, name: meta.name };
+  group.position.set(meta.x, 0, meta.z);
+  builder.scene.add(group);
+  const pick = (m) => { m.userData = { ...meta }; builder.interactiveObjects.push(m); return m; };
+  return { group, pick };
+}
+
+// ---------- 百年樹人碑：百齡樓中庭草地，碑文朝向中庭 ----------
+function buildCentenaryStone(builder) {
+  const M = builder.materials, { group, pick } = landmarkGroup(builder, 'centenary_stone');
+  group.rotation.y = Math.PI;
+  const outline = [[-2.0, 0], [-1.95, 1.4], [-1.65, 3.1], [-1.05, 3.75], [-0.1, 4.2], [0.45, 4.05], [1.2, 3.05], [1.75, 2.0], [1.95, 0.9], [1.9, 0]];
+  const geo = new THREE.ExtrudeGeometry(new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y))),
+    { depth: 0.8, bevelEnabled: true, bevelThickness: 0.28, bevelSize: 0.22, bevelSegments: 2 });
+  pick(mesh(group, geo, M.washStone, 0, 0.1, -0.4));
+
+  const W = 3.5, H = 3.7, PX = 150;
+  const text = decal(group, W, H, PX, (g, w) => {
+    const at = (x) => w / 2 + x * PX;
+    const red = '#d8232f';
+    g.lineJoin = 'round';
+    g.strokeStyle = '#5c1016';
+    g.lineWidth = 5;
+    g.font = `900 100px ${KAI}`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    [...'百年樹人'].forEach((ch, i) => g.strokeText(ch, at(0.15), 108 + i * 114));
+    column(g, '百年樹人', at(0.15), 108, 100, 114, red, 900);
+    column(g, '羅東國小創校百週年誌慶', at(1.15), 222, 27, 29, red);
+    column(g, '李登輝', at(-0.72), 330, 34, 42, red);
+    column(g, '中華民國八十七年十月', at(-1.22), 262, 26, 28, red);
+  });
+  text.position.set(0, 1.95, 0.72);
+
+  for (const [x, z, r, s] of [[-3.2, 0.9, 0.95, 0.62], [-2.5, 0.2, 0.7, 0.8], [3.0, 0.7, 0.8, 0.7], [3.9, -0.2, 0.5, 0.7]]) {
+    const rock = mesh(group, new THREE.DodecahedronGeometry(r, 1), M.washStone, x, r * s * 0.7, z);
+    rock.scale.set(1.15, s, 0.9);
+  }
+}
+
+// ---------- 慈暉公共藝術：黑色石基座＋不鏽鋼弧面雕塑＋兩座紅色花崗石斜面碑 ----------
+function buildCihuiArt(builder) {
+  const { group, pick } = landmarkGroup(builder, 'cihui_art');
+  group.rotation.y = Math.PI / 2; // 正面（自身 +Z）朝東、面向中庭
+  const granite = new THREE.MeshToonMaterial({ color: '#2b2f36' });
+  const graniteTop = new THREE.MeshToonMaterial({ color: '#4c525b' });
+  const red = new THREE.MeshToonMaterial({ color: '#8a3f40' });
+  const BASE = 1.05;
+  pick(mesh(group, new THREE.BoxGeometry(6.4, BASE, 6.4), granite, 0, BASE / 2, 0));
+  mesh(group, new THREE.BoxGeometry(6.6, 0.1, 6.6), graniteTop, 0, BASE + 0.05, 0);
+
+  // 鏡面不鏽鋼：用直條紋表現映出的天空、樹影與校舍
+  const mirror = new THREE.MeshToonMaterial({ map: canvasTexture(512, 256, (g, w, h) => {
+    g.fillStyle = '#dfe7ee'; g.fillRect(0, 0, w, h);
+    const bands = ['#f6f9fb', '#b9c6d1', '#7f9385', '#eef3f6', '#566a5f', '#cfd9e1', '#93a3b0', '#ffffff'];
+    for (let x = 0, i = 0; x < w; i++) {
+      const s = 10 + (Math.sin(i * 7.31) * 0.5 + 0.5) * 34;
+      const fade = g.createLinearGradient(0, 0, 0, h);
+      fade.addColorStop(0, '#eef4f8'); fade.addColorStop(0.35, bands[i % bands.length]); fade.addColorStop(1, bands[(i + 3) % bands.length]);
+      g.fillStyle = fade; g.fillRect(x, 0, s, h);
+      x += s;
+    }
+  }) });
+  mirror.map.wrapS = THREE.RepeatWrapping;
+  const steel = builder.materials.silverArt, top = BASE + 0.1;
+
+  // 弧面：由高聳的尖端一路繞著圓心往下掃成低矮的尾端
+  const N = 56, R = 2.1, pos = [], uv = [], index = [], rim = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, a = Math.PI * (1.18 - t * 1.62), r = R * (1 - 0.12 * t);
+    const y = 1.35 + 4.5 * Math.pow(1 - t, 1.9) + 0.5 * Math.sin(Math.PI * t) * t;
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    pos.push(x, 0, z, x, y, z);
+    uv.push(t * 2, 0, t * 2, y / 6);
+    rim.push(new THREE.Vector3(x, y, z));
+    if (i) { const k = i * 2; index.push(k - 2, k - 1, k, k, k - 1, k + 1); }
+  }
+  for (const order of [index, [...index].reverse()]) { // 內外兩面各一片，描邊才不會透出背後的線條
+    const shell = new THREE.BufferGeometry();
+    shell.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    shell.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    shell.setIndex(order);
+    shell.computeVertexNormals();
+    mesh(group, shell, mirror, 0, top, 0);
+  }
+  mesh(group, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim), 60, 0.07, 6), steel, 0, top, 0);
+
+  // 高聳的直立面板與尾端方塊
+  const first = rim[0], last = rim[N];
+  const panel = mesh(group, new THREE.BoxGeometry(0.95, 6.1, 0.26), steel, first.x + 0.25, top + 3.05, first.z - 0.12);
+  panel.rotation.y = 0.35;
+  mesh(group, new THREE.BoxGeometry(0.95, 1.35, 0.95), steel, last.x, top + 0.675, last.z);
+  // 圓形鏤空
+  const ring = mesh(group, new THREE.TorusGeometry(0.36, 0.07, 8, 24), steel, 0.35, top + 1.55, R * 0.955);
+  ring.rotation.y = 0.12;
+  mesh(group, new THREE.CircleGeometry(0.34, 24), graniteTop, 0.35, top + 1.55, R * 0.965).rotation.y = 0.12;
+
+  // 斜面碑（斜面朝自身 +Z）
+  const plaque = (angle, draw) => {
+    const stand = new THREE.Group();
+    stand.rotation.y = angle;
+    group.add(stand);
+    const L = 3.3, D = 1.15, HT = 1.25;
+    const geo = new THREE.ExtrudeGeometry(new THREE.Shape([[0, 0], [D, 0], [D, 0.16], [0.25, HT], [0, HT]].map(([x, y]) => new THREE.Vector2(x, y))), { depth: L, bevelEnabled: false });
+    geo.rotateY(-Math.PI / 2); // 剖面 X → +Z，拉伸方向 → -X
+    geo.translate(L / 2, 0, 0);
+    mesh(stand, geo, red, 0, 0, 3.4);
+    const dz = D - 0.25, dy = HT - 0.16, face = new THREE.Group();
+    face.position.set(0, (HT + 0.16) / 2, 3.4 + (D + 0.25) / 2);
+    face.rotation.x = -Math.atan2(dz, dy);
+    stand.add(face);
+    decal(face, L * 0.94, Math.hypot(dz, dy) * 0.92, 170, draw).position.z = 0.03;
+  };
+  plaque(0, (g, w, h) => { // 由右至左
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#f3d98a'; g.strokeStyle = '#4a1d1e'; g.lineWidth = 6; g.lineJoin = 'round';
+    g.font = `900 168px ${KAI}`;
+    for (const [ch, x] of [['慈', 0.74], ['暉', 0.4]]) { g.strokeText(ch, w * x, h * 0.52); g.fillText(ch, w * x, h * 0.52); }
+    column(g, '連戰敬題', w * 0.13, h * 0.24, 34, 40, '#f3d98a');
+  });
+  plaque(Math.PI / 2, (g, w, h) => { // 側面說明碑：以短線示意碑文
+    g.fillStyle = 'rgba(58, 22, 24, 0.85)';
+    for (let c = 0; c < 22; c++) for (let r = 0; r < 12; r++) if ((c * 7 + r * 5) % 11) g.fillRect(w * 0.08 + c * w * 0.039, h * 0.12 + r * h * 0.064, 9, 7);
+  });
+}
+
+// ---------- 尊親精神堡壘：機車停車場北側石磚小廣場，金字朝南、浮雕朝東西 ----------
+function buildZunqinMonument(builder) {
+  const M = builder.materials, { group, pick } = landmarkGroup(builder, 'zunqin_monument');
+  const X1 = -6.3, X2 = 6.9, Z1 = -2.75, Z2 = 2.95; // 廣場範圍（自身座標）
+  mesh(group, new THREE.BoxGeometry(X2 - X1, 0.1, Z2 - Z1), M.slate, (X1 + X2) / 2, 0.07, (Z1 + Z2) / 2).castShadow = false;
+
+  const marble = new THREE.MeshToonMaterial({ map: canvasTexture(512, 1024, (g, w, h) => {
+    g.fillStyle = '#4f7068'; g.fillRect(0, 0, w, h);
+    let s = 7;
+    const rnd = () => { s = Math.sin(s * 12.9898 + 4.1414) * 43758.5453; s -= Math.floor(s); return s; };
+    for (let i = 0; i < 90; i++) {
+      g.fillStyle = ['rgba(36,62,60,0.22)', 'rgba(128,158,140,0.2)', 'rgba(140,122,78,0.12)'][i % 3];
+      g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 20 + rnd() * 90, 10 + rnd() * 40, rnd() * 3, 0, 7); g.fill();
+    }
+    for (let i = 0; i < 46; i++) {
+      g.strokeStyle = `rgba(222,236,226,${0.18 + rnd() * 0.35})`; g.lineWidth = 0.8 + rnd() * 1.8;
+      let x = rnd() * w, y = rnd() * h;
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 6; k++) { x += (rnd() - 0.3) * 70; y += (rnd() - 0.45) * 90; g.lineTo(x, y); }
+      g.stroke();
+    }
+    g.strokeStyle = 'rgba(28,44,42,0.8)'; g.lineWidth = 4; // 石板接縫
+    for (const y of [0.09, 0.4, 0.72]) { g.beginPath(); g.moveTo(0, h * y); g.lineTo(w, h * y); g.stroke(); }
+  }) });
+  const W = 1.5, H = 5.4, D = 2.8;
+  pick(mesh(group, new THREE.BoxGeometry(W, H, D), marble, 0, 0.12 + H / 2, 0));
+
+  const text = decal(group, W * 0.96, H * 0.96, 170, (g, w, h) => {
+    const gold = '#f5c93d';
+    g.lineJoin = 'round'; g.strokeStyle = '#3f3512'; g.lineWidth = 6; g.font = `900 104px ${KAI}`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    [...'尊親精神堡壘'].forEach((ch, i) => g.strokeText(ch, w * 0.58, 135 + i * 96));
+    column(g, '尊親精神堡壘', w * 0.58, 135, 104, 96, gold, 900);
+    column(g, '朱匯森', w * 0.15, 400, 36, 62, gold);
+    g.fillStyle = 'rgba(232, 196, 84, 0.85)'; // 下方碑記以小點示意
+    for (let c = 0; c < 18; c++) for (let r = 0; r < 14; r++) if ((c * 5 + r * 3) % 13) g.fillRect(w * 0.08 + c * 11.6, h * 0.79 + r * 11.5, 5, 5);
+  });
+  text.position.set(0, 0.12 + H / 2, D / 2 + 0.03);
+
+  // 青銅浮雕：磚格、數字 88 與大樹
+  const bronze = new THREE.MeshToonMaterial({ color: '#7a5f49' });
+  const relief = new THREE.MeshToonMaterial({ map: canvasTexture(512, 600, (g, w, h) => {
+    g.fillStyle = '#6f5644'; g.fillRect(0, 0, w, h);
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 7; c++) {
+      g.fillStyle = (r + c) % 2 ? '#8a6c53' : '#7b6049';
+      g.fillRect(c * w / 7 + 4, r * h / 8 + 4, w / 7 - 8, h / 8 - 8);
+    }
+    g.fillStyle = '#3d4f49'; // 樹幹兩側鏤空露出石面
+    for (const s of [-1, 1]) {
+      g.beginPath(); g.moveTo(w / 2 + s * 46, h * 0.82); g.lineTo(w / 2 + s * 40, h * 0.6); g.lineTo(w / 2 + s * 150, h * 0.54); g.lineTo(w / 2 + s * 236, h * 0.6); g.lineTo(w / 2 + s * 236, h * 0.82); g.fill();
+    }
+    g.strokeStyle = '#a5876a'; g.lineWidth = 14; g.lineCap = 'round';
+    for (const s of [-1, -0.45, 0.45, 1]) { g.beginPath(); g.moveTo(w / 2 + s * 22, h * 0.66); g.quadraticCurveTo(w / 2 + s * 60, h * 0.55, w / 2 + s * 130, h * 0.5); g.stroke(); }
+    g.font = `900 190px ${HEI}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 16; g.strokeStyle = '#3f2e22'; g.strokeText('88', w * 0.4, h * 0.24);
+    g.fillStyle = '#b4947a'; g.fillText('88', w * 0.4, h * 0.24);
+  }) });
+  for (const s of [-1, 1]) {
+    mesh(group, new THREE.BoxGeometry(0.16, 2.2, 1.95), bronze, s * (W / 2 + 0.06), 3.95, 0);
+    const face = mesh(group, new THREE.PlaneGeometry(1.9, 2.15), relief, s * (W / 2 + 0.16), 3.95, 0);
+    face.rotation.y = s * Math.PI / 2;
+  }
+
+  // 石椅、路燈
+  for (const x of [-3.4, 3.6]) {
+    mesh(group, new THREE.BoxGeometry(1.9, 0.16, 0.6), M.concrete, x, 0.62, -1.5);
+    for (const s of [-1, 1]) mesh(group, new THREE.BoxGeometry(0.3, 0.45, 0.6), M.concrete, x + s * 0.75, 0.33, -1.5);
+  }
+  for (const x of [-1.9, 5.9]) {
+    mesh(group, new THREE.CylinderGeometry(0.07, 0.1, 3.4, 8), M.stripeDark, x, 1.8, -2);
+    mesh(group, new THREE.CylinderGeometry(0.3, 0.16, 0.42, 8), M.wallWhite, x, 3.65, -2);
+    mesh(group, new THREE.CylinderGeometry(0.1, 0.36, 0.16, 8), M.stripeDark, x, 3.94, -2);
+  }
+  // 北側幼兒園彩色圍欄、南側咖啡色矮欄杆（東側留出入口）
+  const colors = [M.playYellow, M.roofWaveGreen, M.playBlue, M.scooterPink, M.gateOrange];
+  for (let x = X1, i = 0; x <= X2; x += 0.42, i++) mesh(group, new THREE.CylinderGeometry(0.07, 0.07, 1.35, 6), colors[i % colors.length], x, 0.75, Z1 - 0.12);
+  mesh(group, new THREE.BoxGeometry(X2 - X1, 0.1, 0.08), M.concrete, (X1 + X2) / 2, 1.1, Z1 - 0.12);
+  const FX = X2 - 2.4;
+  for (let i = 0; i <= 4; i++) mesh(group, new THREE.BoxGeometry(0.12, 1.15, 0.12), M.steelBrown, X1 + (FX - X1) * i / 4, 0.6, Z2);
+  for (const y of [0.35, 0.7, 1.08]) mesh(group, new THREE.BoxGeometry(FX - X1, 0.06, 0.06), M.steelBrown, (X1 + FX) / 2, y, Z2);
+}
+
+// 蒲葵：百齡樓前一整排的矮棕櫚
+function buildFanPalm(builder, x, z, h) {
+  const M = builder.materials, palm = new THREE.Group();
+  palm.position.set(x, 0, z);
+  builder.scene.add(palm);
+  mesh(palm, new THREE.CylinderGeometry(0.2, 0.28, h, 8), M.palmTrunk, 0, h / 2, 0);
+  const frond = createPalmFrond(2.3);
+  for (let i = 0; i < 18; i++) {
+    const m = mesh(palm, frond, M.palmLeaf, 0, h - (i % 2) * 0.35, 0);
+    m.rotation.order = 'YXZ';
+    m.rotation.set(i % 2 ? 0.5 : -0.15, i * Math.PI * 2 / 18, 0);
+    m.scale.set(0.85, 0.6, 1);
+  }
+}
+
+// 樓名立體字：深色疊出厚度，最上層為字面（由右至左）
+export function raisedSign(parent, text, w, h, face, edge, x, y, z, flip) {
+  const draw = (color) => (g, cw, ch) => {
+    g.font = `900 ${ch * 0.8}px ${KAI}`;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.lineWidth = ch * 0.05; g.strokeStyle = edge; g.fillStyle = color;
+    [...text].reverse().forEach((c, i, all) => {
+      const px = cw * (i + 0.5) / all.length;
+      g.strokeText(c, px, ch * 0.53); g.fillText(c, px, ch * 0.53);
+    });
+  };
+  const s = flip ? -1 : 1;
+  for (let i = 0; i < 5; i++) {
+    const p = decal(parent, w, h, 80, draw(i === 4 ? face : edge));
+    p.position.set(x, y, z + s * i * 0.045);
+    if (flip) p.rotation.y = Math.PI;
+  }
+}
+
+// 百齡樓川堂：兩側布告欄、願景海報、電動車充電樁（tower：塔樓群組，+Z 朝停車場）
+export function addBailingPassageDetails(builder, tower) {
+  const M = builder.materials;
+  const board = new THREE.MeshToonMaterial({ map: canvasTexture(768, 224, (g, w, h) => {
+    g.fillStyle = '#8f8676'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#f4efe2'; g.fillRect(10, 10, w - 20, h - 20);
+    const tints = ['#ffe27a', '#bfe3f2', '#f9c6cf', '#cfe8c3', '#f7d3a8', '#d9d2f0'];
+    for (let i = 0; i < 6; i++) {
+      const x = 20 + i * 123;
+      g.fillStyle = '#e8e2d2'; g.fillRect(x, 20, 113, h - 40);
+      for (let k = 0; k < 4; k++) { g.fillStyle = tints[(i * 2 + k) % 6]; g.fillRect(x + 8 + (k % 2) * 51, 30 + (k >> 1) * 80, 45, 70); }
+      g.fillStyle = 'rgba(70,70,80,0.45)';
+      for (let k = 0; k < 4; k++) for (let r = 0; r < 4; r++) g.fillRect(x + 13 + (k % 2) * 51, 42 + (k >> 1) * 80 + r * 12, 34 - r * 5, 4);
+    }
+  }) });
+  for (const s of [-1, 1]) {
+    mesh(tower, new THREE.BoxGeometry(0.16, 1.75, 5.6), M.metal, s * 3.86, 2.2, 0);
+    const face = mesh(tower, new THREE.PlaneGeometry(5.5, 1.62), board, s * 3.77, 2.2, 0);
+    face.rotation.y = -s * Math.PI / 2;
+    mesh(tower, new THREE.BoxGeometry(0.18, 0.5, 4.4), M.pave, s * 3.85, 3.36, 0);
+    const title = decal(tower, 3.2, 0.46, 160, (g, w, h) => {
+      g.font = `900 54px ${KAI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#4a3216';
+      g.fillText('公　布　欄', w / 2, h / 2);
+    });
+    title.position.set(s * 3.74, 3.36, 0);
+    title.rotation.y = -s * Math.PI / 2;
+  }
+
+  // 右側柱面：六大願景海報
+  const poster = new THREE.MeshToonMaterial({ map: canvasTexture(256, 420, (g, w, h) => {
+    g.fillStyle = '#f9c62b'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#fff4cf'; g.fillRect(0, 0, w, 62);
+    g.textAlign = 'center'; g.fillStyle = '#2b5c9e'; g.font = `900 25px ${HEI}`; g.fillText('羅東國小六大願景', w / 2, 40);
+    g.fillStyle = '#4aa3df'; g.beginPath(); g.arc(w / 2, 270, 92, 0, 7); g.fill();
+    g.fillStyle = '#6dbb5a'; g.beginPath(); g.ellipse(w / 2 - 26, 250, 40, 28, 0.5, 0, 7); g.ellipse(w / 2 + 36, 304, 32, 23, -0.4, 0, 7); g.fill();
+    g.fillStyle = '#f3cfa8'; g.beginPath(); g.arc(w / 2, 168, 40, 0, 7); g.fill();
+    g.fillStyle = '#5b3a22'; g.beginPath(); g.arc(w / 2, 158, 41, Math.PI, 0); g.fill();
+  }) });
+  mesh(tower, new THREE.BoxGeometry(1.1, 1.8, 0.1), M.wallWhite, 5.1, 2.3, 6.17).castShadow = false;
+  mesh(tower, new THREE.PlaneGeometry(1.02, 1.7), poster, 5.1, 2.3, 6.24);
+
+  // 左側柱前：電動車充電樁與立牌
+  const ev = new THREE.Group();
+  ev.position.set(-4.9, 0, 6.9);
+  tower.add(ev);
+  mesh(ev, new THREE.BoxGeometry(0.34, 1.5, 0.28), M.scooterBlack, 0, 0.75, 0);
+  mesh(ev, new THREE.BoxGeometry(0.46, 0.62, 0.34), M.playBlue, 0, 1.7, 0);
+  mesh(ev, new THREE.BoxGeometry(0.3, 0.22, 0.04), M.wallWhite, 0, 1.78, 0.19);
+  const cable = mesh(ev, new THREE.TorusGeometry(0.3, 0.035, 6, 18, Math.PI), M.scooterBlack, 0.3, 1.35, 0.1);
+  cable.rotation.z = Math.PI;
+  mesh(ev, new THREE.CylinderGeometry(0.045, 0.045, 2.6, 8), M.silverArt, 1.0, 1.3, 0);
+  const sign = new THREE.MeshBasicMaterial({ map: canvasTexture(200, 320, (g, w, h) => {
+    g.fillStyle = '#27457f'; g.fillRect(0, 0, w, 205);
+    g.fillStyle = '#ffffff'; g.fillRect(24, 22, w - 48, 161); g.fillRect(0, 205, w, h - 205);
+    g.fillStyle = '#2f8f4e'; g.fillRect(48, 52, 50, 104); g.fillStyle = '#ffffff'; g.fillRect(57, 62, 32, 24);
+    g.fillStyle = '#27457f'; g.fillRect(112, 106, 52, 30); g.fillRect(120, 92, 34, 18);
+    g.beginPath(); g.arc(123, 138, 8, 0, 7); g.arc(153, 138, 8, 0, 7); g.fill();
+    g.font = `900 38px ${HEI}`; g.textAlign = 'center'; g.fillStyle = '#222b3a';
+    g.fillText('電動汽車', w / 2, 250); g.fillText('充電專用', w / 2, 298);
+  }) });
+  mesh(ev, new THREE.BoxGeometry(0.84, 1.32, 0.05), M.silverArt, 1.0, 2.35, 0.05);
+  mesh(ev, new THREE.PlaneGeometry(0.8, 1.28), sign, 1.0, 2.35, 0.09);
+}
+
+export function buildLandmarks(builder) {
+  buildCentenaryStone(builder);
+  buildCihuiArt(builder);
+  buildZunqinMonument(builder);
+  for (const [x, z, h] of [[-31, 38.2, 3.9], [-27, 38.4, 3.5], [-22.8, 38.2, 4.1], [-41.8, 29, 3.8]]) buildFanPalm(builder, x, z, h);
+}

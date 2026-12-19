@@ -1,10 +1,10 @@
 // 羅東國小 3D 校園主應用程式：介面互動、搜尋、點選校舍、導覽巡航與彈窗綁定
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS, TOUR_STATIONS } from '../data/buildings.js?v=20261219p46';
-import { SCHOOL_INFO, DEPARTMENTS, GRADE_DISTRIBUTION } from '../data/offices.js?v=20261219p46';
-import { CampusScene } from './scene.js?v=20261219p46';
-import { CampusBuilder } from './builder.js?v=20261219p46';
-import { ViewController } from './controls.js?v=20261219p46';
+import { BUILDINGS, TOUR_STATIONS } from '../data/buildings.js?v=20261219p48';
+import { SCHOOL_INFO, DEPARTMENTS, GRADE_DISTRIBUTION } from '../data/offices.js?v=20261219p48';
+import { CampusScene } from './scene.js?v=20261219p48';
+import { CampusBuilder } from './builder.js?v=20261219p48';
+import { ViewController } from './controls.js?v=20261219p48';
 
 class App {
   constructor() {
@@ -170,7 +170,7 @@ class App {
     if (triggerFlight) {
       // 依組長要求再拉遠為 2 倍視距（最小距離 150 米，建物跨度 5.2 倍），畫面全面縮小，超大廣角看清全貌與周圍環境
       const buildingSpan = Math.max(b.w, b.d, b.h || 15);
-      const viewDistance = Math.max(150, buildingSpan * 5.2);
+      const viewDistance = b.viewDistance || Math.max(150, buildingSpan * 5.2); // 石碑等小地標拉近看
       this.viewController.flyTo(b.x, b.z, viewDistance);
     }
 

@@ -1,6 +1,6 @@
 // 羅東國小 3D 視角控制：支援 3D 鳥瞰、2D 俯視與第三人稱主角跟隨漫遊行走
 import * as THREE from '../vendor/three.module.js';
-import { MascotPlayer } from './mascot.js?v=20261219p46';
+import { MascotPlayer } from './mascot.js?v=20261219p48';
 
 export class ViewController {
   constructor(campusScene, buildings) {
@@ -249,8 +249,8 @@ export class ViewController {
         continue;
       }
       // 排除大門、操場、中庭花園、停車場等開闊地面，主角可以在上面自由走動！
-      if (b.category === 'gate' || b.category === 'service' || b.category === 'landscape' ||
-          b.id === 'track_field' || b.id === 'courtyard' || b.id.startsWith('parking')) continue;
+      if (!b.landmark && (b.category === 'gate' || b.category === 'service' || b.category === 'landscape' ||
+          b.id === 'track_field' || b.id === 'courtyard' || b.id.startsWith('parking'))) continue;
       const minX = b.x - b.w / 2 - margin;
       const maxX = b.x + b.w / 2 + margin;
       const minZ = b.z - b.d / 2 - margin;

@@ -1,8 +1,9 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p46';
-import { NO_OUTLINE } from './toon_post.js?v=20261219p46';
-import { polishScene, createPalmFrond } from './polish.js?v=20261219p46';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p48';
+import { buildLandmarks, raisedSign, addBailingPassageDetails } from './landmarks.js?v=20261219p48';
+import { NO_OUTLINE } from './toon_post.js?v=20261219p48';
+import { polishScene, createPalmFrond } from './polish.js?v=20261219p48';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -22,6 +23,7 @@ export class CampusBuilder {
     this.buildMotoParking(); // 西南角機車停車場
     this.buildCarParking();  // 百齡樓與科學館前汽車停車場
     this.buildRealCampusLandmarks(); // 幼兒園遊戲場、孔雀門溜滑梯、原民竹木屋、公共藝術
+    buildLandmarks(this); // 百年樹人碑、慈暉公共藝術、尊親精神堡壘
     this.buildTrees();
     polishScene(this.scene, this.materials, this.interactiveObjects); // 補細節並合併網格
     return this.interactiveObjects;
@@ -526,7 +528,7 @@ export class CampusBuilder {
   // --- 核心校舍群立體造型（依 1151218 實景 24 張照片精準還原立面細節） ---
   buildBuildings() {
     BUILDINGS.forEach(b => {
-      if (b.category === "gate" || b.id === "track_field" || b.id === "courtyard" || b.id === "circular_pavilion" || b.id === "atayal_house" || b.id.startsWith("parking")) return;
+      if (b.category === "gate" || b.landmark || b.id === "track_field" || b.id === "courtyard" || b.id === "circular_pavilion" || b.id === "atayal_house" || b.id.startsWith("parking")) return;
 
       const group = new THREE.Group();
       group.userData = { id: b.id, name: b.name };
@@ -626,29 +628,13 @@ export class CampusBuilder {
         towerGroup.add(upper);
         this.interactiveObjects.push(upper);
 
-        // 透明去背「百 齡 樓」大字貼圖（正反兩面皆正向可讀）
-        const blCv = document.createElement('canvas');
-        blCv.width = 512; blCv.height = 160;
-        const blCtx = blCv.getContext('2d');
-        blCtx.clearRect(0, 0, 512, 160);
-        blCtx.font = '900 96px "LXGW WenKai TC", "Microsoft JhengHei", serif';
-        blCtx.textAlign = 'center';
-        blCtx.textBaseline = 'middle';
-        blCtx.lineWidth = 8;
-        blCtx.strokeStyle = '#2b3138';
-        blCtx.strokeText('百  齡  樓', 256, 84);
-        blCtx.fillStyle = '#f2c94c';
-        blCtx.fillText('百  齡  樓', 256, 84);
-        const blSignMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(blCv), transparent: true, alphaTest: 0.15 });
+        // 樓名（由右至左）：停車場側為拱門上方的古銅立體字，中庭側為三小窗下方的金字
+        raisedSign(towerGroup, '百齡樓', 8.2, 2.2, '#c2a670', '#4b3a22', 0, passH + 1.65, 6.14, false);
+        raisedSign(towerGroup, '百齡樓', 7.6, 2.3, '#f0c43c', '#4a3a12', 0, passH + 8.3, -6.14, true);
+        addBailingPassageDetails(this, towerGroup);
 
         // 塔樓正反面細節（半圓拱門框、去背「百齡樓」大字於 3F 窗與山牆窗之間空白處、3F 窗列、山牆三小窗）
         for (let side of [-1, 1]) {
-          // 移至 3F 大窗與頂部三小拱窗之間的寬闊空白牆面（完全不被拱門遮擋）
-          const signPlane = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 2.5), blSignMat);
-          signPlane.position.set(0, passH + 8.3, side * 6.22);
-          if (side < 0) signPlane.rotation.y = Math.PI;
-          towerGroup.add(signPlane);
-
           // 拱門門眉厚實淺灰飾框＋拱洞深影
           const SPRING = 3.1, RISE = 1.5, HALF = 3.9; // 起拱高、拱高、半寬
           const arc = (grow, steps = 20) => Array.from({ length: steps + 1 }, (_, i) => {
@@ -692,21 +678,27 @@ export class CampusBuilder {
 
         // 正面（朝西南停車場）左側 2F 醒目彩色 LED 電視牆看板（IMG_3741 實景特色！）
         const ledCv = document.createElement('canvas');
-        ledCv.width = 256; ledCv.height = 128;
+        ledCv.width = 640; ledCv.height = 300;
         const ledCtx = ledCv.getContext('2d');
-        const grad = ledCtx.createLinearGradient(0, 0, 256, 128);
-        grad.addColorStop(0, '#ec4899');
-        grad.addColorStop(0.5, '#8b5cf6');
-        grad.addColorStop(1, '#3b82f6');
+        const grad = ledCtx.createLinearGradient(0, 0, 640, 0);
+        grad.addColorStop(0, '#3aa7dc'); grad.addColorStop(0.16, '#d6348f'); grad.addColorStop(0.85, '#c72c86'); grad.addColorStop(1, '#7a4fc0');
         ledCtx.fillStyle = grad;
-        ledCtx.fillRect(0, 0, 256, 128);
-        ledCtx.fillStyle = '#ffffff';
-        ledCtx.font = 'bold 28px "Microsoft JhengHei", sans-serif';
-        ledCtx.textAlign = 'center';
-        ledCtx.fillText('羅東國小歡迎您', 128, 72);
-        const ledBoard = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.1, 0.22), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(ledCv) }));
-        ledBoard.position.set(-8.6, passH + 1.0, 5.2);
-        towerGroup.add(ledBoard);
+        ledCtx.fillRect(0, 0, 640, 300);
+        ledCtx.fillStyle = '#0d0f14';
+        ledCtx.fillRect(34, 74, 572, 166);
+        ledCtx.textAlign = 'center'; ledCtx.textBaseline = 'middle';
+        const ledText = (text, x, y, size, color) => {
+          ledCtx.font = `900 ${size}px "Microsoft JhengHei", sans-serif`;
+          ledCtx.fillStyle = color;
+          ledCtx.fillText(text, x, y);
+        };
+        ledText('羅東囝仔的學習樂園', 320, 39, 42, '#fff3b0');
+        ledText('羅東國小歡迎您', 320, 130, 60, '#ffd92e');
+        ledText('百年薪傳　羅小展翅', 320, 200, 38, '#ff5a4d');
+        ledText('宜蘭中山獅子會　捐贈', 320, 271, 30, '#ffffff');
+        const ledBoard = new THREE.Mesh(new THREE.BoxGeometry(5.4, 2.55, 0.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(ledCv) }));
+        ledBoard.position.set(-14.6, 6.0, 7.62); // 川堂左側北翼外牆 2F（以百齡樓為座標）
+        group.add(ledBoard);
 
         // 歐式三角形尖頂山牆屋頂
         const gableShape = new THREE.Shape();
@@ -2803,9 +2795,7 @@ export class CampusBuilder {
           bodies[Math.floor((Math.abs(Math.sin(n * 12.9898 + 1) * 43758.5453) % 1) * bodies.length)]);
       }
     };
-    row(true, 36.2, -79.5, 12, -1);
-    row(true, 38.6, -76, 9, 1);
-    row(true, 45.2, -72.6, 5, -1);
+    row(true, 42.2, -73.4, 8, -1); // 尊親精神堡壘廣場欄杆前
     row(true, 47.6, -72.6, 5, 1);
     row(true, 52.2, -75, 3, -1);
     row(false, -81.4, 13, 17, 1);
@@ -3394,28 +3384,6 @@ export class CampusBuilder {
     }
 
     this.scene.add(cabin);
-
-    // 4. 百齡樓前庭銀色流線型不鏽鋼公共藝術雕塑與石碑（對應 IMG_3750）
-    const artGroup = new THREE.Group();
-    artGroup.position.set(-14, 0, 20);
-
-    const artBase = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 3.2, 0.4, 20), this.materials.washStone);
-    artBase.position.y = 0.2;
-    artGroup.add(artBase);
-
-    const blade1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 5.4, 1.6), this.materials.silverArt);
-    blade1.position.set(-0.5, 3.0, 0);
-    blade1.rotation.z = -0.14;
-    blade1.castShadow = true;
-    artGroup.add(blade1);
-
-    const blade2 = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.35, 10, 22, Math.PI * 1.15), this.materials.silverArt);
-    blade2.position.set(0.6, 2.2, 0.3);
-    blade2.rotation.y = 0.5;
-    blade2.castShadow = true;
-    artGroup.add(blade2);
-
-    this.scene.add(artGroup);
   }
 
   // --- 高聳大王椰子樹生成器（羅東國小中庭與百齡樓／校友館前最具代表性植栽） ---
@@ -3458,7 +3426,7 @@ export class CampusBuilder {
     const palmPositions = [
       { x: -24, z: 16, h: 12.5 },
       { x: -12, z: 26, h: 11.8 },
-      { x: -32, z: 18, h: 10.5 },
+      { x: -30, z: 12, h: 10.5 },
       { x: -20, z: 29, h: 12.0 },
       { x: 2.5, z: -15, h: 10.2 }, // 校友館正面左前方大王椰子（IMG_3749）
       { x: 2.5, z: 5, h: 11.0 },
@@ -3511,6 +3479,9 @@ export class CampusBuilder {
     treePositions.push({ x: -15.3, z: 81, scale: 1.1 });
     // 6b. 機車停車場外人行道的行道樹（依街景照）
     treePositions.push({ x: -68.6, z: 84.4, scale: 0.85 }, { x: -62, z: 85.4, scale: 0.8 }, { x: -50.5, z: 79.5, scale: 1.3 });
+
+    // 6c. 尊親精神堡壘小廣場
+    treePositions.push({ x: -74.2, z: 36.6, scale: 0.9 }, { x: -64.9, z: 37.2, scale: 0.85 });
 
     // 校門、遮雨走廊與圍牆淨空防護（嚴格禁止長樹與穿透結構）
     const gates = BUILDINGS.filter(b => b.category === "gate");
