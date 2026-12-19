@@ -1,9 +1,9 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p70';
-import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance } from './landmarks.js?v=20261219p70';
-import { NO_OUTLINE } from './toon_post.js?v=20261219p70';
-import { polishScene, createPalmFrond } from './polish.js?v=20261219p70';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p71';
+import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance } from './landmarks.js?v=20261219p71';
+import { NO_OUTLINE } from './toon_post.js?v=20261219p71';
+import { polishScene, createPalmFrond } from './polish.js?v=20261219p71';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -784,8 +784,8 @@ export class CampusBuilder {
       } else if (b.id === "yingxi") {
         // 🏛️ 迎曦樓（依實景 IMG_3736 / 3737 / 3747：雙棟並列＋灰色洗石子牆＋1F 橘色小磚＋淺色水泥欄板與紅花格磚＋金色樓名）
         const wingDefs = [
-          { wz: -8.2, wh: 15.5, hasGable: true },
-          { wz: 8.2, wh: 16.2, hasGable: false }
+          { wz: -8.2, wh: 15.5 },
+          { wz: 8.2, wh: 16.2 }
         ];
         // 紅色花格磚（一片四孔）
         const lattice = (x, y, z) => {
@@ -943,18 +943,12 @@ export class CampusBuilder {
           tiles.receiveShadow = true;
         }
 
-        // 屋頂三角形山牆＋光電板
-        const gShape = new THREE.Shape();
-        gShape.moveTo(-4.2, 0); gShape.lineTo(0, 3.0); gShape.lineTo(4.2, 0); gShape.closePath();
-        const gGeo = new THREE.ExtrudeGeometry(gShape, { depth: 7.2, bevelEnabled: false });
-        gGeo.translate(0, 0, -3.6);
-        const yGable = new THREE.Mesh(gGeo, this.materials.washStone);
-        yGable.position.set(0, 16.5, -8.2);
-        group.add(yGable);
-
-        const solarPanel = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.78, 0.18, 6.2), this.materials.solarPanel);
-        solarPanel.position.set(0, 17.5, 9.7); // 對齊南棟屋頂平台中心
-        group.add(solarPanel);
+        // 南北兩棟都是平屋頂，各鋪一片水平光電板（老師 2026-12-19 指定，沒有尖屋頂）
+        for (const [y, z] of [[16.8, -9.7], [17.5, 9.7]]) {
+          const pv = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.78, 0.18, 6.2), this.materials.solarPanel);
+          pv.position.set(0, y, z); // 對齊各棟屋頂平台中心
+          group.add(pv);
+        }
 
         // 南棟側面透明去背「迎 曦 樓」大字（對齊官方導覽圖）
         const yxCv = document.createElement('canvas');
