@@ -1,8 +1,8 @@
 // 校園石碑與公共藝術（依 2026-12 實景照）：
 // 百年樹人碑、慈暉公共藝術、尊親精神堡壘，以及百齡樓川堂的布告欄、海報與充電樁。
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p63';
-import { createPalmFrond } from './polish.js?v=20261219p63';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p64';
+import { createPalmFrond } from './polish.js?v=20261219p64';
 
 const KAI = '"LXGW WenKai TC", "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif';
 const HEI = '"Microsoft JhengHei", "Noto Sans TC", sans-serif';
@@ -617,6 +617,93 @@ function buildAvenueStone(builder) {
       mesh(group, new THREE.DodecahedronGeometry(r * 0.2, 0), gold, x + Math.cos(a) * r * 0.75, r * (0.75 + 0.2 * (i % 3)), z + Math.sin(a) * r * 0.75);
     }
   }
+}
+
+// 海豚門外側（2025-07 街景）：左邊是南門地下停車場 B 梯小屋，中間粉紅磚走道，右邊花台與電箱
+// gate：校門群組，+Z 朝南昌街、+X 朝北
+export function addDolphinGateSurroundings(builder, gate) {
+  const M = builder.materials;
+  const box = (w, h, d, mat, x, y, z) => mesh(gate, new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+  const yellow = new THREE.MeshToonMaterial({ color: '#f0c419' });
+  const path = mesh(gate, new THREE.PlaneGeometry(3.4, 5), M.plazaPink, 0, 0.07, 2.5);
+  path.rotation.x = -Math.PI / 2;
+  path.castShadow = false;
+
+  // B 梯小屋
+  const hx = -5.4, hz = 1.95;
+  box(5.6, 2.7, 2.9, yellow, hx, 1.35, hz);
+  box(5.9, 0.28, 3.2, yellow, hx, 2.84, hz);
+  box(1.1, 2.0, 0.06, M.metal, hx + 0.4, 1.2, hz + 1.46);      // 門洞
+  box(1.5, 0.2, 0.7, M.washStone, hx + 0.4, 0.1, hz + 1.75);   // 門前台階
+  decal(gate, 1.15, 1.75, 160, (g, w, h) => {                  // 打開的不鏽鋼門
+    g.fillStyle = '#b4b0a6'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#ffffff'; g.fillRect(w * 0.14, h * 0.1, w * 0.72, h * 0.22);
+    g.fillStyle = '#16181c'; g.fillRect(w * 0.14, h * 0.32, w * 0.72, h * 0.12);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `900 50px ${HEI}`; g.fillText('B 梯', w / 2, h * 0.215);
+    g.fillStyle = '#ffffff'; g.font = `700 25px ${HEI}`; g.fillText('往停車場', w / 2, h * 0.382);
+  }).position.set(hx + 1.55, 1.22, hz + 1.48);
+  decal(gate, 1.7, 0.5, 160, (g, w, h) => {
+    g.fillStyle = '#1b1b1b'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `900 42px ${HEI}`; g.fillText('南門地下停車場', w / 2, h / 2, w * 0.96);
+  }).position.set(hx - 1.6, 1.6, hz + 1.47);
+
+  // 兩側花台
+  for (const [x, w] of [[-2.15, 0.7], [4.0, 4.4]]) {
+    box(w, 0.42, 3.4, M.washStone, x, 0.21, 2.0);
+    box(w - 0.24, 0.08, 3.16, M.artificialTurf, x, 0.44, 2.0);
+  }
+  for (const [x, z, r] of [[2.6, 1.1, 0.5], [3.6, 0.9, 0.7], [4.8, 1.0, 0.62]]) mesh(gate, new THREE.DodecahedronGeometry(r, 1), M.treeLight, x, 0.45 + r * 0.7, z);
+
+  // 電箱與黃黑警示底座
+  const stripes = new THREE.MeshToonMaterial({ map: canvasTexture(256, 32, (g, w, h) => {
+    g.fillStyle = '#e8a33a'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#25262a';
+    for (let x = -32; x < w; x += 44) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + 22, h); g.lineTo(x + 44, 0); g.lineTo(x + 22, 0); g.fill(); }
+  }) });
+  box(2.7, 0.22, 0.95, stripes, 4.7, 0.55, 3.0);
+  box(1.05, 1.0, 0.8, M.silverArt, 4.0, 1.16, 3.0);
+  box(1.35, 1.3, 0.8, new THREE.MeshToonMaterial({ color: '#8fae9c' }), 5.3, 1.31, 3.0);
+
+  // 圍籬上的校園導覽牌
+  decal(gate, 1.5, 1.0, 160, (g, w, h) => {
+    g.fillStyle = '#6cc3ea'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#f7fbf4'; g.fillRect(w * 0.07, h * 0.12, w * 0.86, h * 0.76);
+    g.strokeStyle = '#b0202c'; g.lineWidth = 7; g.strokeRect(w * 0.16, h * 0.24, w * 0.62, h * 0.52);
+    g.fillStyle = '#8fce6b'; g.fillRect(w * 0.18, h * 0.27, w * 0.58, h * 0.46);
+    g.fillStyle = '#2f7fd6'; g.fillRect(w * 0.46, h * 0.31, w * 0.24, h * 0.2);
+    g.fillStyle = '#d8232f'; g.beginPath(); g.arc(w * 0.78, h * 0.34, 9, 0, Math.PI * 2); g.fill();
+  }).position.set(2.9, 1.55, 0.12);
+}
+
+// 科學館側門外側（2025-07 街景）：導盲磚穿過一對彩虹護欄，接南昌街斑馬線；科學館牆邊有公佈欄
+// gate：校門群組，+Z 朝南昌街、+X 朝東
+export function addScienceGateSurroundings(builder, gate) {
+  const M = builder.materials;
+  const flat = (w, d, mat, x, y, z) => {
+    const m = mesh(gate, new THREE.PlaneGeometry(w, d), mat, x, y, z);
+    m.rotation.x = -Math.PI / 2;
+    m.castShadow = false;
+  };
+  flat(3.6, 3.4, M.parkingPave, 0, 0.06, 1.75);
+  flat(0.9, 3.4, new THREE.MeshToonMaterial({ color: '#b98a5e' }), 0, 0.075, 1.75); // 導盲磚
+  for (let i = 0; i < 7; i++) flat(3.4, 0.85, M.lineWhite, 0, 0.07, 4.6 + i * 1.8);   // 斑馬線
+
+  // 彩虹護欄
+  const rainbow = ['#e4574f', '#f2953c', '#f3d34a', '#5fb865', '#4aa3d8', '#8d6bc0'].map(color => new THREE.MeshToonMaterial({ color }));
+  for (const s of [-1, 1]) {
+    for (const z of [2.2, 3.0]) mesh(gate, new THREE.CylinderGeometry(0.06, 0.06, 1.0, 8), M.steelBrown, s * 1.15, 0.5, z);
+    rainbow.forEach((mat, i) => { mesh(gate, new THREE.CylinderGeometry(0.21, 0.21, 0.17, 18), mat, s * 1.15, 1.1, 2.18 + i * 0.17).rotation.x = Math.PI / 2; });
+  }
+  // 公佈欄
+  for (const x of [-4.6, -2.9]) mesh(gate, new THREE.CylinderGeometry(0.05, 0.05, 2.3, 8), M.silverArt, x, 1.15, 0.5);
+  mesh(gate, new THREE.BoxGeometry(1.8, 1.35, 0.14), M.silverArt, -3.75, 1.5, 0.5);
+  decal(gate, 1.66, 1.2, 150, (g, w, h) => {
+    g.fillStyle = '#7d8791'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#23408f'; g.fillRect(0, 0, w, h * 0.22);
+    g.fillStyle = '#ffffff'; g.font = `700 26px ${HEI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('公佈欄', w / 2, h * 0.115);
+    g.fillStyle = '#f4f1e8'; g.fillRect(w * 0.2, h * 0.36, w * 0.16, h * 0.34); g.fillRect(w * 0.66, h * 0.32, w * 0.14, h * 0.38);
+  }).position.set(-3.75, 1.5, 0.585);
 }
 
 export function buildLandmarks(builder) {

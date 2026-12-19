@@ -1,9 +1,9 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p63';
-import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines } from './landmarks.js?v=20261219p63';
-import { NO_OUTLINE } from './toon_post.js?v=20261219p63';
-import { polishScene, createPalmFrond } from './polish.js?v=20261219p63';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p64';
+import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings } from './landmarks.js?v=20261219p64';
+import { NO_OUTLINE } from './toon_post.js?v=20261219p64';
+import { polishScene, createPalmFrond } from './polish.js?v=20261219p64';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -2089,16 +2089,15 @@ export class CampusBuilder {
 
       // 東界南昌街段（操場東圍籬）
       { x1: 81, z1: -14, x2: 83, z2: 15 },
-      // [留設海豚門開口: 83,15 至 83,25]
+      // [留設操場側門（海豚門）開口: 83,15 至 83,25；平面圖把跑道畫成橫向，圖的上方是實際的東側]
       { x1: 83, z1: 25, x2: 84, z2: 63 },
-      // [留設恐龍門開口: 84,63 至 84,73]
-      { x1: 84, z1: 73, x2: 86, z2: 79 },
+      { x1: 84, z1: 63, x2: 86, z2: 79 },
       { x1: 86, z1: 79, x2: 82, z2: 86 },
 
       // 南界南昌街段（體育館南緣）
-      { x1: 82, z1: 86, x2: -5, z2: 86 },
-      // [留設企鵝門開口: -5,86 至 -15,86]
-      { x1: -15, z1: 86, x2: -54, z2: 86 },
+      { x1: 82, z1: 86, x2: -9.8, z2: 86 },
+      // [留設兩扇側門開口: 恐龍門 -9.8 至 -15、科學館側門 -15 至 -19.4（緊貼科學館東側，老師 2026-12-19 以街景指定）]
+      { x1: -19.4, z1: 86, x2: -54, z2: 86 },
       { x1: -54, z1: 86, x2: -65, z2: 79 },
 
       // 西南界開元市場段與西界民族路段
@@ -2416,6 +2415,15 @@ export class CampusBuilder {
         );
         centerCrest.position.set(0, 1.0, 0);
         gateGroup.add(centerCrest);
+
+        // 門旁小企鵝：這裡就是開元市場門（企鵝門）
+        const stand = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.5, 1.4), this.materials.washStoneLight);
+        stand.position.set(-9, 0.25, 1.4);
+        gateGroup.add(stand);
+        const penguin = this.createAnimalSculpture('gate_penguin');
+        penguin.scale.setScalar(0.42);
+        penguin.position.set(-9, 0.5, 1.4);
+        gateGroup.add(penguin);
       } else if (g.id === 'gate_new') {
         // 🏛️ 清潭路新大門（依實景插畫 100% 還原：左高右低斜頂清水模大門＋「羅東囝仔的學習樂園」彩色大字＋左柱八角校徽與直書木牌＋雙電動紅白柵欄與三角錐）
         const warmGateMat = new THREE.MeshToonMaterial({ color: '#dfd8d0' });
@@ -2699,11 +2707,11 @@ export class CampusBuilder {
           gateGroup.add(miniAnimal);
         }
       } else {
-        // 🚪 海豚門／恐龍門／企鵝門（精緻 3.2m 小側門＋兩側同款通透格柵鐵網與路緣石無縫連接至左右圍牆！）
+        // 🚪 海豚門／恐龍門／科學館側門（精緻 3.2m 小側門＋兩側同款通透格柵鐵網與路緣石無縫連接至左右圍牆！）
         const meshFrameMat = this.materials.steelBrown;
         const gateH = 2.05;
-        const doorW = 3.2;          // 精緻小門寬度
-        const totalSpan = 10.4;     // 完整覆蓋 10m 圍牆開口，左右無縫連接圍籬
+        const doorW = g.id === 'gate_science' ? 1.6 : 3.2; // 科學館側門是單扇小門
+        const totalSpan = { gate_science: 4.4, gate_dinosaur: 5.2 }[g.id] || 10.4; // 完整覆蓋圍牆開口，左右無縫連接圍籬
 
         // 建立同款通透鐵網貼圖
         const smCv = document.createElement('canvas');
@@ -2742,7 +2750,7 @@ export class CampusBuilder {
           hBar.position.set(0, hy, 0);
           gateGroup.add(hBar);
         }
-        for (let cx of [-0.06, 0.06]) {
+        for (let cx of g.id === 'gate_science' ? [] : [-0.06, 0.06]) {
           const midStile = new THREE.Mesh(new THREE.BoxGeometry(0.05, gateH - 0.18, 0.05), meshFrameMat);
           midStile.position.set(cx, 0.18 + (gateH - 0.18) / 2, 0);
           gateGroup.add(midStile);
@@ -2771,7 +2779,10 @@ export class CampusBuilder {
           }
         }
 
-        // 3. 門柱頂端精巧小比例 3D 動物標誌（方便辨識海豚／恐龍／企鵝門）
+        if (g.id === 'gate_dolphin') addDolphinGateSurroundings(this, gateGroup);
+        if (g.id === 'gate_science') addScienceGateSurroundings(this, gateGroup);
+
+        // 3. 門柱頂端精巧小比例 3D 動物標誌（海豚、恐龍）
         const miniSculpture = this.createAnimalSculpture(g.id);
         if (miniSculpture) {
           miniSculpture.scale.set(0.30, 0.30, 0.30);
@@ -3610,8 +3621,6 @@ export class CampusBuilder {
       treePositions.push(pt);
     }
 
-    // 6. 南界南昌街圍籬綠帶（避開科學館 X:-31~-19 與企鵝門 X:-15~-5）
-    treePositions.push({ x: -15.3, z: 81, scale: 1.1 });
     // 6b. 機車停車場外人行道的行道樹（依街景照）
     treePositions.push({ x: -68.6, z: 84.4, scale: 0.85 }, { x: -62, z: 85.4, scale: 0.8 }, { x: -50.5, z: 79.5, scale: 1.3 });
 
