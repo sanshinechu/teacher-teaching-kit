@@ -1,0 +1,150 @@
+// 校園建築、場地、校門與地標資料（座標單位：公尺；原點 [0,0] 為校園中心，-Z 為北、+Z 為南、+X 為東、-X 為西）
+export const BUILDINGS = [
+  {
+    id: 'main_gate',
+    name: '校門迎賓廣場',
+    category: 'gate',
+    categoryName: '特色校門',
+    style: 'gate',
+    x: 0,
+    z: -44,
+    y: 0,
+    w: 14,
+    d: 3,
+    h: 5.5,
+    rotationY: 0,
+    description: '學校的主要出入口，寬敞的紅磚迎賓廣場迎接每天上學的小朋友，兩旁種植高大的椰子樹。',
+    tags: ['正大門', '迎賓廣場', '上學動線']
+  },
+  {
+    id: 'admin_building',
+    name: '行政教學大樓',
+    category: 'admin',
+    categoryName: '行政核心',
+    style: 'teaching',
+    roofStyle: 'solar', // flat | gable | solar
+    x: -16,
+    z: -16,
+    y: 0,
+    w: 38,
+    d: 14,
+    h: 13.5,
+    floors: 3,
+    rotationY: 0,
+    color: '#eef1f4',
+    accentColor: '#cf6a4c',
+    // 中央一樓川堂：主角可穿過，牆體與柱子照常阻擋
+    passage: {
+      open: [[-3.5, 3.5, -10, 10]],
+      pillars: [[-3.8, -5.5, 0.8], [3.8, -5.5, 0.8], [-3.8, 5.5, 0.8], [3.8, 5.5, 0.8]],
+      ground: {
+        ranges: [{ x: [-3.5, 3.5], line: [[-8.2, 0], [-7.0, 0.45], [7.0, 0.45], [8.2, 0]] }]
+      },
+      camHeight: 3.4
+    },
+    description: '地上 3 層的行政與教學核心大樓，中央設有一樓穿堂可直接通往中庭花園。1F 設有校長室、教務處、學務處、總務處與健康中心；2F～3F 為中高年級教室與電腦教室。',
+    tags: ['校長室', '教務處', '學務處', '總務處', '健康中心', '電腦教室', '川堂']
+  },
+  {
+    id: 'west_wing',
+    name: '晨曦教學樓',
+    category: 'teaching',
+    categoryName: '教學大樓',
+    style: 'teaching',
+    roofStyle: 'flat',
+    x: -36,
+    z: 18,
+    y: 0,
+    w: 14,
+    d: 34,
+    h: 13.5,
+    floors: 3,
+    rotationY: 0,
+    color: '#f3f1ec',
+    accentColor: '#4f7ea8',
+    description: '面向操場的 3 層樓普通教室大樓，採光明亮、走廊寬敞，1F 為低年級教室與圖書館，2F～3F 為中年級教室與自然科任教室。',
+    tags: ['低年級', '中年級', '圖書館', '自然教室']
+  },
+  {
+    id: 'activity_center',
+    name: '活動中心（體育館）',
+    category: 'sports',
+    categoryName: '運動展演',
+    style: 'hall',
+    roofStyle: 'gable',
+    x: -10,
+    z: 36,
+    y: 0,
+    w: 28,
+    d: 18,
+    h: 11.5,
+    floors: 2,
+    rotationY: 0,
+    color: '#f2f4f7',
+    accentColor: '#c74636',
+    description: '大型雙斜坡紅瓦屋頂的室內綜合活動中心，內設籃球場、羽球場與大型舞台，是全校集會、校慶典禮與雨天體育課的場地。',
+    tags: ['活動中心', '室內球場', '典禮舞台']
+  },
+  {
+    id: 'track_field',
+    name: '200M 陽光操場',
+    category: 'sports',
+    categoryName: '運動場地',
+    style: 'track',
+    x: 28,
+    z: 16,
+    y: 0,
+    w: 32,
+    d: 52,
+    h: 0.2,
+    rotationY: 0,
+    description: '標準 200 公尺 PU 環形跑道與中央翠綠草地足球場，是課間跑跳、運動會與大隊接力的活力舞台。',
+    tags: ['200M 跑道', '操場', '足球場', '運動會']
+  },
+  {
+    id: 'courtyard',
+    name: '中庭生態花園',
+    category: 'landscape',
+    categoryName: '校園景觀',
+    style: 'garden',
+    x: -10,
+    z: 10,
+    y: 0,
+    w: 22,
+    d: 18,
+    h: 0.2,
+    rotationY: 0,
+    description: '位在行政樓與教學樓之間的綠意中庭，設有石磚步道、休憩座椅與校園紀念石碑。',
+    tags: ['中庭', '生態花園', '休憩區']
+  },
+  {
+    id: 'school_monument',
+    name: '校史紀念石碑',
+    category: 'landscape',
+    categoryName: '校史地標',
+    style: 'landmark',
+    landmark: true,
+    viewDistance: 32,
+    x: 0,
+    z: -32,
+    y: 0,
+    w: 2.2,
+    d: 1.6,
+    h: 3.2,
+    rotationY: 0,
+    monumentTitle: '飲水思源',
+    description: '矗立於正大門內側迎賓大道旁的校史紀念石碑，見證學校創校以來的成長點滴。',
+    tags: ['校史', '紀念石碑', '地標']
+  }
+];
+
+// 精選自動巡航站點（填入上面 BUILDINGS 的 id 順序）
+export const TOUR_STATIONS = [
+  'main_gate',
+  'school_monument',
+  'admin_building',
+  'west_wing',
+  'courtyard',
+  'track_field',
+  'activity_center'
+];
