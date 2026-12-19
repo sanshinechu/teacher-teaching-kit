@@ -1,9 +1,9 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p68';
-import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural } from './landmarks.js?v=20261219p68';
-import { NO_OUTLINE } from './toon_post.js?v=20261219p68';
-import { polishScene, createPalmFrond } from './polish.js?v=20261219p68';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p69';
+import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance } from './landmarks.js?v=20261219p69';
+import { NO_OUTLINE } from './toon_post.js?v=20261219p69';
+import { polishScene, createPalmFrond } from './polish.js?v=20261219p69';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -169,7 +169,7 @@ export class CampusBuilder {
     swParkShape.moveTo(-68, -34);
     for (const [x, y] of [[-62.3, -34], [-62.3, -33], [-44.6, -33], [-44.6, -45]]) swParkShape.lineTo(x, y); // 百齡樓前
     // 百齡樓與科學館之間的道路，轉往科學館與體育館中間，接到南昌街側門
-    for (const [x, y] of [[-18, -47.8], [-7.2, -59], [-9.6, -82], [-9.8, -85.7], [-18.1, -85.7], [-18.1, -62.2], [-32, -62.2], [-32, -84]]) swParkShape.lineTo(x, y);
+    for (const [x, y] of [[-18, -47.8], [-7.2, -59], [-9.6, -82], [-9.8, -85.7], [-25.6, -85.7], [-25.6, -62.2], [-39.6, -62.2], [-39.6, -84]]) swParkShape.lineTo(x, y);
     swParkShape.lineTo(-53, -84);
     swParkShape.lineTo(-63.5, -77.5);
     swParkShape.lineTo(-64.6, -61);
@@ -1088,7 +1088,8 @@ export class CampusBuilder {
             group.add(archGlass);
           }
         }
-        this.addFacadeWindows(group, b.w, b.h, b.d, 2, { frontBack: true, leftRight: true, startFloor: 0 });
+        this.addFacadeWindows(group, b.w, b.h, b.d, 2, { frontBack: true, leftRight: true, startFloor: 0, noWindow: (x, z) => x < -b.w / 2 && Math.abs(z) < 2 }); // 西側中間是出入口
+        addScienceEntrance(this, group, -b.w / 2, b.d);
 
         // 頂樓白色弧形觀星平台（IMG_3741 右側頂部）
         const obsW = b.w * 0.78;
@@ -2153,8 +2154,12 @@ export class CampusBuilder {
       // [留設汽車出入口: -65.1,59.8 至 -72.7,52（正對百齡樓川堂）]
       { x1: -72.6, z1: 51.3, x2: -78.2, z2: 38.3 },
       // [留設機車停車場出入口: -78.2,38.3 至 -82.4,27.2]
-      { x1: -82.4, z1: 27.2, x2: -86, z2: 7 },
-      { x1: -86, z1: 7, x2: -82, z2: -25 },
+      { x1: -82.4, z1: 27.2, x2: -85.4, z2: 9.8 },
+      // 往內繞，把尊親精神堡壘小廣場留在圍牆外
+      { x1: -85.4, z1: 9.8, x2: -78, z2: 9.8 },
+      { x1: -78, z1: 9.8, x2: -78, z2: -5 },
+      { x1: -78, z1: -5, x2: -84.5, z2: -5 },
+      { x1: -84.5, z1: -5, x2: -82, z2: -25 },
       { x1: -82, z1: -25, x2: -80.4, z2: -34.2 },
       // [留設民族路歷史舊校門開口: -80.4,-34.2 至 -76.6,-47.8，位於涵育樓與迎曦樓正中間]
       { x1: -76.6, z1: -47.8, x2: -74, z2: -54 },
@@ -2972,7 +2977,7 @@ export class CampusBuilder {
       m.position.y = y;
       this.scene.add(m);
     };
-    area([[-77.4, 39.5], [-81.6, 28.5], [-84.8, 1], [-77.9, 1], [-77.9, 24.2], [-62.3, 24.2], [-62.3, 36.5], [-66, 49.5], [-72.4, 50.1]], M.parkingPave, 0.075);
+    area([[-77.4, 39.5], [-81.6, 28.5], [-84.9, 10], [-77.9, 10], [-77.9, 24.2], [-62.3, 24.2], [-62.3, 36.5], [-66, 49.5], [-72.4, 50.1]], M.parkingPave, 0.075);
 
     const cell = 1.15;
     let n = 0;
@@ -2989,11 +2994,11 @@ export class CampusBuilder {
           bodies[Math.floor((Math.abs(Math.sin(n * 12.9898 + 1) * 43758.5453) % 1) * bodies.length)]);
       }
     };
-    row(true, 31.7, -73.4, 8, -1); // 尊親精神堡壘廣場欄杆前
+    row(true, 31.7, -73.4, 8, -1);
+    row(true, 25.6, -73.4, 6, -1); // 幼兒園遊戲場旁
     row(true, 37.1, -72.6, 5, 1);
     row(true, 41.7, -75, 3, -1);
-    row(false, -81.4, 2.5, 17, 1);
-    row(true, 68, -63.4, 13, 1); // 汽車入口右側、花圃旁
+    row(false, -81.4, 10.6, 10, 1);
 
     // 圍牆外人行道（汽車入口以南的轉角）與草皮
     area([[-64.9, 60.1], [-77.3, 71.9], [-78.6, 82], [-76.6, 88.8], [-44, 88.8], [-44, 86.4], [-54.2, 86.4], [-65.4, 79.4]], M.slate, 0.06);
@@ -3065,7 +3070,7 @@ export class CampusBuilder {
       this.scene.add(m);
       return m;
     };
-    const pts = [[-64.4, 71], [-60.5, 69.5], [-50, 73], [-45, 79], [-45, 85.4], [-53.8, 85.4], [-64.4, 78.8]];
+    const pts = [[-64.4, 71], [-60.5, 69.5], [-57.4, 70.6], [-54.4, 73.6], [-54.4, 85], [-54.8, 85], [-64.4, 78.8]];
     const bed = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)))), M.grass);
     bed.rotation.x = -Math.PI / 2;
     bed.position.y = 0.1;
@@ -3075,16 +3080,16 @@ export class CampusBuilder {
       add(new THREE.BoxGeometry(0.22, 0.26, len), M.washStone, (x + x2) / 2, 0.13, (z + z2) / 2).rotation.y = Math.atan2(x2 - x, z2 - z);
     });
     add(new THREE.DodecahedronGeometry(1.5, 1), M.washStone, -61, 0.85, 73, 0.75);
-    for (const [x, z, r] of [[-62.8, 72.4, 0.6], [-59.2, 72.6, 0.7], [-60.4, 74.8, 0.65], [-62.4, 74.4, 0.5], [-55, 73.2, 0.6], [-47.5, 80, 0.7]]) {
+    for (const [x, z, r] of [[-62.8, 72.4, 0.6], [-59.2, 72.6, 0.7], [-60.4, 74.8, 0.65], [-62.4, 74.4, 0.5], [-56, 73.2, 0.6], [-55.4, 78.4, 0.55]]) {
       add(new THREE.DodecahedronGeometry(r, 1), M.bamboo, x, r * 0.75, z);
     }
     // 彩繪石柱頂著大小星球
-    add(new THREE.CylinderGeometry(0.42, 0.62, 2.8, 10), M.concrete, -56.5, 1.45, 76);
+    add(new THREE.CylinderGeometry(0.42, 0.62, 2.8, 10), M.concrete, -57.6, 1.45, 76);
     for (const [dx, dy, dz, r, mat] of [[0, 3.35, 0, 0.62, M.scooterPink], [-1.15, 3.55, -0.3, 0.46, M.playBlue], [1.05, 3.6, 0.25, 0.4, M.gateOrange],
       [-1.8, 3.2, 0.1, 0.28, M.playRed], [1.75, 3.35, -0.1, 0.32, M.disabledBay], [0.35, 4.15, 0.1, 0.24, M.playYellow]]) {
-      add(new THREE.SphereGeometry(r, 18, 12), mat, -56.5 + dx, dy, 76 + dz);
+      add(new THREE.SphereGeometry(r, 18, 12), mat, -57.6 + dx, dy, 76 + dz);
     }
-    const arm = add(new THREE.CylinderGeometry(0.05, 0.05, 3.6, 6), M.metal, -56.5, 3.4, 76);
+    const arm = add(new THREE.CylinderGeometry(0.05, 0.05, 3.6, 6), M.metal, -57.6, 3.4, 76);
     arm.rotation.z = Math.PI / 2;
   }
 
@@ -3141,10 +3146,9 @@ export class CampusBuilder {
     };
     row(lot, false, -7.1, -18.6, 6, 2.5, Math.PI / 2);            // 車道左側沿欄杆一整排，車頭朝車道
     n += 2;
-    row(this.scene, false, -35, 63.3, 7, 2.9, -Math.PI / 2); // 科學館前（北邊留給通往恐龍門的道路，老師 2026-12-19 指定）
+    row(this.scene, false, -46.5, 63.3, 7, 2.9, -Math.PI / 2); // 科學館前（北邊留給通往恐龍門的道路，老師 2026-12-19 指定）
     row(this.scene, true, 49.7, -42.4, 7, 2.8, 0);        // 百齡樓南翼牆邊
 
-    row(this.scene, true, 56.6, -58.6, 5, 2.8, 0);               // 車道右側空地（百齡樓北移後多出的空間，老師 2026-12-19 指定）
 
     // 體育館西側牆邊一排（與牆面平行，南端留空給兩扇側門；老師 2026-12-19 指定）
     const gym = BUILDINGS.find(b => b.id === 'gymnasium'), side = new THREE.Group();
@@ -3681,10 +3685,10 @@ export class CampusBuilder {
     }
 
     // 6b. 機車停車場外人行道的行道樹（依街景照）
-    treePositions.push({ x: -68.6, z: 84.4, scale: 0.85 }, { x: -62, z: 85.4, scale: 0.8 }, { x: -50.5, z: 79.5, scale: 1.3 });
+    treePositions.push({ x: -68.6, z: 84.4, scale: 0.85 }, { x: -62, z: 85.4, scale: 0.8 }, { x: -58.4, z: 80.4, scale: 1.0 });
 
     // 6c. 尊親精神堡壘小廣場
-    treePositions.push({ x: -74.2, z: 26.1, scale: 0.9 }, { x: -64.9, z: 26.7, scale: 0.85 });
+    treePositions.push({ x: -80.4, z: -3, scale: 0.8 }, { x: -80.6, z: 7.6, scale: 0.75 });
 
     // 校門、遮雨走廊與圍牆淨空防護（嚴格禁止長樹與穿透結構）
     const gates = BUILDINGS.filter(b => b.category === "gate");
