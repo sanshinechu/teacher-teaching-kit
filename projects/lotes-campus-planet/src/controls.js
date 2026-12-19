@@ -1,6 +1,6 @@
 // 羅東國小 3D 視角控制：支援 3D 鳥瞰、2D 俯視與第三人稱主角跟隨漫遊行走
 import * as THREE from '../vendor/three.module.js';
-import { MascotPlayer } from './mascot.js?v=20261219p55';
+import { MascotPlayer } from './mascot.js?v=20261219p60';
 
 export class ViewController {
   constructor(campusScene, buildings) {
@@ -220,7 +220,7 @@ export class ViewController {
   groundHeight(pos) {
     for (const b of this.buildings) {
       if (!b.passage?.ground) continue;
-      const p = this.toLocal(b, pos);
+      const own = this.toLocal(b, pos), p = b.passage.frame ? this.toLocal(b.passage.frame, own) : own;
       for (const { x, line } of b.passage.ground.ranges) {
         if (p.x < x[0] || p.x > x[1] || p.z < line[0][0] || p.z > line[line.length - 1][0]) continue;
         const i = line.findIndex(([z], k) => k > 0 && p.z <= z);
