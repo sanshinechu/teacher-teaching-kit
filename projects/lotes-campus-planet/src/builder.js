@@ -1,8 +1,8 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p45';
-import { NO_OUTLINE } from './toon_post.js?v=20261219p45';
-import { polishScene, createPalmFrond } from './polish.js?v=20261219p45';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p46';
+import { NO_OUTLINE } from './toon_post.js?v=20261219p46';
+import { polishScene, createPalmFrond } from './polish.js?v=20261219p46';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -1196,7 +1196,7 @@ export class CampusBuilder {
           }
         };
         block(4.5, b.d, -8.75, 0);  // 石碑側房間
-        block(7.3, b.d, 7.35, 0);   // 樓梯塔側教室
+        block(7.3, b.d, 7.35, 0);   // 警衛室側教室
         for (const pz of [-5.5, 5.5]) block(0.8, 0.8, -1.6, pz);
         for (const side of [-1, 1]) {
           for (const [wx, ww] of [[-8.75, 2.1], [5.6, 2.6], [9, 2.6]]) {
@@ -1284,7 +1284,7 @@ export class CampusBuilder {
         // 前後立面規則窗格
         this.addFacadeWindows(group, b.w, b.h, b.d, 4, { frontBack: true, leftRight: false, startFloor: 1 });
 
-        // 東側 2 層紅磚側棟（2025-07 街景）：退在主樓端牆後側，頂端女兒牆約到主樓 3 樓地板 ＋ 轉角圓柱形格柵樓梯塔
+        // 東側 2 層紅磚側棟（2025-07 街景）：退在主樓端牆後側，頂端女兒牆約到主樓 3 樓地板
         const annexH = b.h / 2, annexTop = annexH + 0.8;
         const annex = new THREE.Mesh(new THREE.BoxGeometry(6.8, annexTop, 8.4), this.materials.redBrick);
         annex.position.set(b.w / 2 + 3.4, annexTop / 2, 1.2);
@@ -1300,15 +1300,11 @@ export class CampusBuilder {
         }
         this.addFacadeWindows(group, 6.8, annexH, 8.4, 2, { offsetX: b.w / 2 + 3.4, offsetZ: 1.2, frontBack: true, leftRight: false });
 
-        // 主樓與附屬棟交界轉角：招牌圓柱形樓梯塔（帶水平環紋）
-        const stairTower = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, b.h - 1, 16), this.materials.washStoneLight);
-        stairTower.position.set(b.w / 2 + 0.2, (b.h - 1) / 2, -b.d / 2 + 1.2);
-        stairTower.castShadow = true;
-        group.add(stairTower);
-        for (let ry = 2.0; ry <= b.h - 2; ry += 2.0) {
-          const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.82, 1.82, 0.28, 16), this.materials.stripeDark);
-          ring.position.set(b.w / 2 + 0.2, ry, -b.d / 2 + 1.2);
-          group.add(ring);
+        // 端牆靠清潭路的轉角是方正牆面，每層一扇窄窗（2025-07 街景，沒有圓柱樓梯塔）
+        for (let f = 0; f < 4; f++) {
+          const win = new THREE.Mesh(new THREE.BoxGeometry(0.12, gf * 0.42, 1.2), this.materials.window);
+          win.position.set(b.w / 2 + 0.07, gf * (f + (f ? 0.54 : 0.64)), -4.5);
+          group.add(win);
         }
 
         // 側面 3 層突出紅磚陽台（朝西側端角，對齊 IMG_3729 右側）
@@ -2435,7 +2431,7 @@ export class CampusBuilder {
           gateGroup.add(cap);
         }
 
-        this.buildTollStation(gateGroup, '汽車', 7.8, 5);
+        this.buildTollStation(gateGroup, '汽車', -9.4, 2.4); // 看板在入口左側、靠機車區（2025-07 街景）
 
         // 左側端柱旁藍色「P」停車場立牌
         const signPole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 8), this.materials.metal);
