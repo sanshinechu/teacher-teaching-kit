@@ -1,8 +1,8 @@
 // 校園石碑與公共藝術（依 2026-12 實景照）：
 // 百年樹人碑、慈暉公共藝術、尊親精神堡壘，以及百齡樓川堂的布告欄、海報與充電樁。
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p74';
-import { createPalmFrond } from './polish.js?v=20261219p74';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p75';
+import { createPalmFrond } from './polish.js?v=20261219p75';
 
 const KAI = '"LXGW WenKai TC", "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif';
 const HEI = '"Microsoft JhengHei", "Noto Sans TC", sans-serif';
@@ -693,8 +693,8 @@ export function addScienceGateSurroundings(builder, gate) {
   flat(0.9, 3.4, new THREE.MeshToonMaterial({ color: '#b98a5e' }), 0, 0.075, 1.75); // 導盲磚
   for (let i = 0; i < 7; i++) flat(3.4, 0.85, M.lineWhite, 0, 0.07, 4.6 + i * 1.8);   // 斑馬線
 
-  // 彩色輪圈路擋：與汽車入口旁同款，並排兩個、中間讓行人通過（老師 2026-12-19 指定）
-  for (const s of [-1, 1]) builder.addTireRack(gate.position.x + s * 1.2, gate.position.z + 1.8, Math.PI / 2);
+  // 彩色輪圈路擋：與汽車入口旁同款，平行圍牆、縮小比例、左右各兩個、中間留導盲磚讓行人通過（老師 2026-12-19 指定）
+  for (const dx of [-3.3, -1.5, 1.5, 3.3]) builder.addTireRack(gate.position.x + dx, gate.position.z + 2.0, 0, 0.65);
   // 公佈欄
   for (const x of [-4.6, -2.9]) mesh(gate, new THREE.CylinderGeometry(0.05, 0.05, 2.3, 8), M.silverArt, x, 1.15, 0.5);
   mesh(gate, new THREE.BoxGeometry(1.8, 1.35, 0.14), M.silverArt, -3.75, 1.5, 0.5);
