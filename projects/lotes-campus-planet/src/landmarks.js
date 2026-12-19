@@ -1,8 +1,8 @@
 // 校園石碑與公共藝術（依 2026-12 實景照）：
 // 百年樹人碑、慈暉公共藝術、尊親精神堡壘，以及百齡樓川堂的布告欄、海報與充電樁。
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p48';
-import { createPalmFrond } from './polish.js?v=20261219p48';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p55';
+import { createPalmFrond } from './polish.js?v=20261219p55';
 
 const KAI = '"LXGW WenKai TC", "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif';
 const HEI = '"Microsoft JhengHei", "Noto Sans TC", sans-serif';
@@ -347,7 +347,61 @@ export function addBailingPassageDetails(builder, tower) {
   mesh(ev, new THREE.PlaneGeometry(0.8, 1.28), sign, 1.0, 2.35, 0.09);
 }
 
+// ---------- 迎曦樓川堂前三石碑與大榕樹（面向民族路舊校門） ----------
+function buildYingxiSteles(builder) {
+  const M = builder.materials, { group, pick } = landmarkGroup(builder, 'yingxi_steles');
+  group.rotation.y = BUILDINGS.find(b => b.id === 'yingxi').rotationY - Math.PI / 2; // 自身 +Z 朝舊校門、+X 朝南
+  const box = (w, h, d, mat, x, y, z) => mesh(group, new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+  const sand = new THREE.MeshToonMaterial({ color: '#a8957c' });
+  const boulder = new THREE.MeshToonMaterial({ color: '#8f8271' });
+  const ink = '#4d4034';
+  // 兩側方尖碑：四角錐頂、上窄下寬
+  const obelisk = (x, baseH, h, draw) => {
+    box(1.05, baseH, 1.05, M.washStoneLight, x, baseH / 2 + 0.14, 0);
+    const body = mesh(group, new THREE.CylinderGeometry(0.31, 0.46, h, 4), sand, x, baseH + 0.14 + h / 2, 0);
+    body.rotation.y = Math.PI / 4;
+    const tip = mesh(group, new THREE.ConeGeometry(0.31, 0.36, 4), sand, x, baseH + 0.14 + h + 0.18, 0);
+    tip.rotation.y = Math.PI / 4;
+    const t = decal(group, 0.42, h * 0.94, 220, draw);
+    t.position.set(x, baseH + 0.14 + h / 2, 0.295);
+    t.rotation.x = -Math.atan2(0.106, h);
+  };
+  obelisk(-2.15, 1.0, 2.0, (g, w, h) => {
+    column(g, '德被斯文', w / 2, h * 0.16, 62, h * 0.23, ink, 700);
+  });
+  obelisk(2.0, 1.55, 1.35, (g, w, h) => {
+    column(g, '五拾週年紀念', w / 2, h * 0.1, 46, h * 0.16, ink, 700);
+  });
+
+  // 中央：三階基座上的天然石，刻「天下為公」
+  box(2.3, 0.35, 1.9, M.washStoneLight, 0, 0.3, 0);
+  box(1.65, 0.75, 1.35, M.washStone, 0, 0.85, 0);
+  box(1.5, 0.7, 1.15, M.washStone, 0, 1.55, 0);
+  box(0.5, 0.32, 0.04, M.wallWhite, 0, 1.6, 0.59);
+  const outline = [[-0.68, 0], [-0.74, 0.5], [-0.62, 1.15], [-0.3, 1.62], [0.15, 1.78], [0.42, 1.6], [0.56, 0.9], [0.66, 0.35], [0.6, 0]];
+  const geo = new THREE.ExtrudeGeometry(new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y))),
+    { depth: 0.3, bevelEnabled: true, bevelThickness: 0.14, bevelSize: 0.08, bevelSegments: 2 });
+  pick(mesh(group, geo, boulder, 0, 1.98, -0.15));
+  decal(group, 0.8, 1.7, 220, (g, w, h) => column(g, '天下為公', w / 2, h * 0.16, 84, h * 0.225, '#3a3028', 900)).position.set(0, 2.78, 0.31);
+
+  // 大榕樹：粗幹、寬樹冠與垂下的氣根（樹在石碑北側，即自身 -X）
+  const tx = -5.0, tz = 1.6;
+  mesh(group, new THREE.CylinderGeometry(1.9, 1.9, 0.12, 20), new THREE.MeshToonMaterial({ color: '#7d6a55' }), tx, 0.16, tz).castShadow = false;
+  for (const [dx, dz, r, lean] of [[0, 0, 0.5, 0], [0.35, 0.2, 0.3, 0.12], [-0.35, 0.15, 0.32, -0.12], [0.05, -0.35, 0.28, 0.05]]) {
+    const t = mesh(group, new THREE.CylinderGeometry(r * 0.7, r, 4.2, 8), M.trunk, tx + dx, 2.2, tz + dz);
+    t.rotation.z = -lean;
+  }
+  for (const [dx, y, dz, r, mat] of [[0, 5.6, 0, 2.3, M.treeFoliage], [-1.5, 4.9, 0.5, 1.7, M.treeFoliage], [1.5, 5.0, 0.4, 1.7, M.treeLight], [0.1, 4.8, 1.5, 1.6, M.treeFoliage], [0.2, 6.6, -0.2, 1.6, M.treeLight]]) {
+    mesh(group, new THREE.DodecahedronGeometry(r, 1), mat, tx + dx, y, tz + dz);
+  }
+  for (let i = 0; i < 30; i++) {
+    const a = i * 2.39996, r = 0.7 + (i % 7) * 0.26, len = 1.3 + (i * 37 % 11) * 0.2;
+    mesh(group, new THREE.CylinderGeometry(0.025, 0.045, len, 5), M.steelBrown, tx + Math.cos(a) * r, 4.3 - len / 2, tz + Math.sin(a) * r);
+  }
+}
+
 export function buildLandmarks(builder) {
+  buildYingxiSteles(builder);
   buildCentenaryStone(builder);
   buildCihuiArt(builder);
   buildZunqinMonument(builder);
