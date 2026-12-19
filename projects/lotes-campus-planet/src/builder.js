@@ -1,9 +1,9 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p65';
-import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural } from './landmarks.js?v=20261219p65';
-import { NO_OUTLINE } from './toon_post.js?v=20261219p65';
-import { polishScene, createPalmFrond } from './polish.js?v=20261219p65';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p66';
+import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural } from './landmarks.js?v=20261219p66';
+import { NO_OUTLINE } from './toon_post.js?v=20261219p66';
+import { polishScene, createPalmFrond } from './polish.js?v=20261219p66';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -606,7 +606,7 @@ export class CampusBuilder {
         group.add(w2);
         this.interactiveObjects.push(w2);
 
-        this.addFacadeWindows(group, 26, h2, 17, 4, { offsetX: 12, offsetZ: 11, frontBack: true, leftRight: true, corridorRail: true, gap: inPass, noWindowUp: (f, x, z) => z < 3 && x < 4 }); // 中庭側靠塔樓的窗會被切成半邊，不放
+        this.addFacadeWindows(group, 26, h2, 17, 4, { offsetX: 12, offsetZ: 11, frontBack: true, leftRight: true, corridorRail: true, gap: inPass, noWindow: (x, z) => x < 0 && z < 15, noWindowUp: (f, x, z) => (z < 3 && x < 4) || (x < 0 && z < 15) }); // 中庭側與停車場側靠塔樓的窗會被切成半邊，不放
 
         const edge2 = new THREE.Mesh(new THREE.BoxGeometry(26.6, 0.5, 17.6), this.materials.roofDark);
         edge2.position.set(12, h2 + 0.25, 11);

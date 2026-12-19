@@ -1,8 +1,8 @@
 // 校園石碑與公共藝術（依 2026-12 實景照）：
 // 百年樹人碑、慈暉公共藝術、尊親精神堡壘，以及百齡樓川堂的布告欄、海報與充電樁。
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p65';
-import { createPalmFrond } from './polish.js?v=20261219p65';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p66';
+import { createPalmFrond } from './polish.js?v=20261219p66';
 
 const KAI = '"LXGW WenKai TC", "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif';
 const HEI = '"Microsoft JhengHei", "Noto Sans TC", sans-serif';
@@ -356,27 +356,37 @@ export function addBailingPassageDetails(builder, tower) {
   const box = (w, h, d, mat, x, y, z) => mesh(tower, new THREE.BoxGeometry(w, h, d), mat, x, y, z);
   for (let k = 0; k < 3; k++) {
     const h = 0.45 - k * 0.15;
-    box(8.1, h, 0.5, M.washStoneLight, 0, h / 2, 7.65 + k * 0.5);
+    box(6.1, h, 0.5, M.washStoneLight, -1, h / 2, 7.65 + k * 0.5); // 右邊留給坡道
     box(7.9, h, 0.37, M.washStoneLight, 0, h / 2, -11.18 - k * 0.37);
   }
-  // 右側無障礙坡道：由平台沿石階旁緩降，兩側不鏽鋼扶手
-  box(1.75, 0.45, 1.2, M.washStoneLight, 4.9, 0.225, 6.85);
-  const slope = new THREE.ExtrudeGeometry(new THREE.Shape([[0, 0], [4.2, 0], [0, 0.45]].map(([x, y]) => new THREE.Vector2(x, y))), { depth: 1.75, bevelEnabled: false });
-  slope.rotateY(-Math.PI / 2);
-  mesh(tower, slope, M.concrete, 5.775, 0, 7.45);
-  const pitch = Math.atan2(0.45, 4.2);
-  for (const x of [4.1, 5.7]) {
-    for (let k = 0; k <= 4; k++) {
-      const z = 7.5 + k * 1.0, y0 = 0.45 * (1 - k / 4.2);
-      mesh(tower, new THREE.CylinderGeometry(0.045, 0.045, 0.95, 8), M.silverArt, x, y0 + 0.47, z);
+  // 無障礙坡道：放在川堂口右半邊，正對川堂往停車場直直緩降（位置為老師 2026-12-19 指定，和實景不同）；兩側矮石牆與不鏽鋼扶手
+  // 位置與角度須和 buildings.js 的 passage.ground 一致
+  const ramp = new THREE.Group(), RL = 4.6, RW = 1.7, RH = 0.45; // 自身 +Z 為下坡方向
+  ramp.position.set(3.05, 0, 7.4);
+  tower.add(ramp);
+  const wedge = (w, lift, mat, x) => {
+    const geo = new THREE.ExtrudeGeometry(new THREE.Shape([[0, 0], [RL, 0], [RL, lift + 0.001], [0, RH + lift]].map(([a, y]) => new THREE.Vector2(a, y))), { depth: w, bevelEnabled: false });
+    geo.rotateY(-Math.PI / 2);
+    mesh(ramp, geo, mat, x + w / 2, 0, 0);
+  };
+  wedge(RW, 0, M.concrete, 0);
+  for (const x of [-RW / 2 - 0.04, RW / 2 + 0.04]) wedge(0.16, 0.12, M.washStone, x);
+  for (const x of [-RW / 2 - 0.04, RW / 2 + 0.04]) {
+    const rail = [];
+    for (let k = 0; k <= 5; k++) {
+      const z = 0.1 + k * (RL - 0.2) / 5, y = RH * (1 - z / RL);
+      mesh(ramp, new THREE.CylinderGeometry(0.04, 0.04, 0.95, 8), M.silverArt, x, y + 0.475, z);
+      rail.push([y, z]);
     }
-    for (const y of [0.55, 0.92]) {
-      const bar = mesh(tower, new THREE.CylinderGeometry(0.035, 0.035, 4.2, 8), M.silverArt, x, y + 0.24, 9.5);
-      bar.rotation.x = Math.PI / 2 + pitch;
+    for (const up of [0.52, 0.9]) {
+      const pts = rail.map(([y, z]) => new THREE.Vector3(x, y + up, z));
+      pts.unshift(new THREE.Vector3(x, RH + up, -0.3)); // 上端接平台，下端水平延伸
+      pts.push(new THREE.Vector3(x, up, RL + 0.35));
+      mesh(ramp, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.032, 8), M.silverArt);
     }
   }
-  // 平台上的咖啡色欄杆：中間留出通道
-  for (const s of [-1, 1]) {
+  // 平台上的咖啡色欄杆：只放左側，右側是坡道口
+  for (const s of [-1]) {
     const x0 = s * 1.65, x1 = s * 3.85, mid = (x0 + x1) / 2, w = Math.abs(x1 - x0);
     for (const x of [x0, x1]) box(0.11, 1.25, 0.11, M.steelBrown, x, 1.07, 7.0);
     for (const y of [0.6, 1.62]) box(w, 0.08, 0.08, M.steelBrown, mid, y, 7.0);
@@ -393,7 +403,7 @@ export function addBailingPassageDetails(builder, tower) {
 
   // 石階正前方的充電專用車格：橫放，白色外框＋青綠色內框
   const teal = new THREE.MeshToonMaterial({ color: '#46c2a3' });
-  const X1 = -4.1, X2 = 2.9, Z1 = 9.5, Z2 = 12.2;
+  const X1 = -4.1, X2 = 1.75, Z1 = 9.5, Z2 = 12.2;
   const frame = (inset, lw, mat, y) => {
     const a = X1 + inset, c = X2 - inset, e = Z1 + inset, f = Z2 - inset;
     for (const [w, d, x, z] of [[c - a + lw, lw, (a + c) / 2, e], [c - a + lw, lw, (a + c) / 2, f], [lw, f - e + lw, a, (e + f) / 2], [lw, f - e + lw, c, (e + f) / 2]]) {
@@ -406,7 +416,7 @@ export function addBailingPassageDetails(builder, tower) {
   frame(0.15, 0.17, teal, 0.125);
 
   // 右翼外牆的冷氣室外機（tower 的父層為百齡樓群組）
-  for (const [y, z] of [[3.35, 11.6], [3.35, 13.4], [3.35, 16.8], [7.1, 12.5], [7.1, 14.3]]) {
+  for (const [y, z] of [[3.35, 16.8], [7.1, 16.8]]) {
     mesh(tower.userData.home, new THREE.BoxGeometry(0.5, 0.78, 1.05), M.wallWhite, -1.32, y, z);
     mesh(tower.userData.home, new THREE.CylinderGeometry(0.29, 0.29, 0.05, 16), M.washStone, -1.58, y, z - 0.14).rotation.z = Math.PI / 2;
   }
