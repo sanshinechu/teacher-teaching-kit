@@ -1,8 +1,8 @@
 // 羅東國小 3D 場景管理器：翠綠草地基座、清晰日照陰影與卡通 Toon 質感
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
-import { ToonPost, LEAF_CUT_GLSL } from './toon_post.js?v=20261219p69';
-import { applyTextures, createToonRamp, createSkyTexture } from './textures.js?v=20261219p69';
+import { ToonPost, LEAF_CUT_GLSL } from './toon_post.js?v=20261219p70';
+import { applyTextures, createToonRamp, createSkyTexture } from './textures.js?v=20261219p70';
 
 export class CampusScene {
   constructor(containerElement) {
