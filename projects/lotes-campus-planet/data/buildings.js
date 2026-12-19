@@ -378,7 +378,7 @@ export const BUILDINGS = [
   // --- 羅東國小全校校門（精確嵌入真實多邊形圍籬線段上） ---
   {
     id: "gate_new",
-    name: "清潭路新大門（無尾熊門）",
+    name: "新大門（無尾熊門）",
     category: "gate",
     categoryName: "校園大門",
     x: 8,
@@ -393,7 +393,7 @@ export const BUILDINGS = [
   },
   {
     id: "gate_rabbit",
-    name: "白兔汽車接送區",
+    name: "涵育樓正門（白兔門）",
     category: "gate",
     categoryName: "家長接送區",
     x: -24.5,
@@ -404,11 +404,11 @@ export const BUILDINGS = [
     h: 0.5,
     rotationY: -0.56,
     description: "位於北側清潭路涵育樓雨棚正前方之開放式汽車接送區（與雨棚同大小），前方有圓弧車道，車子由清潭路彎入、停靠後再彎出，方便家長臨停接送學童並直接步行進入雨棚步道。",
-    tags: ["白兔汽車接送區", "汽車接送區", "清潭路"]
+    tags: ["涵育樓正門", "白兔門", "白兔汽車接送區", "汽車接送區", "清潭路"]
   },
   {
     id: "gate_dolphin",
-    name: "海豚門",
+    name: "操場側門（海豚門）",
     category: "gate",
     categoryName: "特色校門",
     x: 83,
@@ -418,38 +418,38 @@ export const BUILDINGS = [
     d: 3,
     h: 4.5,
     rotationY: 1.57,
-    description: "位於操場東側南昌街旁，門頂有流線型躍水海豚雕塑，是操場晨運與學童進出的主要側門。",
-    tags: ["海豚門", "操場側門"]
+    description: "位於操場東側圍牆、南昌街旁的側門，就在南門地下停車場 B 梯黃色小屋旁邊，沿著粉紅磚走道就能走到。門頂有流線型躍水海豚雕塑，是操場晨運與學童進出的側門。",
+    tags: ["操場側門", "海豚門", "南昌街"]
   },
   {
     id: "gate_dinosaur",
-    name: "恐龍門",
+    name: "體育館側門（恐龍門）",
     category: "gate",
     categoryName: "特色校門",
-    x: 84,
-    z: 68,
-    y: 0,
-    w: 8,
-    d: 3,
-    h: 4.5,
-    rotationY: 1.57,
-    description: "位於東界南昌街南端，鄰近樹人館體育館東側，門頂有暴龍立體雕塑。",
-    tags: ["恐龍門", "南昌街", "體育館東側"]
-  },
-  {
-    id: "gate_penguin",
-    name: "企鵝門",
-    category: "gate",
-    categoryName: "特色校門",
-    x: -10,
+    x: -12.4,
     z: 86,
     y: 0,
-    w: 8,
+    w: 3,
     d: 3,
     h: 4.5,
     rotationY: 0,
-    description: "位於校園南界南昌街上，鄰近科學館與中央廚房通道，門頂有黑白企鵝雕塑。",
-    tags: ["企鵝門", "廚房通道", "南昌街"]
+    description: "位於南昌街上，在體育館（樹人館）與科學館之間、靠體育館這一側，門頂有暴龍立體雕塑。",
+    tags: ["體育館側門", "恐龍門", "南昌街"]
+  },
+  {
+    id: "gate_science",
+    name: "科學館側門",
+    category: "gate",
+    categoryName: "特色校門",
+    x: -17.2,
+    z: 86,
+    y: 0,
+    w: 2.4,
+    d: 3,
+    h: 4.5,
+    rotationY: 0,
+    description: "位於南昌街上、緊貼科學館東側牆邊的單扇鐵網小門。門前的導盲磚穿過一對彩虹護欄，直接連到南昌街的斑馬線，是行人進出的小側門。",
+    tags: ["科學館側門", "南昌街", "斑馬線", "行人出入口"]
   },
   {
     id: "gate_market",
@@ -483,7 +483,7 @@ export const BUILDINGS = [
   },
   {
     id: "gate_peacock",
-    name: "孔雀門（機車接送區）",
+    name: "涵育樓側門（孔雀門）",
     category: "gate",
     categoryName: "特色校門",
     x: -46,
@@ -494,11 +494,11 @@ export const BUILDINGS = [
     h: 4.5,
     rotationY: -2.55,
     description: "依實景 GPS 校正位於西北側涵育樓西側（機車接送區），設有藍白色弧形遮雨棚與開屏孔雀標誌，入內即為彩色兒童溜滑梯遊戲場。",
-    tags: ["孔雀門", "機車接送區", "清潭路西段"]
+    tags: ["涵育樓側門", "孔雀門", "機車接送區", "清潭路西段"]
   },
   {
     id: "gate_minzu",
-    name: "民族路歷史校門（門牌1號）",
+    name: "開元市場門（企鵝門）",
     category: "gate",
     categoryName: "校園大門",
     x: -78.5,
@@ -508,8 +508,8 @@ export const BUILDINGS = [
     d: 3,
     h: 5.0,
     rotationY: -1.86,
-    description: "羅東國小建校百年歷史舊大門（民族路 1 號），位於涵育樓與迎曦樓之間西側圍牆上；具標誌性深灰洗石子雙圓柱、微弧形門楣金色「羅東國民小學 Lo-Tung Elementary School」校名與兩側半圓小拱門。",
-    tags: ["民族路大門", "民族路1號", "百年門牌", "舊校門"]
+    description: "羅東國小建校百年的歷史舊大門（民族路 1 號），正對民族路、鄰近開元市場，門內就是迎曦樓川堂，也稱為企鵝門；具標誌性深灰洗石子雙圓柱、微弧形門楣金色「羅東國民小學 Lo-Tung Elementary School」校名與兩側半圓小拱門。",
+    tags: ["開元市場門", "企鵝門", "民族路大門", "民族路1號", "百年門牌", "舊校門"]
   }
 ];
 
@@ -524,6 +524,6 @@ export const TOUR_STATIONS = [
   "gymnasium",            // 8. 體育館（樹人館）
   "track_field",          // 9. 200M 湛藍 PU 操場
   "circular_pavilion",    // 10. 迎風圓形展演涼亭
-  "gate_rabbit",          // 11. 清潭路白兔門
-  "gate_peacock"          // 12. 孔雀門
+  "gate_rabbit",          // 11. 涵育樓正門（白兔門）
+  "gate_peacock"          // 12. 涵育樓側門（孔雀門）
 ];
