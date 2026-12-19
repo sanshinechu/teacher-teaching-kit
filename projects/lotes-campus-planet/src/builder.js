@@ -1,9 +1,9 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p66';
-import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural } from './landmarks.js?v=20261219p66';
-import { NO_OUTLINE } from './toon_post.js?v=20261219p66';
-import { polishScene, createPalmFrond } from './polish.js?v=20261219p66';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p67';
+import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural } from './landmarks.js?v=20261219p67';
+import { NO_OUTLINE } from './toon_post.js?v=20261219p67';
+import { polishScene, createPalmFrond } from './polish.js?v=20261219p67';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -168,8 +168,8 @@ export class CampusBuilder {
     const swParkShape = new THREE.Shape();
     swParkShape.moveTo(-68, -42);
     swParkShape.lineTo(-42, -42);
-    swParkShape.lineTo(-32, -60);
-    swParkShape.lineTo(-32, -84);
+    // 百齡樓與科學館之間的道路，轉往科學館與體育館中間，接到南昌街側門
+    for (const [x, y] of [[-38, -57.4], [-19.5, -57.4], [-19.5, -61.5], [-7.2, -61.5], [-9.6, -82], [-9.8, -85.7], [-18.1, -85.7], [-18.1, -68.2], [-32, -68.2], [-32, -84]]) swParkShape.lineTo(x, y);
     swParkShape.lineTo(-53, -84);
     swParkShape.lineTo(-63.5, -77.5);
     swParkShape.lineTo(-70, -58);
@@ -1072,12 +1072,7 @@ export class CampusBuilder {
         obsRoof.position.set(0, b.h + 2.4, 0);
         group.add(obsRoof);
 
-        // 科學館正面寬大入口石梯（對齊官方導覽圖）
-        for (let si = 0; si < 4; si++) {
-          const st = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.72, 0.32, 0.75), this.materials.washStoneLight);
-          st.position.set(0, 0.16 + si * 0.28, -b.d / 2 - 2.6 + si * 0.65);
-          group.add(st);
-        }
+        // 北側是道路，沒有石梯（老師 2026-12-19 指定）
 
         // 「科 學 館」透明去背大字直接放在頂樓觀星平台乾淨空白白牆處（完全不壓窗戶）
         const scCv = document.createElement('canvas');
@@ -3083,7 +3078,6 @@ export class CampusBuilder {
     this.buildParkingDivider(lot);
     this.buildParkingGarden();
 
-    const c = Math.cos(gate.rotationY), s = Math.sin(gate.rotationY);
     const line = (parent, w, d, x, z) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), M.lineWhite);
       m.rotation.x = -Math.PI / 2;
@@ -3101,16 +3095,25 @@ export class CampusBuilder {
         if (empty.includes(i)) continue;
         const p = start + (i + 0.5) * pitch, tilt = Math.sin(n * 1.9) * 0.03;
         let x = alongX ? p : fixed, z = alongX ? fixed : p, turn = heading + tilt;
-        if (parent === lot) {
-          [x, z] = [gate.x + x * c + z * s, gate.z - x * s + z * c];
-          turn += gate.rotationY;
+        if (parent !== this.scene) { // 車格畫在旋轉過的群組裡，車子換算回世界座標
+          const r = parent.rotation.y, c = Math.cos(r), s = Math.sin(r);
+          [x, z] = [parent.position.x + x * c + z * s, parent.position.z - x * s + z * c];
+          turn += r;
         }
         this.addCar(x, z, turn, paints[(n * 3) % paints.length]);
       }
     };
     row(lot, false, -7.1, -18.6, 6, 2.5, Math.PI / 2);            // 車道左側沿欄杆一整排，車頭朝車道
-    row(this.scene, false, -35, 63.5, 6, 2.9, -Math.PI / 2, [3]); // 科學館前
-    row(this.scene, true, 60.2, -42.4, 2, 2.8, 0);                // 百齡樓南翼牆邊
+    n += 2;
+    row(this.scene, false, -35, 69.3, 4, 2.9, -Math.PI / 2, [1]); // 科學館前（北邊留給通往恐龍門的道路，老師 2026-12-19 指定）
+    row(this.scene, true, 60.2, -42.4, 7, 2.8, 0, [3, 5]);        // 百齡樓南翼牆邊
+
+    // 體育館西側牆邊一排（與牆面平行，南端留空給兩扇側門；老師 2026-12-19 指定）
+    const gym = BUILDINGS.find(b => b.id === 'gymnasium'), side = new THREE.Group();
+    side.position.set(gym.x, 0, gym.z);
+    side.rotation.y = gym.rotationY;
+    this.scene.add(side);
+    row(side, false, -gym.w / 2 - 2.9, -5.6, 5, 2.8, -Math.PI / 2, [2]);
 
     // 車道箭頭（朝百齡樓川堂）
     line(lot, 0.4, 3, 2.2, -13);
