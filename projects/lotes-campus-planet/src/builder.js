@@ -1,9 +1,9 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p78';
-import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance } from './landmarks.js?v=20261219p78';
-import { NO_OUTLINE } from './toon_post.js?v=20261219p78';
-import { polishScene, createPalmFrond } from './polish.js?v=20261219p78';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p79';
+import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance } from './landmarks.js?v=20261219p79';
+import { NO_OUTLINE } from './toon_post.js?v=20261219p79';
+import { polishScene, createPalmFrond } from './polish.js?v=20261219p79';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -1016,7 +1016,7 @@ export class CampusBuilder {
           }
         }
 
-        // 大跨度雙斜坡人字屋頂（北坡光電板、南坡紅瓦、兩側山牆三角形採光窗）
+        // 大跨度雙斜坡人字屋頂（南北兩坡紅瓦、兩側山牆三角形採光窗；沒有光電板，老師 2026-12-19 指正）
         const roofH = 4.6;
         const roofGroup = new THREE.Group();
         roofGroup.position.set(0, b.h + 0.5, 0);
@@ -1042,11 +1042,11 @@ export class CampusBuilder {
           roofGroup.add(triWin);
         }
 
-        // 北坡光電板、南坡紅瓦
+        // 南北兩坡皆為紅瓦屋頂
         const slopeLen = Math.hypot(b.d / 2, roofH);
         const slopeAngle = Math.atan2(roofH, b.d / 2);
 
-        const northSlope = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.8, 0.28, slopeLen + 0.6), this.materials.solarPanel);
+        const northSlope = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.8, 0.28, slopeLen + 0.6), this.materials.roofRed);
         northSlope.position.set(0, roofH / 2 + 0.1, -b.d / 4);
         northSlope.rotation.x = -slopeAngle;
         roofGroup.add(northSlope);
