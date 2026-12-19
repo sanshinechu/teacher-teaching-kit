@@ -1,8 +1,8 @@
 // 校園石碑與公共藝術（依 2026-12 實景照）：
 // 百年樹人碑、慈暉公共藝術、尊親精神堡壘，以及百齡樓川堂的布告欄、海報與充電樁。
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p72';
-import { createPalmFrond } from './polish.js?v=20261219p72';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p73';
+import { createPalmFrond } from './polish.js?v=20261219p73';
 
 const KAI = '"LXGW WenKai TC", "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif';
 const HEI = '"Microsoft JhengHei", "Noto Sans TC", sans-serif';
