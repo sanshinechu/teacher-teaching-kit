@@ -1,9 +1,9 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p77';
-import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance } from './landmarks.js?v=20261219p77';
-import { NO_OUTLINE } from './toon_post.js?v=20261219p77';
-import { polishScene, createPalmFrond } from './polish.js?v=20261219p77';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p78';
+import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance } from './landmarks.js?v=20261219p78';
+import { NO_OUTLINE } from './toon_post.js?v=20261219p78';
+import { polishScene, createPalmFrond } from './polish.js?v=20261219p78';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -2144,8 +2144,9 @@ export class CampusBuilder {
       { x1: -72.6, z1: 51.3, x2: -78.2, z2: 38.3 },
       // [留設機車停車場出入口: -78.2,38.3 至 -82.4,27.2]
       { x1: -82.4, z1: 27.2, x2: -85.4, z2: 9.8 },
-      // 往內繞，把尊親精神堡壘小廣場留在圍牆外
+      // 往內繞，把尊親精神堡壘小廣場留在圍牆外；南側圍牆往東延伸至百齡樓西北牆角（老師 2026-12-19 畫線指定）
       { x1: -85.4, z1: 9.8, x2: -78, z2: 9.8 },
+      { x1: -78, z1: 9.8, x2: -62, z2: 8.5 },
       { x1: -78, z1: 9.8, x2: -78, z2: -5 },
       { x1: -78, z1: -5, x2: -84.5, z2: -5 },
       { x1: -84.5, z1: -5, x2: -82, z2: -25 },
@@ -3436,33 +3437,131 @@ export class CampusBuilder {
 
   // --- 實景特色校園地標：附設幼兒園遊戲場、孔雀門溜滑梯、中庭原民竹木屋、百齡樓前庭銀色公共藝術 ---
   buildRealCampusLandmarks() {
-    // 1. 附設幼兒園遊戲場（百齡樓西側，對應 IMG_3738：紅色迷你跑道＋人工草皮小土丘＋彩色鉛筆圍欄）
+    // 1. 附設幼兒園遊戲場（百齡樓西側，對應實景照：1F 弧形室外延伸走廊＋純紅圓角跑道＋草皮小土丘＋L 形彩色鉛筆圍欄）
     const kgGroup = new THREE.Group();
-    kgGroup.position.set(-70, 0.09, 14.5);
+    kgGroup.position.set(-71.2, 0.09, 16.8);
 
-    const kgRedPad = new THREE.Mesh(new THREE.PlaneGeometry(14, 18), this.materials.kindergartenRed);
-    kgRedPad.rotation.x = -Math.PI / 2;
-    kgRedPad.receiveShadow = true;
-    kgGroup.add(kgRedPad);
+    // 依實景照：純紅色大圓角跑道 ＋ 內圈人工草皮迷你球場白線 ＋ 靠北側自然草皮小土丘
+    const roundedRectMesh = (w, d, r, mat, y) => {
+      const hw = w / 2, hd = d / 2, rr = Math.min(r, hw, hd);
+      const sh = new THREE.Shape();
+      sh.moveTo(-hw + rr, -hd);
+      sh.lineTo(hw - rr, -hd);
+      sh.quadraticCurveTo(hw, -hd, hw, -hd + rr);
+      sh.lineTo(hw, hd - rr);
+      sh.quadraticCurveTo(hw, hd, hw - rr, hd);
+      sh.lineTo(-hw + rr, hd);
+      sh.quadraticCurveTo(-hw, hd, -hw, hd - rr);
+      sh.lineTo(-hw, -hd + rr);
+      sh.quadraticCurveTo(-hw, -hd, -hw + rr, -hd);
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(sh, 24), mat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = y;
+      m.receiveShadow = true;
+      kgGroup.add(m);
+      return m;
+    };
+    roundedRectMesh(11.6, 14.0, 4.2, this.materials.kindergartenRed, 0);
+    roundedRectMesh(8.6, 11.0, 2.8, this.materials.artificialTurfLight, 0.02);
 
-    const kgGrass = new THREE.Mesh(new THREE.PlaneGeometry(10.4, 14.4), this.materials.artificialTurfLight);
-    kgGrass.rotation.x = -Math.PI / 2;
-    kgGrass.position.y = 0.02;
-    kgGroup.add(kgGrass);
+    // 內圈人工草皮上的白色迷你球場標線（南半部：外框、中線、中圈、兩端半圓）
+    const courtLine = (pts) => kgGroup.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(pts.map(([x, z]) => new THREE.Vector3(x, 0.035, z))),
+      this.materials.lineWhite
+    ));
+    const cw = 3.1, cz1 = -0.5, cz2 = 4.4, cmz = (cz1 + cz2) / 2;
+    courtLine([[-cw, cz1], [cw, cz1], [cw, cz2], [-cw, cz2], [-cw, cz1]]); // 外框
+    courtLine([[-cw, cmz], [cw, cmz]]); // 中線
+    const arcPts = (cx, cz, r, a0, a1, n = 24) =>
+      Array.from({ length: n + 1 }, (_, i) => {
+        const a = a0 + (a1 - a0) * (i / n);
+        return [cx + Math.cos(a) * r, cz + Math.sin(a) * r];
+      });
+    courtLine(arcPts(0, cmz, 0.85, 0, Math.PI * 2, 28)); // 中圈
+    courtLine(arcPts(0, cz1, 1.25, 0, Math.PI, 20));      // 北端半圓
+    courtLine(arcPts(0, cz2, 1.25, Math.PI, Math.PI * 2, 20)); // 南端半圓
 
-    // 幼兒園特色草皮小土丘
-    const mound = new THREE.Mesh(new THREE.SphereGeometry(2.6, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), this.materials.artificialTurf);
-    mound.scale.set(1, 0.48, 1);
-    mound.position.set(0, 0.02, 2.2);
+    // 幼兒園特色草皮小土丘（靠北側自然緩坡，對應實景照）
+    const mound = new THREE.Mesh(new THREE.SphereGeometry(2.0, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), this.materials.artificialTurf);
+    mound.scale.set(1.1, 0.52, 1.0);
+    mound.position.set(0.2, 0.02, -3.0);
+    mound.castShadow = true;
+    mound.receiveShadow = true;
     kgGroup.add(mound);
 
-    // 彩色鉛筆圍欄（西側沿邊）
-    const pencilMats = [this.materials.playRed, this.materials.playYellow, this.materials.playBlue, this.materials.roofWaveGreen];
-    for (let i = 0; i < 12; i++) {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.5, 8), pencilMats[i % pencilMats.length]);
-      post.position.set(-7.1, 0.75, -8.2 + i * 1.5);
-      kgGroup.add(post);
+    // 百齡樓 1F 教室室外延伸半戶外弧形走廊（緊貼百齡樓西牆 x = -62 → local x = 9.2）
+    const ext = new THREE.Group();
+    ext.position.set(9.2, 0, 0);
+    kgGroup.add(ext);
+    const extBox = (w, h, d, mat, x, y, z) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      ext.add(m);
+      return m;
+    };
+    // 走廊地坪
+    extBox(2.9, 0.14, 13.4, this.materials.concrete, -1.45, 0.07, 0);
+    // 弧形洗石子 1F 延伸屋簷與女兒牆（靠遊戲場側帶弧度）
+    const roofSh = new THREE.Shape();
+    roofSh.moveTo(0, -6.7);
+    roofSh.lineTo(-2.4, -6.7);
+    roofSh.quadraticCurveTo(-3.35, 0, -2.4, 6.7);
+    roofSh.lineTo(0, 6.7);
+    roofSh.closePath();
+    const roofSlab = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(roofSh, { depth: 0.72, bevelEnabled: false }),
+      this.materials.washStone
+    );
+    roofSlab.rotation.x = Math.PI / 2;
+    roofSlab.position.y = 3.55;
+    roofSlab.castShadow = true;
+    roofSlab.receiveShadow = true;
+    ext.add(roofSlab);
+    // 屋簷下白色水泥腰帶＋頂部不鏽鋼安全欄杆
+    const band = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(roofSh, { depth: 0.28, bevelEnabled: false }),
+      this.materials.washStoneLight
+    );
+    band.rotation.x = Math.PI / 2;
+    band.position.y = 3.12;
+    ext.add(band);
+    const railPts = Array.from({ length: 19 }, (_, i) => {
+      const t = i / 18, z = -6.5 + t * 13.0;
+      const x = -2.35 - 0.55 * Math.sin(t * Math.PI);
+      return new THREE.Vector3(x, 3.85, z);
+    });
+    ext.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPts), 24, 0.035, 6), this.materials.silverArt));
+    // 4 根走廊柱子（下半紅磚＋上半洗石子）與綠色小雨遮
+    for (const [cz, cx] of [[-5.6, -2.45], [-1.9, -2.75], [1.9, -2.75], [5.6, -2.45]]) {
+      extBox(0.42, 1.3, 0.42, this.materials.redBrick, cx, 0.65, cz);
+      extBox(0.42, 1.85, 0.42, this.materials.washStone, cx, 2.22, cz);
     }
+    extBox(0.9, 0.45, 1.35, this.materials.roofWaveGreen, -2.95, 2.55, 5.2); // 轉角綠色小雨遮
+
+    // L 形彩色鉛筆圍欄（西側＋南側一整圈，緊鄰機車停車場）
+    const pencilMats = [this.materials.playRed, this.materials.playYellow, this.materials.playBlue, this.materials.roofWaveGreen, this.materials.wallWhite];
+    const addPencilRow = (x1, z1, x2, z2) => {
+      const len = Math.hypot(x2 - x1, z2 - z1);
+      const count = Math.max(2, Math.round(len / 0.65));
+      for (let i = 0; i <= count; i++) {
+        const t = i / count;
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.35, 8), pencilMats[i % pencilMats.length]);
+        post.position.set(x1 + (x2 - x1) * t, 0.675, z1 + (z2 - z1) * t);
+        post.castShadow = true;
+        kgGroup.add(post);
+      }
+      const ang = Math.atan2(x2 - x1, z2 - z1);
+      for (const y of [0.35, 1.05]) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, len), this.materials.silverArt);
+        bar.position.set((x1 + x2) / 2, y, (z1 + z2) / 2);
+        bar.rotation.y = ang;
+        kgGroup.add(bar);
+      }
+    };
+    addPencilRow(-6.2, -6.9, -6.2, 7.3); // 西側整排
+    addPencilRow(-6.2, 7.3, 9.2, 7.3);   // 南側整排接到百齡樓西牆
     this.scene.add(kgGroup);
 
     // 2. 孔雀門內側大型彩色溜滑梯遊戲場（對應 IMG_3734，涵育樓與迎曦樓之間西側草地）
@@ -3664,8 +3763,8 @@ export class CampusBuilder {
       treePositions.push({ x, z: -12, scale: 1.15 });
     }
 
-    // 4. 西界清潭路西段與迎曦樓西側林蔭道
-    for (let z = -50; z <= 23; z += 12) {
+    // 4. 西界清潭路西段與迎曦樓西側林蔭道（停在幼兒園運動場北側，不進跑道）
+    for (let z = -50; z <= 0; z += 12) {
       treePositions.push({ x: -75, z, scale: 1.2 + (z % 3) * 0.08 });
     }
 
@@ -3719,9 +3818,12 @@ export class CampusBuilder {
       return Math.hypot(px - (ax + t * (bx - ax)), pz - (az + t * (bz - az)));
     }
 
-    // 球場與各棟建築：樹冠不得伸入
+    // 球場、幼兒園運動場與各棟建築：樹冠不得伸入
     const solidIds = ["wind_rain_court", "hanyu", "yingxi", "xiaoyou", "bailing", "gymnasium", "science"];
-    const solids = BUILDINGS.filter(b => solidIds.includes(b.id));
+    const solids = [
+      ...BUILDINGS.filter(b => solidIds.includes(b.id)),
+      { x: -70, z: 14.5, w: 14, d: 18, rotationY: 0 } // 幼兒園運動場（老師 2026-12-19 指定不種樹）
+    ];
     const distToFootprint = (px, pz, b) => {
       const c = Math.cos(b.rotationY || 0), s = Math.sin(b.rotationY || 0);
       const dx = px - b.x, dz = pz - b.z;
