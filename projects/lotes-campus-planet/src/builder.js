@@ -1,9 +1,9 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p60';
-import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines } from './landmarks.js?v=20261219p60';
-import { NO_OUTLINE } from './toon_post.js?v=20261219p60';
-import { polishScene, createPalmFrond } from './polish.js?v=20261219p60';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p62';
+import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines } from './landmarks.js?v=20261219p62';
+import { NO_OUTLINE } from './toon_post.js?v=20261219p62';
+import { polishScene, createPalmFrond } from './polish.js?v=20261219p62';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -631,8 +631,8 @@ export class CampusBuilder {
         towerGroup.add(upper);
         this.interactiveObjects.push(upper);
 
-        // 樓名（由右至左）：停車場側為拱門上方的古銅立體字，中庭側為三小窗下方的金字
-        raisedSign(towerGroup, '百齡樓', 8.2, 2.2, '#c2a670', '#4b3a22', 0, passH + 1.65, 6.14, false);
+        // 樓名（由右至左）：兩面都在 3F 窗與山牆小窗之間的空牆置中；停車場側古銅立體字、中庭側金字（位置為老師指定）
+        raisedSign(towerGroup, '百齡樓', 7.5, 2.4, '#c2a670', '#4b3a22', 0, passH + 8.35, 6.14, false);
         raisedSign(towerGroup, '百齡樓', 7.6, 2.3, '#f0c43c', '#4a3a12', 0, passH + 8.3, -6.14, true);
         towerGroup.userData.home = group;
         addBailingPassageDetails(this, towerGroup);
