@@ -1,6 +1,6 @@
 // 羅東國小 3D 視角控制：支援 3D 鳥瞰、2D 俯視與第三人稱主角跟隨漫遊行走
 import * as THREE from '../vendor/three.module.js';
-import { MascotPlayer } from './mascot.js?v=20261219p76';
+import { MascotPlayer } from './mascot.js?v=20261219p77';
 
 export class ViewController {
   constructor(campusScene, buildings) {
@@ -231,10 +231,10 @@ export class ViewController {
     return 0;
   }
 
-  // 主角所在（或正要進入）的川堂：鏡頭要拉近壓低，才不會被樓板擋住
+  // 主角所在（或正要進入）的川堂：鏡頭要拉近壓低，才不會被樓板擋住（露天石階／平台不壓低）
   findPassage(pos) {
     const hit = this.buildings.find(b => {
-      if (!b.passage) return false;
+      if (!b.passage || b.passage.outdoor) return false;
       const p = this.toLocal(b, pos), q = b.passage.frame ? this.toLocal(b.passage.frame, p) : p;
       return Math.abs(p.x) < b.w / 2 + 3 && Math.abs(p.z) < b.d / 2 + 3 && this.inRects(b.passage.open, q);
     });
