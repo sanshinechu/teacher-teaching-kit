@@ -1,8 +1,8 @@
 // 校園石碑與公共藝術（依 2026-12 實景照）：
 // 百年樹人碑、慈暉公共藝術、尊親精神堡壘，以及百齡樓川堂的布告欄、海報與充電樁。
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p67';
-import { createPalmFrond } from './polish.js?v=20261219p67';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p68';
+import { createPalmFrond } from './polish.js?v=20261219p68';
 
 const KAI = '"LXGW WenKai TC", "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif';
 const HEI = '"Microsoft JhengHei", "Noto Sans TC", sans-serif';
@@ -823,5 +823,5 @@ export function buildLandmarks(builder) {
   buildCentenaryStone(builder);
   buildCihuiArt(builder);
   buildZunqinMonument(builder);
-  for (const [x, z, h] of [[-31, 38.2, 3.9], [-27, 38.4, 3.5], [-22.8, 38.2, 4.1], [-41.8, 29, 3.8]]) buildFanPalm(builder, x, z, h);
+  for (const [x, z, h] of [[-31, 27.7, 3.9], [-27, 27.9, 3.5], [-22.8, 27.7, 4.1], [-41.8, 18.5, 3.8]]) buildFanPalm(builder, x, z, h);
 }
