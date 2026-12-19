@@ -1,6 +1,6 @@
 // 羅東國小吉祥物：羅小東與蘿絲 Q 版 3D 公仔（依最新羅東國小運動服公仔設定精準重製）
 import * as THREE from '../vendor/three.module.js';
-import { NO_OUTLINE } from './toon_post.js?v=20261219p67';
+import { NO_OUTLINE } from './toon_post.js?v=20261219p68';
 
 // 1. Canvas 動態繪製 Q 版大眼臉蛋貼圖（咖啡棕大眼、粉紅腮紅、開心大笑／甜美微笑）
 function createCuteFaceTexture(type = 'luodong') {
