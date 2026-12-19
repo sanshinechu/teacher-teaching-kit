@@ -1,9 +1,9 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p72';
-import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance } from './landmarks.js?v=20261219p72';
-import { NO_OUTLINE } from './toon_post.js?v=20261219p72';
-import { polishScene, createPalmFrond } from './polish.js?v=20261219p72';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p73';
+import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance } from './landmarks.js?v=20261219p73';
+import { NO_OUTLINE } from './toon_post.js?v=20261219p73';
+import { polishScene, createPalmFrond } from './polish.js?v=20261219p73';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -2941,10 +2941,14 @@ export class CampusBuilder {
     c.fillText(moto ? '10 元 / 次' : '40 元 / 時', 332, 206); // 2025-07 街景
     const face = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv) });
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.7), face);
-    sign.position.set(signX, 2.55, signZ);
-    group.add(sign);
-    box(3.6, 1.9, 0.14, M.metal, signX, 2.55, signZ - 0.1);
-    for (const s of [-1.3, 1.3]) box(0.14, 2.2, 0.14, M.metal, signX + s, 1.1, signZ - 0.12);
+    const stand = new THREE.Group();
+    stand.position.set(signX, 0, signZ);
+    stand.rotation.y = -1.443 - group.rotation.y; // 汽車、機車看板都正對清潭路，不跟著出入口車道的角度（老師 2026-12-19 指定）
+    group.add(stand);
+    sign.position.set(0, 2.55, 0);
+    stand.add(sign);
+    stand.add(box(3.6, 1.9, 0.14, M.metal, 0, 2.55, -0.1));
+    for (const s of [-1.3, 1.3]) stand.add(box(0.14, 2.2, 0.14, M.metal, s, 1.1, -0.12));
   }
 
   // --- 機車停車格、人行道與入口周邊 ---
@@ -2997,8 +3001,7 @@ export class CampusBuilder {
       post.position.set(-74.5 + i * 3.6, 0.5, 88.3);
       this.scene.add(post);
     }
-    this.addTireRack(-79.3, 43.5);   // 機車入口旁
-    this.addTireRack(-71.2, 67.9); // 汽車入口旁
+    for (const x of [-70.2, -67.4]) this.addTireRack(x, 67.9, Math.PI / 2); // 汽車入口旁人行道，並排兩個（老師 2026-12-19 指定）
   }
 
   // --- 機車區與汽車車道之間的咖啡色欄杆（依街景照），含方向牌與藍框專用機車格 ---
@@ -3082,18 +3085,21 @@ export class CampusBuilder {
     arm.rotation.z = Math.PI / 2;
   }
 
-  addTireRack(x, z) {
-    const M = this.materials;
+  addTireRack(x, z, turn = 0) {
+    const M = this.materials, rack = new THREE.Group();
+    rack.position.set(x, 0, z);
+    rack.rotation.y = turn;
+    this.scene.add(rack);
     for (const s of [-1, 1]) {
       const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.5, 0.12), M.steelBrown);
-      leg.position.set(x + s * 1.1, 0.75, z);
-      this.scene.add(leg);
+      leg.position.set(s * 1.1, 0.75, 0);
+      rack.add(leg);
     }
     [M.gateOrange, M.concrete, M.roofWaveGreen, M.playBlue, M.scooterPink].forEach((mat, i) => {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.13, 8, 16), mat);
       ring.rotation.y = Math.PI / 2;
-      ring.position.set(x - 0.7 + i * 0.36, 1.25, z);
-      this.scene.add(ring);
+      ring.position.set(-0.7 + i * 0.36, 1.25, 0);
+      rack.add(ring);
     });
   }
 
