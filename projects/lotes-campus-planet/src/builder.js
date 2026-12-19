@@ -1,9 +1,9 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p64';
-import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings } from './landmarks.js?v=20261219p64';
-import { NO_OUTLINE } from './toon_post.js?v=20261219p64';
-import { polishScene, createPalmFrond } from './polish.js?v=20261219p64';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p65';
+import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural } from './landmarks.js?v=20261219p65';
+import { NO_OUTLINE } from './toon_post.js?v=20261219p65';
+import { polishScene, createPalmFrond } from './polish.js?v=20261219p65';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -582,7 +582,7 @@ export class CampusBuilder {
         this.interactiveObjects.push(w1);
 
         // 北翼各層連續走廊窗格
-        this.addFacadeWindows(group, 18, b.h, 26, 4, { offsetX: -9, offsetZ: -6, frontBack: true, leftRight: true, corridorRail: true, gap: inPass, noWindow: (x, z) => z > 6.9, noWindowUp: (f, x, z) => z > 6.9 && (f === 1 || x > -10) }); // 停車場側：2F 掛 LED 看板；3、4F 靠塔樓的窗會被切成半邊，不放
+        this.addFacadeWindows(group, 18, b.h, 26, 4, { offsetX: -9, offsetZ: -6, frontBack: true, leftRight: true, corridorRail: true, gap: inPass, noWindow: (x, z) => z > 6.9, noWindowUp: (f, x, z) => (z > 6.9 && (f === 1 || x > -10)) || (x > 0 && z > -1.5) }); // 停車場側：2F 掛 LED 看板；3、4F 靠塔樓的窗會被切成半邊，不放
         addPayMachines(this, group, [-15.9, -13.1], 7.12); // 停車場側 1F 兩台繳費機
 
         const edge1 = new THREE.Mesh(new THREE.BoxGeometry(18.6, 0.5, 26.6), this.materials.roofDark);
@@ -596,7 +596,7 @@ export class CampusBuilder {
         group.add(solar1);
 
         // 南翼：行政、幼兒園與中央廚房棟
-        const h2 = 12.5;
+        const h2 = b.h; // 左右兩翼同為 4 層、同高（老師 2026-12-19 確認）
         const w2Geo = new THREE.BoxGeometry(26, h2 - passH, 17);
         const w2 = new THREE.Mesh(w2Geo, this.materials.bailing_main);
         w2.position.set(12, (h2 + passH) / 2, 11);
@@ -606,7 +606,7 @@ export class CampusBuilder {
         group.add(w2);
         this.interactiveObjects.push(w2);
 
-        this.addFacadeWindows(group, 26, h2, 17, 3, { offsetX: 12, offsetZ: 11, frontBack: true, leftRight: true, corridorRail: true, gap: inPass });
+        this.addFacadeWindows(group, 26, h2, 17, 4, { offsetX: 12, offsetZ: 11, frontBack: true, leftRight: true, corridorRail: true, gap: inPass, noWindowUp: (f, x, z) => z < 3 && x < 4 }); // 中庭側靠塔樓的窗會被切成半邊，不放
 
         const edge2 = new THREE.Mesh(new THREE.BoxGeometry(26.6, 0.5, 17.6), this.materials.roofDark);
         edge2.position.set(12, h2 + 0.25, 11);
@@ -635,9 +635,10 @@ export class CampusBuilder {
 
         // 停車場側塔樓左緣約 2 公尺被北翼牆面擋住，樓名與 3F 窗改對齊露出牆面的中心，才不會貼到左邊窗戶（老師 2026-12-19 指定右移）
         const FRONT_X = 1.05;
+        const BACK_X = -0.36; // 中庭側兩邊都被校舍擋住，只露出中間約 4.4 公尺：字縮小、窗只留中間一扇（老師 2026-12-19 指定）
         // 樓名（由右至左）：兩面都在 3F 窗與山牆小窗之間的空牆置中；停車場側古銅立體字、中庭側金字（位置為老師指定）
         raisedSign(towerGroup, '百齡樓', 7.5, 2.4, '#c2a670', '#4b3a22', FRONT_X, passH + 8.35, 6.14, false);
-        raisedSign(towerGroup, '百齡樓', 7.6, 2.3, '#f0c43c', '#4a3a12', 0, passH + 8.3, -6.14, true);
+        raisedSign(towerGroup, '百齡樓', 3.5, 1.15, '#f0c43c', '#4a3a12', BACK_X, passH + 8.5, -6.14, true);
         towerGroup.userData.home = group;
         addBailingPassageDetails(this, towerGroup);
         delete towerGroup.userData.home;
@@ -665,9 +666,9 @@ export class CampusBuilder {
             0.12, this.materials.washStoneLight, side > 0 ? 6.1 : -6.22);
 
           // 3F 三格教室窗＋白色護欄
-          for (let wx of [-3.0, 0, 3.0]) {
+          for (let wx of side > 0 ? [-3.0, 0, 3.0] : [0]) {
             const tw = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.3, 0.2), this.materials.window);
-            tw.position.set(wx + (side > 0 ? FRONT_X : 0), passH + 4.8, side * 6.14);
+            tw.position.set(wx + (side > 0 ? FRONT_X : BACK_X), passH + 4.8, side * 6.14);
             towerGroup.add(tw);
           }
           const railBand = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.5, 0.35), this.materials.washStoneLight);
@@ -1238,22 +1239,18 @@ export class CampusBuilder {
         group.add(towerTitle);
 
         // 正面（-X）突出入口彩繪雨庇＋石階
-        const canopy = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.3, 8.6), this.materials.washStoneLight);
-        canopy.position.set(-b.w / 2 - 1.7, 4.3, zc);
-        canopy.castShadow = true;
-        group.add(canopy);
+        const cx0 = -b.w / 2 - 3.4; // 雨庇前緣
+        bx(cx0, -b.w / 2, 3.72, 4.95, zc - 4.3, zc + 4.3, M.tileWhite);
+        bx(cx0 + 0.12, -b.w / 2, 3.5, 3.72, zc - 4.18, zc + 4.18, M.metal); // 底部深色收邊
+        addAlumniCanopyMural(group, cx0, 4.335, zc, 8.6, 1.23);
 
-        // 雨庇正面彩色公仔彩繪條（紅黃藍三色童趣飾帶）
-        const muralColors = [this.materials.playRed, this.materials.playYellow, this.materials.playBlue];
-        for (let mi = -1; mi <= 1; mi++) {
-          const mural = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.85, 2.2), muralColors[mi + 1]);
-          mural.position.set(-b.w / 2 - 3.45, 4.3, zc + mi * 2.5);
-          group.add(mural);
+        // 三面可上的石階，最下階鑲黃色警示邊
+        for (let i = 0; i < 4; i++) {
+          const out = 3.3 - i * 0.42, hw = 4.3 - i * 0.42;
+          bx(-b.w / 2 - out, -b.w / 2, i * 0.18, (i + 1) * 0.18, zc - hw, zc + hw, M.washStone);
         }
-
-        const steps = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.7, 7.6), this.materials.washStone);
-        steps.position.set(-b.w / 2 - 1.3, 0.35, zc);
-        group.add(steps);
+        bx(-b.w / 2 - 3.33, -b.w / 2 - 3.18, 0.13, 0.195, zc - 4.32, zc + 4.32, M.playYellow);
+        for (const s of [-1, 1]) bx(-b.w / 2 - 3.33, -b.w / 2, 0.13, 0.195, zc + s * 4.25 - 0.075, zc + s * 4.25 + 0.075, M.playYellow);
 
         // 前方三支升旗桿（IMG_3749 左前方；旁邊的校史鐘塔在 landmarks.js）
         for (let fi = 0; fi < 3; fi++) {
@@ -1561,8 +1558,8 @@ export class CampusBuilder {
           roofCenterGroup.add(pv);
         }
         group.add(roofCenterGroup);
-      } else if (b.id === "yingxi") {
-        // 迎曦樓已於上方雙棟並列邏輯完成建置
+      } else if (b.id === "yingxi" || b.id === "bailing") {
+        // 迎曦樓、百齡樓已於上方完成建置（百齡樓屋頂沒有小屋，IMG_3750）
       } else {
         // 警衛室等其他小型建築
         const hut = new THREE.Mesh(new THREE.BoxGeometry(Math.min(7, b.w * 0.4), 1.0, Math.min(6, b.d * 0.4)), this.materials.wallWhite);
@@ -1753,6 +1750,23 @@ export class CampusBuilder {
     courtInner.receiveShadow = true;
     group.add(courtInner);
 
+    // 白色籃網：上寬下窄的圓筒，貼上去背菱形網紋（4 座籃球架共用）
+    const netCv = document.createElement('canvas');
+    netCv.width = 512; netCv.height = 256;
+    const netCtx = netCv.getContext('2d');
+    netCtx.strokeStyle = '#ffffff';
+    netCtx.lineWidth = 11;
+    for (let nx = -256; nx <= 512; nx += 64) {
+      netCtx.beginPath();
+      netCtx.moveTo(nx, 0); netCtx.lineTo(nx + 256, 256);
+      netCtx.moveTo(nx + 256, 0); netCtx.lineTo(nx, 256);
+      netCtx.stroke();
+    }
+    netCtx.fillStyle = '#ffffff';
+    netCtx.fillRect(0, 0, 512, 8);
+    const netMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(netCv), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide });
+    const netGeo = new THREE.CylinderGeometry(0.27, 0.16, 0.48, 20, 1, true);
+
     // 2 座並排南北向籃球場（左場 cx = -cw*0.25、右場 cx = +cw*0.25）
     const courtW = cw * 0.44;
     const courtD = cd * 0.92;
@@ -1845,6 +1859,10 @@ export class CampusBuilder {
         rim.rotation.x = Math.PI / 2;
         rim.position.set(0, 2.78, 1.02);
         hoopGroup.add(rim);
+        const net = new THREE.Mesh(netGeo, netMat);
+        net.position.copy(rim.position);
+        net.position.y -= 0.25;
+        hoopGroup.add(net);
 
         group.add(hoopGroup);
       }

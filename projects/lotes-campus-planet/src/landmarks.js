@@ -1,8 +1,8 @@
 // 校園石碑與公共藝術（依 2026-12 實景照）：
 // 百年樹人碑、慈暉公共藝術、尊親精神堡壘，以及百齡樓川堂的布告欄、海報與充電樁。
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p64';
-import { createPalmFrond } from './polish.js?v=20261219p64';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p65';
+import { createPalmFrond } from './polish.js?v=20261219p65';
 
 const KAI = '"LXGW WenKai TC", "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif';
 const HEI = '"Microsoft JhengHei", "Noto Sans TC", sans-serif';
@@ -406,7 +406,7 @@ export function addBailingPassageDetails(builder, tower) {
   frame(0.15, 0.17, teal, 0.125);
 
   // 右翼外牆的冷氣室外機（tower 的父層為百齡樓群組）
-  for (const [y, z] of [[3.75, 11.6], [3.75, 13.4], [3.75, 16.8], [7.9, 12.5], [7.9, 14.3]]) {
+  for (const [y, z] of [[3.35, 11.6], [3.35, 13.4], [3.35, 16.8], [7.1, 12.5], [7.1, 14.3]]) {
     mesh(tower.userData.home, new THREE.BoxGeometry(0.5, 0.78, 1.05), M.wallWhite, -1.32, y, z);
     mesh(tower.userData.home, new THREE.CylinderGeometry(0.29, 0.29, 0.05, 16), M.washStone, -1.58, y, z - 0.14).rotation.z = Math.PI / 2;
   }
@@ -704,6 +704,106 @@ export function addScienceGateSurroundings(builder, gate) {
     g.fillStyle = '#ffffff'; g.font = `700 26px ${HEI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('公佈欄', w / 2, h * 0.115);
     g.fillStyle = '#f4f1e8'; g.fillRect(w * 0.2, h * 0.36, w * 0.16, h * 0.34); g.fillRect(w * 0.66, h * 0.32, w * 0.14, h * 0.38);
   }).position.set(-3.75, 1.5, 0.585);
+}
+
+// ---------- 校友館雨庇彩繪：QR Code（學校官網）＋六個公仔（IMG_3749） ----------
+// 內容為 http://www.lotes.ilc.edu.tw/，與實景相同；每列一個 29 位元的十六進位數
+const LOTES_QR = '1fd7e77f,10599c41,174b135d,1751685d,17475e5d,104eb641,1fd5557f,183e00,16eba84b,1621eef1,1bcb94e6,22110b9,1cd2680c,a35ec3,edeb6df,103955a2,196c77b2,b195506,1278f92c,63ccd84,19c0d9fc,113d1f,1fdd675a,105ae511,174915fd,175e009e,175f8da5,10472daa,1fd10dca';
+
+function drawAlumniMural(g, W, H) {
+  g.fillStyle = '#eef0f0'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#d3d8da'; g.lineWidth = 1.5;
+  for (let x = 0; x < W; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  for (let y = 0; y < H; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  // QR Code
+  g.fillStyle = '#fbf8ea'; g.fillRect(40, 0, 300, H);
+  g.fillStyle = '#15171a';
+  const rows = LOTES_QR.split(','), n = rows.length, c = 8, ox = 190 - n * c / 2, oy = H / 2 - n * c / 2;
+  rows.forEach((r, y) => [...parseInt(r, 16).toString(2).padStart(n, '0')].forEach((v, x) => { if (v === '1') g.fillRect(ox + x * c, oy + y * c, c, c); }));
+
+  const INK = '#23262b', SKIN = '#fbe3bd', YEL = '#f2df3f', RED = '#d93f5c', TEAL = '#4db8bd';
+  g.lineJoin = g.lineCap = 'round';
+  const paint = (fill, lw = 5) => { g.fillStyle = fill; g.fill(); if (lw) { g.lineWidth = lw; g.strokeStyle = INK; g.stroke(); } };
+  const oval = (x, y, rx, ry, fill, lw, a = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, Math.PI * 2); paint(fill, lw); };
+  const rect = (x, y, w, h, r, fill, lw) => { // 圓角矩形，x 為中心
+    const l = x - w / 2;
+    g.beginPath(); g.moveTo(l + r, y); g.arcTo(l + w, y, l + w, y + h, r); g.arcTo(l + w, y + h, l, y + h, r); g.arcTo(l, y + h, l, y, r); g.arcTo(l, y, l + w, y, r); g.closePath();
+    paint(fill, lw);
+  };
+  const limb = (pts, color, w) => {
+    for (const [s, lw] of [[INK, w + 9], [color, w]]) { g.strokeStyle = s; g.lineWidth = lw; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+  };
+  const face = (x, y, d, big = 1) => {
+    for (const s of [-1, 1]) { oval(x + s * d, y, 5.5 * big, 9 * big, INK, 0); oval(x + s * d + 2, y - 3 * big, 2 * big, 3 * big, '#ffffff', 0); }
+    g.beginPath(); g.arc(x, y + 12 * big, 13 * big, 0.2, Math.PI - 0.2); g.lineWidth = 4; g.strokeStyle = '#b23a3f'; g.stroke();
+  };
+  const shoes = (x, d, y, fill) => { for (const s of [-1, 1]) oval(x + s * d, y, 25, 14, fill, 5); };
+
+  // 1 紅貝雷帽的小畫家
+  let x = 530;
+  limb([[x - 30, 172], [x - 72, 186]], SKIN, 13); limb([[x + 30, 170], [x + 66, 150]], SKIN, 13);
+  rect(x, 222, 72, 48, 6, RED, 5); shoes(x, 25, 277, '#f7f1e2');
+  rect(x, 154, 76, 72, 12, '#6e609b', 5); rect(x, 182, 68, 30, 4, YEL, 0);
+  oval(x - 50, 104, 14, 17, SKIN, 5); oval(x + 50, 104, 14, 17, SKIN, 5);
+  oval(x, 106, 54, 52, SKIN, 5); face(x, 108, 23);
+  g.beginPath(); g.moveTo(x - 66, 78); g.bezierCurveTo(x - 80, 8, x + 80, 4, x + 66, 78); g.quadraticCurveTo(x, 62, x - 66, 78); g.closePath(); paint(RED, 5);
+  oval(x - 84, 190, 27, 19, '#ffffff', 5, -0.2); // 調色盤
+  [['#3f8fd0', -10, -4], ['#e0494f', 4, -8], ['#59b25c', 10, 4]].forEach(([c2, a, b]) => oval(x - 84 + a, 190 + b, 6, 5, c2, 0));
+  limb([[x + 74, 176], [x + 70, 116]], '#8a6a4a', 5); // 畫筆
+
+  // 2 機器人
+  x = 800;
+  for (const s of [-1, 1]) { rect(x + s * 20, 192, 32, 46, 8, '#5d87ad', 5); rect(x + s * 20, 232, 30, 42, 7, '#8fc0cf', 5); rect(x + s * 22, 268, 38, 19, 8, '#d9eef0', 5); rect(x + s * 64, 72, 26, 116, 9, '#5c93b3', 5); }
+  rect(x, 68, 98, 112, 14, '#cfe4e3', 5); rect(x, 100, 70, 36, 4, YEL, 4); rect(x, 160, 96, 24, 4, '#b23a52', 4);
+  g.beginPath(); g.moveTo(x, 100); g.lineTo(x, 136); g.lineWidth = 4; g.strokeStyle = INK; g.stroke();
+  rect(x, 18, 56, 44, 16, '#a9bcba', 5); oval(x - 11, 40, 5, 6, INK, 0); oval(x + 11, 40, 5, 6, INK, 0);
+
+  // 3 紅鞋圓盤：外白內藍綠，頂上一圈黃牙
+  x = 1090;
+  limb([[x - 72, 176], [x - 104, 158], [x - 116, 118]], '#ffffff', 12); limb([[x + 72, 180], [x + 108, 196]], '#ffffff', 12);
+  limb([[x - 26, 220], [x - 32, 256]], '#ffffff', 11); limb([[x + 26, 220], [x + 34, 256]], '#ffffff', 11);
+  oval(x - 118, 108, 15, 17, '#ffffff', 5); oval(x + 114, 200, 14, 14, '#ffffff', 5);
+  oval(x, 128, 99, 108, '#ffffff', 5); oval(x, 122, 90, 100, '#62b7c4', 5);
+  oval(x, 128, 69, 76, '#d3e8d8', 0);
+  g.beginPath(); g.arc(x, 122, 80, Math.PI * 1.17, Math.PI * 1.83); g.lineWidth = 27; g.lineCap = 'butt'; g.strokeStyle = YEL; g.stroke(); g.lineCap = 'round';
+  for (let i = 1; i < 8; i++) { const a = Math.PI * (1.17 + 0.0825 * i); g.beginPath(); g.moveTo(x + Math.cos(a) * 67, 122 + Math.sin(a) * 67); g.lineTo(x + Math.cos(a) * 93, 122 + Math.sin(a) * 93); g.lineWidth = 3; g.strokeStyle = '#a8931f'; g.stroke(); }
+  face(x, 124, 34, 1.3);
+  for (const s of [-1, 1]) oval(x + s * 38, 269, 30, 21, RED, 5);
+
+  // 4 向日葵
+  x = 1405;
+  limb([[x - 26, 190], [x - 58, 176]], SKIN, 12); limb([[x + 26, 190], [x + 54, 208]], SKIN, 12);
+  for (const s of [-1, 1]) rect(x + s * 18, 226, 33, 44, 6, TEAL, 5);
+  shoes(x, 23, 277, '#f7f1e2'); rect(x, 176, 62, 24, 6, '#3d8fa5', 5); rect(x, 196, 66, 34, 4, YEL, 5);
+  for (let i = 0; i < 15; i++) { const a = i / 15 * Math.PI * 2; oval(x + Math.cos(a) * 73, 98 + Math.sin(a) * 73, 21, 14, YEL, 5, a); }
+  oval(x, 98, 72, 72, '#ecd844', 0); oval(x, 98, 58, 59, SKIN, 5); face(x, 96, 27, 1.15);
+
+  // 5 大光頭
+  x = 1670;
+  limb([[x - 28, 196], [x - 52, 224]], SKIN, 12); limb([[x + 28, 196], [x + 52, 224]], SKIN, 12);
+  for (const s of [-1, 1]) rect(x + s * 19, 240, 27, 28, 5, SKIN, 5);
+  for (const s of [-1, 1]) oval(x + s * 33, 274, 29, 16, TEAL, 5);
+  rect(x, 180, 70, 40, 10, '#c9415a', 5); rect(x, 212, 78, 36, 5, YEL, 5);
+  g.beginPath(); g.moveTo(x - 30, 182); g.bezierCurveTo(x - 110, 108, x - 80, 12, x, 12); g.bezierCurveTo(x + 80, 12, x + 110, 108, x + 30, 182); g.closePath(); paint('#f7d6a4', 5);
+  face(x, 112, 28, 1.05);
+  for (const s of [-1, 1]) { g.beginPath(); g.arc(x + s * 28, 92, 10, Math.PI * 1.15, Math.PI * 1.85); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); }
+
+  // 6 灰帽子的小孩
+  x = 1925;
+  limb([[x - 28, 164], [x - 56, 196]], SKIN, 12); limb([[x + 28, 164], [x + 58, 190]], SKIN, 12);
+  for (const s of [-1, 1]) { rect(x + s * 18, 240, 24, 28, 5, SKIN, 5); oval(x + s * 27, 275, 24, 14, '#7cc8cc', 5); }
+  rect(x, 144, 72, 66, 16, '#f5c796', 5); rect(x, 202, 106, 40, 5, YEL, 5);
+  oval(x - 46, 96, 13, 16, SKIN, 5); oval(x, 100, 50, 46, SKIN, 5); face(x + 4, 104, 20);
+  g.beginPath(); g.moveTo(x - 60, 82); g.bezierCurveTo(x - 66, 12, x + 56, 10, x + 66, 92); g.quadraticCurveTo(x + 4, 58, x - 60, 82); g.closePath(); paint('#73777d', 5);
+}
+
+// group：校友館群組，front：雨庇正面的 X（面朝 -X），z：中心
+export function addAlumniCanopyMural(group, front, y, z, w, h) {
+  const tex = canvasTexture(3147, 450, (g) => { g.scale(1.5, 1.5); drawAlumniMural(g, 2098, 300); });
+  tex.anisotropy = 8;
+  const m = mesh(group, new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }), front - 0.02, y, z);
+  m.rotation.y = -Math.PI / 2;
+  m.castShadow = false;
 }
 
 export function buildLandmarks(builder) {
