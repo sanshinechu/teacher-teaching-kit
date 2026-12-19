@@ -1,6 +1,6 @@
 // 羅東國小 3D 視角控制：支援 3D 鳥瞰、2D 俯視與第三人稱主角跟隨漫遊行走
 import * as THREE from '../vendor/three.module.js';
-import { MascotPlayer } from './mascot.js?v=20261219p48';
+import { MascotPlayer } from './mascot.js?v=20261219p55';
 
 export class ViewController {
   constructor(campusScene, buildings) {
@@ -242,8 +242,8 @@ export class ViewController {
   }
 
   checkBuildingCollision(pos) {
-    const margin = 2.0;
     for (const b of this.buildings) {
+      const margin = b.landmark ? 0.8 : 2.0; // 石碑等小地標可以靠近看
       if (b.passage) {
         if (this.hitsPassageBuilding(b, pos)) return true;
         continue;
