@@ -1,6 +1,6 @@
 // 羅東國小 3D 視角控制：支援 3D 鳥瞰、2D 俯視與第三人稱主角跟隨漫遊行走
 import * as THREE from '../vendor/three.module.js';
-import { MascotPlayer } from './mascot.js?v=20261219p69';
+import { MascotPlayer } from './mascot.js?v=20261219p70';
 
 export class ViewController {
   constructor(campusScene, buildings) {

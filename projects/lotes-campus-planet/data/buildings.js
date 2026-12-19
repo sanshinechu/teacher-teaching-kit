@@ -161,11 +161,11 @@ export const BUILDINGS = [
     name: "科學館",
     category: "teaching",
     categoryName: "專科探索",
-    x: -32.5,
-    z: 70,
+    x: -32,
+    z: 72.5,
     y: 0,
-    w: 14,
-    d: 16,
+    w: 26, // 與百齡樓右翼同寬、左右對齊（老師 2026-12-19 指定）
+    d: 21, // 南面牆推到離圍牆約 3 公尺（老師 2026-12-19 畫線指定）
     h: 10.5,
     floors: 3,
     rotationY: 0,
