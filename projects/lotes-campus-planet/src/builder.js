@@ -1,9 +1,9 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261219p71';
-import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance } from './landmarks.js?v=20261219p71';
-import { NO_OUTLINE } from './toon_post.js?v=20261219p71';
-import { polishScene, createPalmFrond } from './polish.js?v=20261219p71';
+import { BUILDINGS } from '../data/buildings.js?v=20261219p72';
+import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance } from './landmarks.js?v=20261219p72';
+import { NO_OUTLINE } from './toon_post.js?v=20261219p72';
+import { polishScene, createPalmFrond } from './polish.js?v=20261219p72';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -2116,10 +2116,10 @@ export class CampusBuilder {
 
     // 精確多邊形圍籬段（依 1151218 GPS 校正校門開口）
     const fenceSegments = [
-      // 北界清潭路斜向段：孔雀門東端 (-42,-81.8) 緊貼石碑後方直連涵育樓西側最前角 (-36.6,-78.4)；警衛室連至涵育樓東側端角 (-21.2,-61.7)
+      // 北界清潭路斜向段：孔雀門東端 (-42,-81.8) 緊貼石碑後方直連涵育樓西側最前角 (-36.6,-78.4)；警衛室連至涵育樓主樓前方牆角 (-18,-66.7)
       { x1: -42, z1: -81.8, x2: -36.6, z2: -78.4 },
-      // [警衛室 (-3.2,-70.2) 連接至涵育樓東側端角 (-21.2,-61.7) 與清潭路新大門西柱 (1,-74) 的圍牆]
-      { x1: -3.2, z1: -70.2, x2: -21.2, z2: -61.7 },
+      // [警衛室 (-3.2,-70.2) 連接至涵育樓白色主樓與紅磚側棟交界的前方牆角 (-18,-66.7)（老師 2026-12-19 畫線指定）與清潭路新大門西柱 (1,-74) 的圍牆]
+      { x1: -3.2, z1: -70.2, x2: -18, z2: -66.7 },
       { x1: 1, z1: -74, x2: -3.2, z2: -70.2 },
       // [留設清潭路新大門開口: 1,-74 至 15,-66]
       { x1: 15, z1: -66, x2: 61, z2: -20 },
@@ -3105,6 +3105,7 @@ export class CampusBuilder {
     lot.position.set(gate.x, 0, gate.z);
     lot.rotation.y = gate.rotationY;
     this.scene.add(lot);
+    lot.updateMatrixWorld(true);
     this.buildParkingDivider(lot);
     this.buildParkingGarden();
 
@@ -3145,6 +3146,10 @@ export class CampusBuilder {
     side.rotation.y = gym.rotationY;
     this.scene.add(side);
     row(side, false, -gym.w / 2 - 2.9, -5.6, 7, 2.65, -Math.PI / 2); // 沿牆排滿
+
+    // 出口車道一台車，停在柵欄前準備出場（老師 2026-12-19 指定）
+    const out = lot.localToWorld(new THREE.Vector3(-2.4, 0, -4.6));
+    this.addCar(out.x, out.z, gate.rotationY, M.playRed);
 
     // 車道箭頭（朝百齡樓川堂）
     line(lot, 0.4, 3, 2.2, -13);
