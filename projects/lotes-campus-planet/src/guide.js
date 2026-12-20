@@ -1,5 +1,7 @@
 // 羅東國小 3D 校園導覽：羅小東／蘿絲互動使用說明（依《羅東國小 3D 校園導覽使用說明》建立）
 const STORAGE_KEY = 'lotes_campus_guide_hide_auto';
+// 沿用本檔網址的 ?v= 版號，換配音時瀏覽器才不會播到舊快取
+const AUDIO_VERSION = new URL(import.meta.url).search;
 
 const MASCOT_META = {
   luodong: {
@@ -631,7 +633,7 @@ export class GuideController {
   speakCurrentPage() {
     this.stopSpeech();
     const key = this.getCurrentMascot();
-    const src = `assets/audio/guide/${key}_${this.pageIndex + 1}.mp3`;
+    const src = `assets/audio/guide/${key}_${this.pageIndex + 1}.mp3${AUDIO_VERSION}`;
     const audio = new Audio(src);
     this.audio = audio;
     audio.onplay = () => this.setSpeakingUI(true);
