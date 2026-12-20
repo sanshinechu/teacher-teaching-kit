@@ -1,8 +1,8 @@
 // 羅東國小 3D 場景管理器：翠綠草地基座、清晰日照陰影與卡通 Toon 質感
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
-import { ToonPost, LEAF_CUT_GLSL } from './toon_post.js?v=20261220p80';
-import { applyTextures, createToonRamp, createSkyTexture } from './textures.js?v=20261220p80';
+import { ToonPost, LEAF_CUT_GLSL } from './toon_post.js?v=20261220p81';
+import { applyTextures, createToonRamp, createSkyTexture } from './textures.js?v=20261220p81';
 
 export class CampusScene {
   constructor(containerElement) {
@@ -63,10 +63,16 @@ export class CampusScene {
 
   initCamera() {
     this.camera = new THREE.PerspectiveCamera(40, this.width / this.height, 1, 1600);
-    // 預設經典視角：南側正門迎賓視角（民族路校門在前景中央，操場在左側，全校向北展開）
-    this.defaultCameraPos = new THREE.Vector3(-45, 62, -145);
-    this.defaultTarget = new THREE.Vector3(-15, 6, -10);
-    this.camera.position.copy(this.defaultCameraPos);
+    this.camera.position.copy(this.getStartView().position);
+  }
+
+  // 起始視角：從清潭路往南看，新大門正面在前景、全校在後方（老師 2026-12-20 指定）
+  getStartView() {
+    const target = new THREE.Vector3(-1, 3, -34);
+    const offset = new THREE.Vector3(40, 37, -93);
+    // 直式螢幕（手機、平板）左右看到的範圍窄，鏡頭要往後退才容得下大門與校舍
+    const pullBack = Math.min(1.7, Math.max(1, 1.45 / this.camera.aspect));
+    return { target, position: target.clone().addScaledVector(offset, pullBack) };
   }
 
   initLights() {
@@ -224,7 +230,7 @@ export class CampusScene {
     this.controls.minDistance = 15;
     this.controls.maxDistance = 350;
     this.controls.maxPolarAngle = Math.PI * 0.48;
-    this.controls.target.copy(this.defaultTarget);
+    this.controls.target.copy(this.getStartView().target);
   }
 
   initPostProcessing() {
@@ -262,8 +268,9 @@ export class CampusScene {
   }
 
   resetView() {
-    this.controls.target.copy(this.defaultTarget);
-    this.camera.position.copy(this.defaultCameraPos);
+    const { target, position } = this.getStartView();
+    this.controls.target.copy(target);
+    this.camera.position.copy(position);
   }
 
   setTopView() {
