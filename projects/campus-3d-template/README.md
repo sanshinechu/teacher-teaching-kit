@@ -24,9 +24,11 @@ campus-3d-template/
 │   └── audio/guide/         ← 執行 tools/gen_guide_audio.py 自動產生的 12 支童聲 MP3
 ├── src/                     ← 共用 3D 卡通渲染引擎（通常不需修改）
 ├── tools/
+│   ├── render_mascots.py    ← 改過公仔顏色後，重拍頭像圖
 │   ├── gen_guide_audio.py   ← 一鍵用 Edge TTS 合成台灣童聲解說 MP3
 │   └── snap_preview.py      ← 本機自動截圖驗收腳本
 ├── index.html               ← 主網頁入口
+├── LICENSE.md               ← 授權說明：可自由使用和修改，請註明出處
 └── SKILL.md                 ← 給 AI 助理（Claude / Codex / Antigravity）的製作教學 Skill
 ```
 
@@ -39,6 +41,7 @@ campus-3d-template/
 
 ### 步驟 2：交給 AI（搭配 `SKILL.md`）或手動修改 `config/`
 - **用 AI 協助**：將本資料夾與 `SKILL.md` 交給 Claude Code、Codex 或 Antigravity，附上貴校平面圖與實景照，說「幫我用 campus-3d-map 製作 ○○國小的 3D 校園地圖」即可。
+- **換成貴校制服色**：範本附的是中性公仔。改 `config/school.js` 裡 `look` 的色碼，再執行 `python tools/render_mascots.py`，3D 公仔和頭像會一起換色。
 - **手動修改**：依序編輯 `config/school.js`、`config/buildings.js`、`config/offices.js`。
 
 ### 步驟 3：合成童聲配音、本機預覽與上線
@@ -51,3 +54,7 @@ python tools/snap_preview.py --out preview.png
 
 # 3. 推上 GitHub 並開啟 GitHub Pages 即可分享給全校師生！
 ```
+
+## 授權
+
+可自由使用和修改，請註明出處：「改作自宜蘭縣羅東國小 3D 校園導覽範本」。詳見 [LICENSE.md](LICENSE.md)。

@@ -1,6 +1,6 @@
 // 3D 校園互動使用說明文案（會自動帶入 config/school.js 的校名與吉祥物名字）
-import { SCHOOL_CONFIG } from './school.js?v=1';
-import { BUILDINGS, TOUR_STATIONS } from './buildings.js?v=1';
+import { SCHOOL_CONFIG } from './school.js?v=2';
+import { BUILDINGS, TOUR_STATIONS } from './buildings.js?v=2';
 
 export function buildGuideData() {
   const schoolName = SCHOOL_CONFIG.name;

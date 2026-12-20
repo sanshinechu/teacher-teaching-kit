@@ -1,9 +1,9 @@
 // 通用 3D 卡通校園建造器（完全資料驅動：讀取 config/school.js 與 config/buildings.js）
 import * as THREE from '../vendor/three.module.js';
-import { SCHOOL_CONFIG } from '../config/school.js?v=1';
-import { BUILDINGS } from '../config/buildings.js?v=1';
-import { NO_OUTLINE } from './toon_post.js?v=1';
-import { polishScene, createPalmFrond } from './polish.js?v=1';
+import { SCHOOL_CONFIG } from '../config/school.js?v=2';
+import { BUILDINGS } from '../config/buildings.js?v=2';
+import { NO_OUTLINE } from './toon_post.js?v=2';
+import { polishScene, createPalmFrond } from './polish.js?v=2';
 
 export class CampusBuilder {
   constructor(scene, materials) {

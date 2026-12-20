@@ -1,6 +1,6 @@
 // 通用 3D 校園互動使用說明視窗（從 config/guide.js 讀取各校專屬文案與角色設定）
-import { SCHOOL_CONFIG } from '../config/school.js?v=1';
-import { buildGuideData } from '../config/guide.js?v=1';
+import { SCHOOL_CONFIG } from '../config/school.js?v=2';
+import { buildGuideData } from '../config/guide.js?v=2';
 
 const STORAGE_KEY = `campus_3d_guide_hide_${SCHOOL_CONFIG.name}`;
 

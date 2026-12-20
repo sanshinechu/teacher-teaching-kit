@@ -38,6 +38,7 @@ description: 為任何國中小製作「瀏覽器打開就能逛」的 3D 卡通
    - ⚠️ **平面圖常把操場畫成橫向，圖的上方不一定是正北**；一定要對照 Google 衛星圖核對東西南北，不要只看平面圖！
 3. 先填完 4 支設定檔（都在 `config/` 裡，不需先改引擎）：
    - `config/school.js`：校名、官網、吉祥物、周邊道路（`roads`）、外圍圍牆（`fences`，記得在校門處留開口）、操場（`trackField`）、樹木（`trees`、`palms`）
+   - `config/school.js` 的 `mascots.*.look`：公仔的髮色、上衣、長褲、鞋與書包顏色。範本附的是中性公仔，改成該校制服色後執行 `python tools/render_mascots.py` 重拍頭像
    - `config/buildings.js`：各棟校舍座標、長寬高、樓層、`roofStyle`（`flat` / `gable` / `solar`）、`passage`（川堂可走範圍與石階高度）、`TOUR_STATIONS` 巡航順序
    - `config/offices.js`：處室與年級教室配置表
    - `config/guide.js`：會自動帶入校名與吉祥物，可依該校需求微調說明文案
@@ -83,5 +84,6 @@ python tools/gen_guide_audio.py --school "○○國小" --boy "吉祥物A" --gir
 - [ ] 所有 `index.html`、`src/*.js`、`config/*.js` 的 `?v=` 版本號已同步遞增（避免瀏覽器載入舊快取）
 - [ ] `tools/snap_preview.py` 實測 `PAGE_ERRORS: []` 且全景／特寫無穿模
 - [ ] 沒有未脫敏的實景原圖（含 GPS／車牌／學生臉部）被放進公開 repo
+- [ ] 網站頁尾、說明頁或 README 已註明出處（見 `LICENSE.md`）
 - [ ] 老師已看過本機截圖並同意上線
 - [ ] 推上 GitHub 後，確認 GitHub Pages Actions 部署成功（若偶發 `No artifacts named "github-pages"`，執行 `gh run rerun <run_id>` 重跑即可）

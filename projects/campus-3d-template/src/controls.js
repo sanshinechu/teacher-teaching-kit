@@ -1,6 +1,6 @@
-// 羅東國小 3D 視角控制：支援 3D 鳥瞰、2D 俯視與第三人稱主角跟隨漫遊行走
+// 3D 校園視角控制：支援 3D 鳥瞰、2D 俯視與第三人稱主角跟隨漫遊行走
 import * as THREE from '../vendor/three.module.js';
-import { MascotPlayer } from './mascot.js?v=1';
+import { MascotPlayer } from './mascot.js?v=2';
 
 export class ViewController {
   constructor(campusScene, buildings) {
@@ -13,7 +13,7 @@ export class ViewController {
     this.walkSpeed = 18; // 米/秒
     this.keysPressed = {};
 
-    // 實體主角公仔：羅小東 / 蘿絲
+    // 實體主角公仔：男主角／女主角
     this.mascot = new MascotPlayer(this.campus.scene, 'luodong');
     // 出生點：清潭路迎賓中庭開闊處 (x: -4, z: -42)，面向南方風雨操場與校友館
     this.playerPos = new THREE.Vector3(-4, 0, -42);
@@ -54,7 +54,7 @@ export class ViewController {
     }
   }
 
-  // 切換主角造型 (羅小東 <-> 蘿絲)
+  // 切換主角造型 (男主角 <-> 女主角)
   toggleMascot() {
     const next = (this.mascot.type === 'luodong') ? 'rose' : 'luodong';
     this.mascot.switchCharacter(next);

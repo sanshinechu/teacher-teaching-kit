@@ -1,4 +1,4 @@
-// 羅東國小卡通渲染後製器：柔和描邊（深度＋法線）→ 高光壓縮 → FXAA 抗鋸齒
+// 卡通渲染後製器：柔和描邊（深度＋法線）→ 高光壓縮 → FXAA 抗鋸齒
 import * as THREE from '../vendor/three.module.js';
 
 const VERT = `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;

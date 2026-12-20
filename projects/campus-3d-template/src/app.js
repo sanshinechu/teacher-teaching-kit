@@ -1,12 +1,12 @@
 // 通用 3D 校園主應用程式：自動讀取 config/school.js、config/buildings.js、config/offices.js
 import * as THREE from '../vendor/three.module.js';
-import { SCHOOL_CONFIG } from '../config/school.js?v=1';
-import { BUILDINGS, TOUR_STATIONS } from '../config/buildings.js?v=1';
-import { SCHOOL_INFO, DEPARTMENTS, GRADE_DISTRIBUTION } from '../config/offices.js?v=1';
-import { CampusScene } from './scene.js?v=1';
-import { CampusBuilder } from './builder.js?v=1';
-import { ViewController } from './controls.js?v=1';
-import { GuideController } from './guide.js?v=1';
+import { SCHOOL_CONFIG } from '../config/school.js?v=2';
+import { BUILDINGS, TOUR_STATIONS } from '../config/buildings.js?v=2';
+import { SCHOOL_INFO, DEPARTMENTS, GRADE_DISTRIBUTION } from '../config/offices.js?v=2';
+import { CampusScene } from './scene.js?v=2';
+import { CampusBuilder } from './builder.js?v=2';
+import { ViewController } from './controls.js?v=2';
+import { GuideController } from './guide.js?v=2';
 
 class App {
   constructor() {
@@ -15,7 +15,7 @@ class App {
     this.builder = new CampusBuilder(this.sceneManager.scene, this.sceneManager.materials);
     this.interactiveObjects = this.builder.buildAll();
     this.viewController = new ViewController(this.sceneManager, BUILDINGS);
-    // 預設切換為 3D 鳥瞰全景視角，主角羅小東依舊站在大門前迎賓
+    // 預設切換為 3D 鳥瞰全景視角，主角依舊站在大門前迎賓
     this.viewController.setMode('orbit');
     document.querySelectorAll('.view-switch button').forEach(b => b.classList.remove('active'));
     document.querySelector('.view-switch button[data-mode="orbit"]')?.classList.add('active');
