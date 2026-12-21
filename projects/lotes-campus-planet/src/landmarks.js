@@ -1,8 +1,8 @@
 // 校園石碑與公共藝術（依 2026-12 實景照）：
 // 百年樹人碑、慈暉公共藝術、尊親精神堡壘，以及百齡樓川堂的布告欄、海報與充電樁。
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261220p81';
-import { createPalmFrond } from './polish.js?v=20261220p81';
+import { BUILDINGS } from '../data/buildings.js?v=20261221p82';
+import { createPalmFrond } from './polish.js?v=20261221p82';
 
 const KAI = '"LXGW WenKai TC", "DFKai-SB", "BiauKai", "Microsoft JhengHei", serif';
 const HEI = '"Microsoft JhengHei", "Noto Sans TC", sans-serif';
@@ -808,7 +808,7 @@ export function addAlumniCanopyMural(group, front, y, z, w, h) {
   m.castShadow = false;
 }
 
-// 科學館西側出入口：沿整面牆的一長排石階、上方整排平台（老師 2026-12-19 指定）與雙開玻璃門，兩端白磁磚矮牆貼藍色磚飾（2025-07 街景）
+// 科學館西側出入口：沿整面牆的一長排石階、上方整排平台（老師 2026-12-19 指定），兩端白磁磚矮牆貼藍色磚飾（2025-07 街景）
 // wallX：西牆的 X（門朝 -X）
 export function addScienceEntrance(builder, group, wallX, depth) {
   const M = builder.materials, H = 0.75, HW = depth / 2 - 0.3, LAND = 1.7, STEPS = 4, TREAD = 0.4;
@@ -818,15 +818,6 @@ export function addScienceEntrance(builder, group, wallX, depth) {
     const h = H - k * H / (STEPS + 1);
     box(TREAD, h, HW * 2, M.washStoneLight, wallX - LAND - (k - 0.5) * TREAD, h / 2, 0);
   }
-
-  // 門：白框、兩片玻璃、上方雨遮
-  const front = wallX - 0.14;
-  box(0.16, 2.75, 3.3, M.wallWhite, front, H + 1.375, 0);
-  for (const s of [-1, 1]) {
-    box(0.1, 2.4, 1.42, M.carGlass, front - 0.06, H + 1.24, s * 0.76);
-    box(0.08, 0.6, 0.06, M.silverArt, front - 0.15, H + 1.15, s * 0.16);
-  }
-  box(1.7, 0.2, 4.4, M.washStoneLight, wallX - 0.85, H + 3.0, 0);
 
   // 兩側矮牆：平台段水平、石階段順著往下
   const END = LAND + STEPS * TREAD + 0.1;
@@ -846,6 +837,226 @@ export function addScienceEntrance(builder, group, wallX, depth) {
     const t = decal(group, 1.7, 0.6, 180, art);
     t.position.set(wallX - 1.0, 0.95, s * (HW + 0.23));
     if (s < 0) t.rotation.y = Math.PI;
+  }
+}
+
+// 科學館門片貼圖：不鏽鋼四扇門，外側兩扇是鍛鐵花窗、中間兩扇玻璃貼八角星徽
+function drawScienceDoor(g, W, H) {
+  const steel = g.createLinearGradient(0, 0, W, 0);
+  for (let i = 0; i <= 12; i++) steel.addColorStop(i / 12, ['#c9d0d6', '#f3f6f8', '#aab3bb'][i % 3]);
+  g.fillStyle = steel; g.fillRect(0, 0, W, H);
+  const lw = W / 4, line = (x, w, c) => { g.fillStyle = c; g.fillRect(x - w / 2, 0, w, H); };
+  const curl = (x, y, r, dir, up) => { // 一個鐵花渦卷
+    g.beginPath();
+    for (let t = 0; t <= 1.001; t += 0.05) {
+      const a = t * Math.PI * 2.6, q = r * (1 - t * 0.78);
+      const px = x + dir * (r - Math.cos(a) * q), py = y + up * Math.sin(a) * q;
+      t ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.stroke();
+  };
+  for (let i = 0; i < 4; i++) {
+    const x0 = i * lw, outer = i === 0 || i === 3, m = lw * (outer ? 0.13 : 0.16), gw = lw - m * 2, cx = x0 + lw / 2;
+    const top = outer ? H * 0.2 : H * 0.06, bot = H * 0.93;
+    if (outer) { g.fillStyle = '#a9b8b8'; g.fillRect(x0 + m, H * 0.04, gw, H * 0.12); } // 花窗上方小氣窗
+    const glass = g.createLinearGradient(0, top, 0, bot);
+    glass.addColorStop(0, outer ? '#7d9294' : '#6f8a90'); glass.addColorStop(1, outer ? '#43575c' : '#33474d');
+    g.fillStyle = glass; g.fillRect(x0 + m, top, gw, bot - top);
+    if (outer) {
+      g.strokeStyle = '#3b2a22'; g.lineCap = 'round'; g.lineWidth = lw * 0.03;
+      g.strokeRect(x0 + m + 3, top + 3, gw - 6, bot - top - 6);
+      g.beginPath(); g.moveTo(cx, top); g.lineTo(cx, bot); g.stroke();
+      const h = bot - top, mid = (top + bot) / 2;
+      g.lineWidth = lw * 0.024;
+      for (const d of [-1, 1]) {
+        for (const [f, r, u] of [[0.07, 0.15, 1], [0.24, 0.13, -1], [0.34, 0.11, 1], [0.66, 0.11, -1], [0.76, 0.13, 1], [0.93, 0.15, -1]]) curl(cx, top + h * f, lw * r, d, u);
+        g.beginPath(); g.moveTo(cx, top + h * 0.12); g.bezierCurveTo(cx + d * gw * 0.55, top + h * 0.3, cx + d * gw * 0.5, mid, cx + d * gw * 0.12, mid); g.stroke();
+        g.beginPath(); g.moveTo(cx, bot - h * 0.12); g.bezierCurveTo(cx + d * gw * 0.55, bot - h * 0.3, cx + d * gw * 0.5, mid, cx + d * gw * 0.12, mid); g.stroke();
+      }
+      g.fillStyle = '#5a4032'; // 中央花朵
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.beginPath(); g.ellipse(cx + Math.cos(a) * lw * 0.1, mid + Math.sin(a) * lw * 0.1, lw * 0.085, lw * 0.045, a, 0, 7); g.fill(); }
+      g.fillStyle = '#8a6a4c'; g.beginPath(); g.arc(cx, mid, lw * 0.05, 0, 7); g.fill();
+    } else {
+      // 霧面貼膜＋八角星徽
+      const cy = H * 0.58, R = gw * 0.47;
+      g.fillStyle = '#a9bdb8'; g.fillRect(x0 + m, cy - R * 1.6, gw, R * 3.2);
+      const star = (rx, ry, k, rot, c) => {
+        g.fillStyle = c; g.beginPath();
+        for (let j = 0; j < 8; j++) { const a = rot + j * Math.PI / 4, q = j % 2 ? k : 1; g.lineTo(cx + Math.cos(a) * rx * q, cy + Math.sin(a) * ry * q); }
+        g.fill();
+      };
+      star(R * 1.12, R * 1.12, 0.6, Math.PI / 4, '#4d5b55');
+      star(R, R * 1.4, 0.62, 0, '#26322f');
+      g.strokeStyle = '#c9d8d2'; g.lineWidth = R * 0.07;
+      g.beginPath(); g.moveTo(cx, cy - R * 0.95); g.lineTo(cx + R * 0.6, cy); g.lineTo(cx, cy + R * 0.95); g.lineTo(cx - R * 0.6, cy); g.closePath(); g.stroke();
+      g.beginPath(); g.arc(cx, cy, R * 0.24, 0, 7); g.moveTo(cx, cy - R * 0.8); g.lineTo(cx, cy + R * 0.8); g.stroke();
+    }
+  }
+  for (const i of [1, 2, 3]) line(i * lw, W * 0.006, i === 2 ? '#3c454b' : '#7d878f');
+}
+
+// 科學館西側正面（面向停車場；老師 2026-12-21 提供門口實景照，二樓拱窗依停車場街景）
+// 大理石門面＋金字館名、黑色花崗岩門框、不鏽鋼門、兩側匾額、白磁磚弧形雨遮與弧牆、二樓紅磚大拱窗
+export function addScienceFront(builder, group, wallX, depth) {
+  const M = builder.materials, H = 0.75, HALF = depth / 2;
+  const front = new THREE.Group(); // 轉正後：+X 為面對門時的右手邊、+Z 朝停車場
+  front.position.x = wallX;
+  front.rotation.y = -Math.PI / 2;
+  group.add(front);
+  const box = (w, h, d, mat, x, y, z) => mesh(front, new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+  const slab = (shape, d, mat, z) => mesh(front, new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false, curveSegments: 28 }), mat, 0, 0, z);
+  const flat = (w, h, px, draw, x, y, z) => { // 不透明貼圖（匾額、門片）
+    const m = mesh(front, new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: canvasTexture(Math.round(w * px), Math.round(h * px), draw) }), x, y, z);
+    m.material.map.anisotropy = 8; m.castShadow = false;
+    return m;
+  };
+  const text = (w, h, px, draw, x, y, z) => {
+    const m = decal(front, w, h, px, draw);
+    m.material.map.anisotropy = 8; m.position.set(x, y, z);
+    return m;
+  };
+  const toon = (color, map) => new THREE.MeshToonMaterial({ color, map: map || null, gradientMap: M.redBrick.gradientMap });
+  const granite = toon('#23282c'), bronze = toon('#7a5a2c'), wood = toon('#b4511f');
+
+  // --- 底牆：一、二樓紅磚 ---
+  box(depth + 0.1, 8.1, 0.2, M.redBrick, 0, 4.05, 0.1);
+
+  // --- 二樓：白牆挖三個大半圓拱，拱裡是紅磚與半圓格子窗 ---
+  const wall = new THREE.Shape([[-HALF - 0.05, 5], [HALF + 0.05, 5], [HALF + 0.05, 8.9], [-HALF - 0.05, 8.9]].map(([x, y]) => new THREE.Vector2(x, y)));
+  for (const cx of [-6.8, 0, 6.8]) {
+    const hole = new THREE.Path();
+    hole.moveTo(cx - 3, 5.35); hole.lineTo(cx + 3, 5.35);
+    hole.absarc(cx, 5.35, 3, 0, Math.PI, false);
+    wall.holes.push(hole);
+
+    const y = 6.1, r = 1.95, half = (q) => { const s = new THREE.Shape(); s.moveTo(cx - q, y); s.lineTo(cx + q, y); s.absarc(cx, y, q, 0, Math.PI, false); return s; };
+    slab(half(r + 0.14), 0.1, M.windowFrame, 0.2);
+    slab(half(r), 0.05, M.carGlass, 0.3);
+    for (const vx of [-1.2, -0.4, 0.4, 1.2]) { const h = Math.sqrt(r * r - vx * vx); box(0.08, h, 0.1, M.windowFrame, cx + vx, y + h / 2, 0.36); }
+    box(3.55, 0.08, 0.1, M.windowFrame, cx, y + 0.85, 0.36);
+    box(r * 2 + 0.6, 0.14, 0.3, M.washStoneLight, cx, y - 0.07, 0.32);
+  }
+  slab(wall, 0.42, M.tileWhite, 0.12);
+  box(depth + 0.5, 1.25, 1.0, M.washStoneLight, 0, 9.4, 0.5); // 頂樓外挑女兒牆
+
+  // --- 雨遮：整面寬的薄板，門口上方加深、白磁磚封邊下緣呈弧形 ---
+  box(depth + 0.1, 0.3, 1.15, M.washStoneLight, 0, 4.98, 0.6);
+  box(9.6, 0.22, 2.3, M.washStoneLight, 0, 4.98, 1.15);
+  const edge = new THREE.Shape();
+  edge.moveTo(-4.85, 4.72); edge.quadraticCurveTo(0, 5.0, 4.85, 4.72);
+  edge.lineTo(4.85, 5.35); edge.quadraticCurveTo(0, 5.62, -4.85, 5.35);
+  slab(edge, 0.14, M.tileWhite, 2.28);
+  for (const s of [-1, 1]) box(0.14, 0.63, 1.2, M.tileWhite, s * 4.78, 5.03, 1.7);
+
+  // --- 一樓兩側：白框格子窗與往外下降的白磁磚弧牆 ---
+  for (const s of [-1, 1]) {
+    for (const x of [5.15, 7.05, 8.95]) box(1.5, 1.75, 0.12, M.window, s * x, 3.25, 0.26);
+    const flare = new THREE.Shape();
+    flare.moveTo(s * 3.3, H); flare.lineTo(s * 3.3, H + 1.75);
+    flare.quadraticCurveTo(s * 4.3, H + 0.35, s * 7.6, H); flare.closePath();
+    slab(flare, 0.3, M.tileWhite, 0.2);
+  }
+
+  // --- 大理石門面 ---
+  const marble = canvasTexture(1024, 640, (g, W, Q) => {
+    g.fillStyle = '#c3c8cc'; g.fillRect(0, 0, W, Q);
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    g.lineCap = 'round';
+    for (let i = 0; i < 120; i++) {
+      const x = rnd() * W, y = rnd() * Q, l = 60 + rnd() * 190, dark = rnd() < 0.6;
+      g.strokeStyle = dark ? `rgba(92,102,112,${0.12 + rnd() * 0.3})` : `rgba(248,250,252,${0.3 + rnd() * 0.4})`;
+      g.lineWidth = 1 + rnd() * (dark ? 7 : 12);
+      g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + l * 0.3, y - l * 0.35 * rnd(), x + l * 0.6, y - l * 0.1, x + l, y - l * (0.3 + rnd() * 0.4)); g.stroke();
+    }
+    g.strokeStyle = 'rgba(80,88,96,0.55)'; g.lineWidth = 2;
+    for (let i = 1; i < 10; i++) { g.beginPath(); g.moveTo(W * i / 10, 0); g.lineTo(W * i / 10, Q); g.stroke(); }
+    for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, Q * i / 4); g.lineTo(W, Q * i / 4); g.stroke(); }
+  });
+  const T = H + 4.05, marbleMat = toon('#ffffff', marble);
+  box(6.7, T - H, 0.36, marbleMat, 0, (T + H) / 2, 0.3);
+
+  // 館名金字：深色襯底疊出厚度
+  const name = (c, off) => (g, W, Q) => {
+    g.font = `900 ${Q * 0.78}px ${KAI}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.fillStyle = c; g.strokeStyle = off; g.lineWidth = Q * 0.07;
+    [...'羅東少年科學教育中心'].forEach((ch, i) => { const x = W * (i + 0.5) / 10; g.strokeText(ch, x, Q * 0.53); g.fillText(ch, x, Q * 0.53); });
+  };
+  for (let i = 0; i < 3; i++) text(6, 0.66, 190, i < 2 ? name('#5f3f0c', '#5f3f0c') : name('#ffd24a', '#8a5a10'), -0.12, T - 0.58, 0.5 + i * 0.025);
+  // 右側題字小匾
+  flat(0.24, 0.98, 260, (g, W, Q) => {
+    g.fillStyle = '#6d1f1c'; g.fillRect(0, 0, W, Q);
+    column(g, '吳大猷題', W / 2, Q * 0.13, W * 0.68, Q * 0.19, '#e9bd7a', 900);
+    g.fillStyle = '#d6a94f'; g.fillRect(W * 0.25, Q * 0.85, W * 0.5, W * 0.45);
+  }, 3.08, T - 0.66, 0.5);
+
+  // --- 黑色花崗岩門框＋不鏽鋼門 ---
+  const DW = 4.3, DH = 2.65;
+  for (const s of [-1, 1]) box(0.2, DH + 0.2, 0.26, granite, s * (DW / 2 + 0.1), H + (DH + 0.2) / 2, 0.56);
+  box(DW, 0.2, 0.26, granite, 0, H + DH + 0.1, 0.56);
+  flat(DW, DH, 300, drawScienceDoor, 0, H + DH / 2, 0.5);
+  for (const x of [-DW / 4, 0, DW / 4]) box(0.07, DH, 0.08, M.silverArt, x, H + DH / 2, 0.53);
+  for (const s of [-1, 1]) box(0.05, 0.75, 0.06, M.silverArt, s * 0.17, H + 1.15, 0.6); // 門把
+  box(DW + 0.4, 0.06, 0.5, granite, 0, H + 0.03, 0.72);                                // 門檻
+
+  // --- 左側黑底金字雙匾、右側木匾 ---
+  box(0.8, 2.36, 0.08, M.silverArt, -2.86, H + 1.55, 0.52);
+  flat(0.74, 2.24, 360, (g, W, Q) => {
+    g.fillStyle = '#14181b'; g.fillRect(0, 0, W, Q);
+    const gold = '#ffd35a', step = Q * 0.0645, wide = 1.4; // 字壓扁一點，照實物比例
+    g.scale(wide, 1); W /= wide;
+    column(g, '財團法人尊親科學文化教育基金會', W * 0.26, step * 0.8, step * 0.9, step, gold, 900);
+    column(g, '財團法人', W * 0.88, step * 0.75, step * 0.58, step * 0.9, gold, 900);
+    column(g, '宜蘭縣', W * 0.62, step * 0.75, step * 0.58, step * 1.35, gold, 900);
+    column(g, '羅東國民小學教育基金會', W * 0.75, step * 4.8, step * 0.9, step, gold, 900);
+  }, -2.86, H + 1.55, 0.575);
+  const plank = new THREE.Shape(), PW = 0.33, PY = H + 0.5, PH = 2.1;
+  plank.moveTo(2.86 - PW, PY);
+  for (let i = 0; i <= 14; i++) plank.lineTo(2.86 + PW + Math.sin(i * 1.7) * 0.018, PY + PH * i / 14);
+  for (let i = 14; i >= 0; i--) plank.lineTo(2.86 - PW + Math.sin(i * 2.1) * 0.018, PY + PH * i / 14);
+  slab(plank, 0.07, wood, 0.48);
+  text(0.6, 2.0, 360, (g, W, Q) => {
+    column(g, '羅東鎮家長會長聯誼會', W / 2, Q * 0.14, Q * 0.078, Q * 0.089, '#22140c', 900);
+    g.strokeStyle = '#e39a3b'; g.lineWidth = 5; // 上方金色小徽
+    for (const d of [-1, 0, 1]) { g.beginPath(); g.arc(W / 2 + d * W * 0.12, Q * 0.045, W * 0.07, 0, 7); g.stroke(); }
+  }, 2.86, PY + PH / 2, 0.565);
+
+  // --- 門邊小物：門鈴對講機、禁菸告示、監視器 ---
+  box(0.15, 0.24, 0.06, M.wallWhite, -2.36, H + 1.2, 0.72);
+  box(0.09, 0.08, 0.03, M.playBlue, -2.36, H + 1.16, 0.76);
+  flat(0.2, 0.22, 400, (g, W, Q) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, Q);
+    g.strokeStyle = '#d6332c'; g.lineWidth = W * 0.09;
+    g.beginPath(); g.arc(W / 2, Q / 2, W * 0.33, 0, 7); g.moveTo(W * 0.27, Q * 0.29); g.lineTo(W * 0.73, Q * 0.71); g.stroke();
+    g.fillStyle = '#333'; g.fillRect(W * 0.28, Q * 0.47, W * 0.44, Q * 0.07);
+  }, -2.0, H + 1.72, 0.58);
+  box(0.24, 0.12, 0.14, M.wallWhite, -4.0, 4.5, 0.28);
+  mesh(front, new THREE.SphereGeometry(0.09, 14, 10), M.metal, -4.0, 4.4, 0.36);
+
+  // --- 雨遮下：吸頂燈座與省電燈泡、灰色電線管；上方投射燈 ---
+  mesh(front, new THREE.CylinderGeometry(0.42, 0.36, 0.08, 24), toon('#c99a45'), 0, 4.83, 1.35);
+  for (const [x, z, m] of [[-0.18, 1.42, M.wallWhite], [0, 1.25, M.wallWhite], [0.2, 1.4, M.gateLime]]) mesh(front, new THREE.CylinderGeometry(0.05, 0.05, 0.2, 10), m, x, 4.7, z);
+  const pipe = mesh(front, new THREE.CylinderGeometry(0.035, 0.035, depth - 1, 8), M.washStone, 0, 4.76, 0.62);
+  pipe.rotation.z = Math.PI / 2;
+  const lamp = new THREE.Group();
+  lamp.position.set(3.7, 5.75, 2.3); lamp.rotation.x = 0.45;
+  front.add(lamp);
+  mesh(lamp, new THREE.BoxGeometry(0.62, 0.46, 0.14), M.metal);
+  mesh(lamp, new THREE.BoxGeometry(0.5, 0.34, 0.04), M.wallWhite, 0, 0, 0.08);
+  box(0.08, 0.5, 0.08, M.metal, 3.7, 5.55, 2.2);
+
+  // --- 門右側盆栽小樹（鵝掌藤） ---
+  mesh(front, new THREE.CylinderGeometry(0.27, 0.2, 0.42, 16), bronze, 3.75, H + 0.21, 0.98);
+  const stem = (x0, y0, x1, y1) => {
+    const m = mesh(front, new THREE.CylinderGeometry(0.02, 0.03, Math.hypot(x1 - x0, y1 - y0), 6), M.trunk, (x0 + x1) / 2, (y0 + y1) / 2, 0.98);
+    m.rotation.z = -Math.atan2(x1 - x0, y1 - y0);
+  };
+  stem(3.75, H + 0.4, 3.82, H + 1.0); stem(3.82, H + 1.0, 3.6, H + 1.5); stem(3.82, H + 1.0, 4.1, H + 1.42);
+  const leaf = new THREE.SphereGeometry(0.17, 8, 6), greens = [M.treeAccent, toon('#7fb23c')];
+  for (const [x, y, k] of [[3.6, 1.52, 1], [4.1, 1.44, 1], [3.78, 0.72, 0], [3.95, 1.05, 0]]) {
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3 + x, m = mesh(front, leaf, greens[(i + k) % 2], x + Math.cos(a) * 0.17, H + y + (i % 2) * 0.05, 0.98 + Math.sin(a) * 0.17);
+      m.scale.set(1, 0.24, 0.5); m.rotation.set(0, -a, -0.35);
+    }
   }
 }
 

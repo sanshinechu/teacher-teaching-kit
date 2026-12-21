@@ -1,9 +1,9 @@
 // 羅東國小 3D 校園建造器：依 Google 衛星空照真實形狀與方位建造高精細校舍、特色動物雕塑校門與周邊道路
 import * as THREE from '../vendor/three.module.js';
-import { BUILDINGS } from '../data/buildings.js?v=20261220p81';
-import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance } from './landmarks.js?v=20261220p81';
-import { NO_OUTLINE } from './toon_post.js?v=20261220p81';
-import { polishScene, createPalmFrond } from './polish.js?v=20261220p81';
+import { BUILDINGS } from '../data/buildings.js?v=20261221p82';
+import { buildLandmarks, raisedSign, addBailingPassageDetails, addPayMachines, addDolphinGateSurroundings, addScienceGateSurroundings, addAlumniCanopyMural, addScienceEntrance, addScienceFront } from './landmarks.js?v=20261221p82';
+import { NO_OUTLINE } from './toon_post.js?v=20261221p82';
+import { polishScene, createPalmFrond } from './polish.js?v=20261221p82';
 
 export class CampusBuilder {
   constructor(scene, materials) {
@@ -1079,8 +1079,9 @@ export class CampusBuilder {
             group.add(archGlass);
           }
         }
-        this.addFacadeWindows(group, b.w, b.h, b.d, 2, { frontBack: true, leftRight: true, startFloor: 0, noWindow: (x, z) => x < -b.w / 2 && Math.abs(z) < 2 }); // 西側中間是出入口
+        this.addFacadeWindows(group, b.w, b.h, b.d, 2, { frontBack: true, leftRight: true, startFloor: 0, noWindow: (x) => x < -b.w / 2, noWindowUp: (f, x) => x < -b.w / 2 }); // 西側正面另外做
         addScienceEntrance(this, group, -b.w / 2, b.d);
+        addScienceFront(this, group, -b.w / 2, b.d);
 
         // 頂樓白色弧形觀星平台（IMG_3741 右側頂部）
         const obsW = b.w * 0.78;
